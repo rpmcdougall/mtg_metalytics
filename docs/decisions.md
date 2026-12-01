@@ -88,3 +88,16 @@ them from upstream is a plain copy. The translation from dbt commands to this re
 **Status:** accepted · 2026-12-01
 Cloud and mobile sessions can't read `~/.claude/CLAUDE.md`, so a copy lives at
 `docs/claude/global-instructions.md` and `CLAUDE.md` imports it. Project rules win on conflict.
+
+### D13: Public repo, so diagnostics are redacted and post-build checks gate the run
+**Status:** accepted · 2026-12-01
+The repo and its Actions logs are public. API field names are verified via `metalytics inspect-raw`,
+which prints paths, types and counts. It shows no string values except safe enums, collapses
+card- and player-keyed maps to `{*}`, and prints rare or non-identifier keys as `{rare}`.
+`metalytics check` runs last in `daily-ingest` and fails the run on ERROR checks, so a broken field
+guess can't pass as "success".
+*Cost:* the redaction is a heuristic. A new payload field holding personal data inside a fixed key
+(e.g. `$.organizer`) shows only its type, which is fine, but a novel structure could slip past.
+Review the shape output before adding new safe keys.
+*Alternative:* make the repo private. That would remove the leak risk but also the free public
+Actions minutes.
