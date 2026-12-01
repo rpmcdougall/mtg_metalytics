@@ -26,15 +26,31 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked --no-dev
 
-      - name: Ingest from TopDeck.gg
+      # One step per source so a failure in one (e.g. TopDeck rate limits) doesn't stop the
+      # other from landing. The job still ends red if either fails.
+      - name: Ingest TopDeck.gg
+        id: ingest_topdeck
+        continue-on-error: true
         run: |
           if [ -n "${{ inputs.days }}" ]; then
-            uv run metalytics ingest --days "${{ inputs.days }}"
+            uv run metalytics ingest --source topdeck --days "${{ inputs.days }}"
           elif [ -z "$MOTHERDUCK_TOKEN" ]; then
             # no persistent warehouse -> local file starts empty every run, so pull a full window
-            uv run metalytics ingest --days 60
+            uv run metalytics ingest --source topdeck --days 60
           else
-            uv run metalytics ingest
+            uv run metalytics ingest --source topdeck
+          fi
+
+      - name: Ingest MTGODecklistCache (Melee, MTGO, ...)
+        id: ingest_cache
+        continue-on-error: true
+        run: |
+          if [ -n "${{ inputs.days }}" ]; then
+            uv run metalytics ingest --source decklistcache --days "${{ inputs.days }}"
+          elif [ -z "$MOTHERDUCK_TOKEN" ]; then
+            uv run metalytics ingest --source decklistcache --days 60
+          else
+            uv run metalytics ingest --source decklistcache
           fi
 
       - name: Build models
@@ -57,6 +73,12 @@ jobs:
       - name: Data-quality checks
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: uv run metalytics check
+
+      - name: Fail the run if an ingest step failed
+        if: ${{ !cancelled() && (steps.ingest_topdeck.outcome == 'failure' || steps.ingest_cache.outcome == 'failure') }}
+        run: |
+          echo "topdeck: ${{ steps.ingest_topdeck.outcome }}, decklistcache: ${{ steps.ingest_cache.outcome }}"
+          exit 1
 
       - name: Keep the local DuckDB file when MotherDuck is not configured
         # Private repos only: the file contains player names, and public-repo artifacts are
