@@ -25,6 +25,8 @@ so keep changes small, keep CI green, and keep output readable in narrow termina
 - Use dbt syntax only: `{{ ref('model') }}`, `{{ source('raw','tournaments') }}`,
   `{{ var('name', default) }}`. Keep it dbt-compatible. No other Jinja (the runner is regex-based).
 - New vars get a default in `config.DEFAULT_VARS` and in the `var()` call.
+- Parenthesise JSON arrows next to comparisons: `x = (j ->> 'k')`. In DuckDB 1.5, `->>` binds
+  looser than `=`.
 - Use lower-case keywords, CTEs instead of nested subqueries, and a header comment explaining
   grain and logic. Comment any non-obvious formula.
 - Grain: `stg_matches` and `int_archetype_matches` have one row per player per match, so
@@ -41,6 +43,8 @@ so keep changes small, keep CI green, and keep output readable in narrow termina
 ## Secrets
 - `TOPDECK_API_KEY` and `MOTHERDUCK_TOKEN` come from env/.env (git-ignored) or GitHub Actions
   secrets. Never commit keys, `.env`, or `*.duckdb` files.
+- DuckDB is pinned to the version MotherDuck supports (see `pyproject.toml`). Don't bump it
+  without checking MotherDuck's supported versions.
 
 ## Testing expectations
 - Every new model or formula gets a test. For marts, build small synthetic input tables, run

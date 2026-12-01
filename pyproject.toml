@@ -5,7 +5,9 @@ description = "Modern metagame pipeline: TopDeck.gg -> DuckDB/MotherDuck -> slee
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "duckdb>=1.1",
+    # Pinned to the version MotherDuck supports: its extension refuses to load on DuckDB 2.0.x.
+    # Bump only after checking MotherDuck's supported-versions list.
+    "duckdb==1.5.6",
     "httpx>=0.27",
     "typer>=0.12",
     "rich>=13.7",
