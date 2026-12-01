@@ -16,13 +16,14 @@ _Last updated: 2026-12-01_
 - **First fully green real run (2026-12-01 21:53):** TopDeck 51 events with names joined;
   cache 242 Modern events (63 Melee, 174 MTGO, 5 GetPaird), about 19.7k matches, 97.7% with
   both decks known; 186 archetype pairs; most archetypes at 100% coverage.
-- PR #9 (open): archetype rule variants + rules tuned on real decks, Unknown 49% → 14% (D16).
+- PR #9 merged: archetype rule variants + rules tuned on real decks, Unknown 49% → 14% (D16).
 - Merge autonomy is per session: ask at session start (see CLAUDE.md).
 - Claude tooling: global instructions imported, 8 AltimateAI dbt skills vendored, decisions D01–D15.
 
 ## Open threads
-1. **Owner to review UNSURE archetype names/rules** in the seed: Colorless Eldrazi, Eldrazi Ramp,
-   Dimir Midrange, Izzet Affinity variant b/c naming, Azorius vs Jeskai Control, Boros vs Gruul Ponza.
+1. Archetype names: "Dimir Frog" confirmed by the owner (midrange). Colorless Eldrazi, Eldrazi Ramp,
+   Izzet Affinity b/c, Azorius vs Jeskai Control, Boros vs Gruul Ponza: owner says plausible,
+   not confirmed. Revisit if real-world naming says otherwise.
 2. The remaining 14% Unknown: smaller clusters (Swiftspear-only, DRC + Ragavan, Bowmasters-only,
    Teferi-only). Revisit when they grow.
 3. TopDeck `eventData` keys unconfirmed (low priority).
