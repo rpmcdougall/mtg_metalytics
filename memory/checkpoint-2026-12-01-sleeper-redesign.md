@@ -41,6 +41,12 @@ share ≥ 5% in the last 12 months and < 2% now), "rising"; EV vs the projected 
 backfill about 12 months of cache history (add a `source` input to the workflow; the cache
 ingest supports `--days`).
 Phase 3: Bayesian shrinkage of matchups (D07 alternative).
+Phase 4 (owner request): **MotherDuck dashboards ("Dives")** on top of the marts, e.g. the sleeper
+table with confidence bands, meta share trend by week, paper-vs-MTGO share, the matchup heatmap,
+and post-ban views. Check MotherDuck's current Dives docs first: how they're created (UI, SQL or
+API), whether they can be version-controlled in this repo, and sharing/privacy (the marts hold
+aggregates only; keep it that way, D13/D15). Keep "Data provided by TopDeck.gg" attribution in
+every dive.
 Dropped: the "format epoch" cutoff idea. A ban the day before would have left zero matchup data.
 
 ## Pitfalls learned this session

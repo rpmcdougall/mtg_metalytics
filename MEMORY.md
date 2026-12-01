@@ -22,7 +22,8 @@ _Last updated: 2026-12-01_
    The owner tracks A/B tier manually.
 2. **Next: Phase 1 sleeper redesign, awaiting owner OK** (it changes metric definitions): banlist
    seed, dead/affected archetypes, `matchup_window_days` 180 vs `field_window_days` 60, post-ban
-   field. Then Phase 2 (labels, faded signal, 12-month backfill), then Phase 3 (shrinkage).
+   field. Then Phase 2 (labels, faded signal, 12-month backfill), Phase 3 (shrinkage), and
+   Phase 4: MotherDuck dashboards ("Dives") on the marts (owner request).
    Full plan in the checkpoint.
 3. Report ordering: archetypes with no matchup data (Boros Ponza, Colorless Eldrazi) sort above real
    ones because their zero-variance 50% lower bound looks good. Fix the sort (display only).
