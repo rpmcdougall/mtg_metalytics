@@ -33,11 +33,13 @@ def sleeper(con):
         "create table intermediate.int_tournaments as select timestamp '2026-11-30' as start_at"
     )
     deck_rows = ", ".join(
-        f"('{a}', timestamp '2026-11-30', 'paper')" for a, n in DECKS.items() for _ in range(n)
+        f"('{a}', timestamp '2026-11-30', 'paper', 'paper')"
+        for a, n in DECKS.items()
+        for _ in range(n)
     )
     con.execute(
         f"create table intermediate.int_deck_archetypes as select * from (values {deck_rows}) "
-        "t(archetype, start_at, event_type)"
+        "t(archetype, start_at, event_type, platform)"
     )
     mm_rows = ", ".join(f"('{a}', '{b}', {wr}, {n})" for (a, b), (wr, n) in _matrix().items())
     con.execute(
@@ -124,3 +126,4 @@ def test_markdown_report_has_attribution(built):
     md = sleeper_markdown(built)
     assert "| Izzet Prowess |" in md and "**SLEEPER**" in md
     assert "Data provided by TopDeck.gg" in md
+    assert "(field: paper;" in md
