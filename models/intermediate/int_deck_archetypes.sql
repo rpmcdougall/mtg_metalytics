@@ -1,13 +1,15 @@
 -- One row per public deck: which archetype it belongs to.
 --
 -- Rule semantics (seeds/archetype_rules.csv):
---   * every row for an archetype is a requirement: card_name with >= min_copies in the MAINBOARD
---   * a deck matches an archetype only if ALL of that archetype's requirements are met
+--   * every row is a requirement: card_name with >= min_copies in the MAINBOARD
+--   * rows are grouped into (archetype, variant) rule sets; a deck matches an archetype if ALL
+--     requirements of ANY one of its variants are met (variants = "either of these packages")
 --   * if several archetypes match, the lowest `priority` number wins (10 beats 20)
 --   * no match -> 'Unknown'
 with rules as (
     select
         archetype,
+        variant,
         lower(trim(split_part(card_name, ' // ', 1)))  as card_key,
         min_copies,
         priority
@@ -15,9 +17,9 @@ with rules as (
 ),
 
 rule_sizes as (
-    select archetype, min(priority) as priority, count(*) as n_requirements
+    select archetype, variant, min(priority) as priority, count(*) as n_requirements
     from rules
-    group by archetype
+    group by archetype, variant
 ),
 
 mainboards as (
@@ -28,8 +30,8 @@ mainboards as (
 ),
 
 satisfied as (
-    -- how many of each archetype's requirements each deck meets
-    select m.tournament_id, m.player_key, r.archetype, count(*) as n_met
+    -- how many of each rule set's requirements each deck meets
+    select m.tournament_id, m.player_key, r.archetype, r.variant, count(*) as n_met
     from mainboards as m
     join rules as r
       on r.card_key = m.card_key
@@ -38,14 +40,16 @@ satisfied as (
 ),
 
 best_match as (
-    select s.tournament_id, s.player_key, s.archetype
+    select s.tournament_id, s.player_key, s.archetype, s.variant as archetype_variant
     from satisfied as s
     join rule_sizes as rs
       on rs.archetype = s.archetype
-     and s.n_met = rs.n_requirements          -- fully matched
+     and rs.variant = s.variant
+     and s.n_met = rs.n_requirements          -- every requirement of this variant met
     qualify row_number() over (
         partition by s.tournament_id, s.player_key
-        order by rs.priority, s.archetype     -- archetype name breaks priority ties deterministically
+        -- archetype name, then variant, break ties deterministically
+        order by rs.priority, s.archetype, s.variant
     ) = 1
 )
 
@@ -60,7 +64,8 @@ select
     t.event_type,
     t.start_at,
     t.start_week,
-    coalesce(b.archetype, 'Unknown') as archetype
+    coalesce(b.archetype, 'Unknown') as archetype,
+    b.archetype_variant                          -- which rule set matched (null for Unknown)
 from {{ ref('int_standings') }} as st
 join {{ ref('int_tournaments') }} as t using (tournament_id)
 left join best_match as b using (tournament_id, player_key)

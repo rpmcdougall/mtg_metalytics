@@ -27,7 +27,9 @@ REQUIRED_ARCHETYPES = {
 def test_seed_covers_required_archetypes_with_consistent_priority():
     with open(SEEDS_DIR / "archetype_rules.csv") as f:
         rules = list(csv.DictReader(f))
-    assert {r["archetype"] for r in rules} == REQUIRED_ARCHETYPES
+    # the owner's original list must stay covered; data-driven additions are allowed
+    assert {r["archetype"] for r in rules} >= REQUIRED_ARCHETYPES
+    assert all(r["variant"] for r in rules)
     prio: dict[str, set[str]] = {}
     for r in rules:
         prio.setdefault(r["archetype"], set()).add(r["priority"])
@@ -60,9 +62,9 @@ def test_partial_rule_match_is_not_enough(con):
     con.execute("create schema if not exists seeds")
     con.execute("""
         create table seeds.archetype_rules as
-        select * from (values ('Hammer Time', 'Colossus Hammer', 2, 50, ''),
-                              ('Hammer Time', 'Sigarda''s Aid', 2, 50, ''))
-            t(archetype, card_name, min_copies, priority, notes)
+        select * from (values ('Hammer Time', 'a', 'Colossus Hammer', 2, 50, ''),
+                              ('Hammer Time', 'a', 'Sigarda''s Aid', 2, 50, ''))
+            t(archetype, variant, card_name, min_copies, priority, notes)
     """)
     con.execute(
         "create table intermediate.int_decklists as select * from (values "
@@ -90,3 +92,93 @@ def test_partial_rule_match_is_not_enough(con):
         con.execute("select player_key, archetype from intermediate.int_deck_archetypes").fetchall()
     )
     assert got == {"p1": "Unknown", "p2": "Hammer Time"}
+
+
+def _classify(con, rules, decks):
+    """rules: (archetype, variant, card, min_copies, priority); decks: {player: {card: copies}}"""
+    from mtg_metalytics import runner
+    from tests.conftest import FIXTURE_VARS
+
+    def q(x):
+        return x.replace("'", "''")
+
+    con.execute("create schema if not exists seeds")
+    vals = ", ".join(f"('{q(a)}', '{v}', '{q(c)}', {n}, {p}, '')" for a, v, c, n, p in rules)
+    con.execute(
+        f"create or replace table seeds.archetype_rules as select * from (values {vals})"
+        " t(archetype, variant, card_name, min_copies, priority, notes)"
+    )
+    cards = ", ".join(
+        f"('t', '{pl}', 'main', '{q(c)}', '{q(c.lower())}', {n})"
+        for pl, d in decks.items()
+        for c, n in d.items()
+    )
+    con.execute(
+        f"create or replace table intermediate.int_decklists as select * from (values {cards})"
+        " x(tournament_id, player_key, board, card_name, card_key, copies)"
+    )
+    st = ", ".join(f"('t', '{pl}', '{pl}', 1, true)" for pl in decks)
+    con.execute(
+        f"create or replace table intermediate.int_standings as select * from (values {st})"
+        " x(tournament_id, player_key, player_name, standing, has_decklist)"
+    )
+    con.execute(
+        "create or replace table intermediate.int_tournaments as select 't' as tournament_id,"
+        " 'x' as source, 'x' as site, 'paper' as platform, 'paper' as event_type,"
+        " timestamp '2026-11-01' as start_at, date '2026-10-26' as start_week"
+    )
+    runner.run(con, FIXTURE_VARS, select=["int_deck_archetypes"])
+    return {
+        r[0]: (r[1], r[2])
+        for r in con.execute(
+            "select player_key, archetype, archetype_variant from intermediate.int_deck_archetypes"
+        ).fetchall()
+    }
+
+
+PROWESS = [
+    ("Izzet Prowess", "a", "Slickshot Show-Off", 3, 150),
+    ("Izzet Prowess", "a", "Monastery Swiftspear", 3, 150),
+    ("Izzet Prowess", "b", "Cori-Steel Cutter", 3, 150),
+    ("Izzet Prowess", "b", "Dragon's Rage Channeler", 3, 150),
+]
+
+
+def test_any_variant_matches(con):
+    got = _classify(
+        con,
+        PROWESS,
+        {
+            "va": {"Slickshot Show-Off": 4, "Monastery Swiftspear": 4},
+            "vb": {"Cori-Steel Cutter": 4, "Dragon's Rage Channeler": 4},
+            "both": {
+                "Slickshot Show-Off": 4,
+                "Monastery Swiftspear": 4,
+                "Cori-Steel Cutter": 4,
+                "Dragon's Rage Channeler": 4,
+            },
+        },
+    )
+    assert got["va"] == ("Izzet Prowess", "a")
+    assert got["vb"] == ("Izzet Prowess", "b")
+    assert got["both"] == ("Izzet Prowess", "a")  # ties broken by variant name
+
+
+def test_requirements_dont_mix_across_variants(con):
+    # one card from variant a + one from variant b satisfies neither variant
+    got = _classify(con, PROWESS, {"mixed": {"Slickshot Show-Off": 4, "Cori-Steel Cutter": 4}})
+    assert got["mixed"] == ("Unknown", None)
+
+
+def test_priority_beats_variant_order(con):
+    rules = [
+        *PROWESS,
+        ("Bloodchief", "a", "Basking Broodscale", 3, 75),
+        ("Eldrazi Ramp", "a", "Sowing Mycospawn", 3, 95),
+    ]
+    got = _classify(
+        con,
+        rules,
+        {"p": {"Basking Broodscale": 4, "Sowing Mycospawn": 4}, "r": {"Sowing Mycospawn": 4}},
+    )
+    assert got["p"][0] == "Bloodchief" and got["r"][0] == "Eldrazi Ramp"
