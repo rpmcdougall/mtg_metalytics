@@ -10,10 +10,10 @@ _Last updated: 2026-12-01_
   ingest workflow. 35 offline tests.
 - PR #2 merged: DuckDB pinned to 1.5.6 for MotherDuck (D10).
 - Repo secrets `TOPDECK_API_KEY` and `MOTHERDUCK_TOKEN` are set (owner, 2026-12-01).
-- `daily-ingest` runs work end to end (MotherDuck, TopDeck auth, 51 tournaments landed).
-  The 2026-12-01 19:26 run's `check` caught: standings have **no name/id** (player_key NULL →
-  0 matches joined → 100% Unknown). The fix requests `columns` (PR #6). **After merge: backfill
-  `days=60`**, because rows already landed lack names and incremental only re-pulls 7 days.
+- `daily-ingest` works end to end (MotherDuck, TopDeck auth, 51 tournaments). Standings name/id
+  are now returned via `columns` (PR #6, confirmed in the 19:31 run's shape dump). That run died on
+  **TopDeck 429s** after 5 of 9 chunks. PR #7 paces requests and gates report/checks on a
+  successful build. **Next: backfill `days=60` again.**
 - Only about 5–11% of standings have public decklists (D14). Matchup data will be very thin.
 - PR #4 (merged): `metalytics check` (data-quality gate), `inspect-raw` (redacted shape), row counts
   on build, report printed to the step log (job summaries aren't visible in the mobile app).
@@ -22,9 +22,9 @@ _Last updated: 2026-12-01_
 - Claude tooling: global instructions imported, 8 AltimateAI dbt skills vendored, decision log D01–D14.
 
 ## Open threads
-1. Merge PR #6, then run `daily-ingest` with **days=60**. Read `check`: if TopDeck rejects a
-   column name, the error body will be in the ingest log.
-2. D04 is mostly confirmed. Remaining: standings name/id (via `columns`), eventData keys.
+1. After PR #7: run `daily-ingest` with **days=60**. Expect about 2+ minutes of paced fetching.
+   Check the 429 log lines for Retry-After to learn the real limit.
+2. D04 is mostly confirmed. Remaining: eventData keys (low priority).
 3. Archetype rules marked `UNSURE:` need the owner's review, worst first: Eldrazi Bloodchief Combo
    (no combo card known), Izzet Affinity, Esper Reanimator, Domain Aggro, Boros Ponza, Azorius Control.
 4. **Decide D14 (decklist coverage).** Also: 51 Modern events in 60 days is thin. Expect most matchups under min_matches (they fall back

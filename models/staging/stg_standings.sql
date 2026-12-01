@@ -19,8 +19,8 @@ exploded as (
 select
     tournament_id,
     coalesce(nullif(s ->> 'id', ''), s ->> 'name')        as player_key,
-    s ->> 'id'                                             as player_id,     -- TODO(api): needs `columns` (ingest)
-    s ->> 'name'                                           as player_name,   -- TODO(api): needs `columns` (ingest)
+    s ->> 'id'                                             as player_id,     -- requires `columns` (ingest)
+    s ->> 'name'                                           as player_name,   -- requires `columns` (ingest)
     standing,
     try_cast(s ->> 'wins' as integer)                      as wins,
     try_cast(s ->> 'losses' as integer)                    as losses,

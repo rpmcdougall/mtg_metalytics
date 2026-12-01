@@ -38,8 +38,9 @@ marker, `standings[].{wins,losses,draws,decklist,deckObj}` with
 `deckObj.{Mainboard,Sideboard}.{card}.{count,id}` plus `deckObj.metadata`.
 Extra fields seen: `tables[].winner_games/loser_games`.
 **Wrong:** standings carry **no `name`/`id` by default**, so `player_key` was NULL and nothing
-joined. Ingest now requests `columns` (column names still unverified).
-Still unconfirmed: `eventData` keys (city/state).
+joined. Ingest now requests `columns: [name, id, decklist, wins, draws, losses]`; confirmed
+working 2026-12-01 (`standings[].id` / `.name` present). Still unconfirmed: `eventData` keys.
+Rate limit: bursts of about 6 requests get 429; ingest paces requests 12s apart.
 
 ### D05: Archetype classification uses all-of rules, mainboard only, lowest priority wins
 **Status:** accepted · 2026-12-01
