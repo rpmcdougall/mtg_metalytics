@@ -109,7 +109,7 @@ Review the shape output before adding new safe keys.
 Actions minutes.
 
 ### D14: Public-decklist coverage is the binding constraint
-**Status:** open · 2026-12-01
+**Status:** resolved by D15 · 2026-12-01
 The first real run had about 5–11% of standings with a public decklist. A match counts in the
 matrix only if both decks are public, so roughly 1% of matches are usable. Expect almost every
 matchup to stay under `min_matches` and fall back to 0.5 (D07). Options to decide between:
@@ -117,3 +117,23 @@ matchup to stay under `min_matches` and fall back to 0.5 (D07). Options to decid
 (MTGO league/challenge dumps, other aggregators), checking terms of use first;
 (c) archetype-only coverage: use whatever TopDeck exposes about a player's deck without the full
 list, if anything; (d) accept that matchups come from (b) and TopDeck only provides meta share.
+
+### D15: Add MTGODecklistCache (Jiliac fork) as a second source; pool paper and MTGO
+**Status:** accepted (owner, 2026-12-01). The League exclusion needs the owner's OK at merge.
+TopDeck alone gives about 1% of matches with both decks known (D14). The community cache, a
+daily scrape of Melee.gg, MTGO and others as JSON in a public git repo, had 65 Modern Melee events,
+6,637 players and 18,178 matches in Oct–Nov 2026, with **98% of matches having both decks**.
+MTGO files carry top-32 decks and the top-8 bracket only. Leagues carry 5-0 decks only.
+- **Owner's call:** take all of it, for personal use only. Publish aggregates only, and credit
+  TopDeck, Melee.gg and MTGO.
+- **Fork choice:** Jiliac/MTGODecklistCache (last commit 2026-11-30; the original Badaro repo
+  shut down 2025-06). fbettega/MTG_decklistcache is a near-identical alternative.
+- **Ingest:** depth-1, blobless, sparse clone of only the month folders in the window. Modern
+  files only; `topdeck.gg` folder skipped (ingested directly).
+- **Pooling:** paper and MTGO results are combined in all marts. `platform`/`event_type` are kept
+  in intermediate so they can be split later.
+- **Leagues:** excluded from meta share and the sleeper field (`include_leagues=0`), because
+  publishing only 5-0 decks would inflate winners. They contribute no matchups either way.
+*Risks:* volunteer scraper (freshness check warns at more than 7 days stale); no license on the
+fork; possible duplicate events across TopDeck and Melee (not seen, no dedupe yet).
+*Supersedes:* the open question in D14.

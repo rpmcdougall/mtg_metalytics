@@ -6,7 +6,9 @@ import duckdb
 from rich.console import Console
 from rich.table import Table
 
-ATTRIBUTION = "Data provided by TopDeck.gg (https://topdeck.gg)"
+ATTRIBUTION = (
+    "Data provided by TopDeck.gg (https://topdeck.gg); Melee.gg & MTGO via MTGODecklistCache"
+)
 
 SLEEPER_SQL = """
 select archetype, decks, share, ev_field, ev_top6, projected_share, coverage_top6, is_top_n,
@@ -55,7 +57,10 @@ def sleeper_markdown(con: duckdb.DuckDBPyConnection, limit: int = 25) -> str:
             f"| {arch} | {decks} | {pct(share)} | {pct(ev)} | {pct(ev6)} | {pct(proj)} "
             f"| {pct(cov)} | {tag} |"
         )
-    lines.append("\n_[Data provided by TopDeck.gg](https://topdeck.gg)_")
+    lines.append(
+        "\n_[Data provided by TopDeck.gg](https://topdeck.gg); Melee.gg & MTGO via "
+        "[MTGODecklistCache](https://github.com/Jiliac/MTGODecklistCache)_"
+    )
     return "\n".join(lines)
 
 
