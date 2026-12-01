@@ -69,7 +69,7 @@ flowchart LR
 | seeds | `seeds` | `archetype_rules` from `seeds/archetype_rules.csv` |
 | staging | `staging` | one set per source, same shapes: `stg_<source>__tournaments`, `__standings`, `__decklists` (one row per card per deck per board), `__matches` (one row per player per match) |
 | intermediate | `intermediate` | `int_tournaments` / `int_standings` / `int_decklists` / `int_matches` (sources unioned; `source`, `site`, `platform` paper/mtgo, `event_type`), `int_deck_archetypes`, `int_archetype_matches` |
-| marts | `marts` | `meta_share`, `matchup_matrix`, `sleeper_score` (sources pooled) |
+| marts | `marts` | `meta_share`, `matchup_matrix` (sources pooled), `sleeper_score`, `meta_share_by_platform` (paper vs MTGO vs all) |
 
 **Source coverage (measured Nov 2026):** TopDeck shows about 5–11% of decklists publicly, so
 only about 1% of its matches have both decks known. Melee events in the cache have essentially
@@ -104,8 +104,15 @@ adding `dbt_project.yml` and a `sources.yml`.
 ## The sleeper math
 
 All of it runs over the last `window_days` (default 60) before the **latest tournament in the
-data**, not before today, so rebuilding from the same data gives the same numbers. Paper and
-MTGO results are pooled (D15).
+data**, not before today, so rebuilding from the same data gives the same numbers.
+
+**Which field?** (D17) The field (meta share, top N, EV weights) is computed from one
+`field_platform`: **`paper` by default**, or `mtgo` / `all`. Melee and TopDeck publish almost
+every deck, while MTGO publishes only the top 32 of each Challenge, so MTGO shares overweight
+winners (Rakdos Moonshadow: 11.0% of MTGO top-32 lists vs 4.5% of paper decks, Oct–Nov 2026).
+`marts.meta_share_by_platform` shows the three side by side. **Matchups are pooled** across
+platforms: MTGO contributes only top-8 bracket games, about 4% of matches.
+Run `metalytics build --var field_platform=mtgo` for the online view.
 
 - **Win rate:** `(wins + 0.5·draws) / matches`, along with a Wilson 95% lower bound.
   The matchup matrix leaves out mirrors and `Unknown`.

@@ -149,3 +149,19 @@ Basking Broodscale + Blade of the Bloodchief, about 14% of the field. The old ru
 catching a different Eldrazi deck.
 *Alternative considered:* unsupervised clustering of decklists. That's more automatic but
 produces labels nobody recognises. Hand rules stay explainable and are reviewed by the owner.
+
+### D17: The field is paper-only by default; matchups stay pooled
+**Status:** accepted (owner, 2026-12-01)
+MTGO publishes only the top 32 of each Challenge (plus top-8 brackets), while Melee and TopDeck
+publish nearly every deck. Pooled shares therefore mixed a winners-only sample with full fields.
+Measured on Oct–Nov 2026: Rakdos Moonshadow was 11.0% of MTGO top-32 lists but 4.5% of paper
+decks; Esper Blink 7.2% vs 11.2%. That changed the top 6.
+- **Field** (meta_share, sleeper shares, top N, EV weights) = `field_platform`, default `paper`;
+  `mtgo` or `all` on request. `sleeper_score.field_platform` records which one was used.
+- **Matchups** stay pooled. MTGO is about 4% of classified matches (top-8 only), and dropping it
+  moves EVs by at most about a point.
+- **Visibility:** `marts.meta_share_by_platform` keeps the platform comparison queryable.
+*Effect (Oct–Nov 2026):* sleepers went from Amulet Titan alone (pooled) to Amulet Titan, Rakdos
+Moonshadow and Living End (paper field).
+*Caveat:* the paper field is the field at events that publish lists (Melee/TopDeck), not every
+local store. For an online field, the owner's own mtglog data beats MTGO top-32 lists.
