@@ -16,9 +16,13 @@ _Last updated: 2026-12-01_
 - **First fully green real run (2026-12-01 21:53):** TopDeck 51 events with names joined;
   cache 242 Modern events (63 Melee, 174 MTGO, 5 GetPaird), about 19.7k matches, 97.7% with
   both decks known; 186 archetype pairs; most archetypes at 100% coverage.
+- PR #10 merged: Dimir Midrange renamed Dimir Frog (owner-confirmed).
+- PR #11 (open): paper-only field by default + meta_share_by_platform (D17). The owner approved
+  the idea; awaiting merge OK. Oct–Nov sleepers on the paper field: Amulet Titan, Rakdos
+  Moonshadow, Living End.
 - PR #9 merged: archetype rule variants + rules tuned on real decks, Unknown 49% → 14% (D16).
 - Merge autonomy is per session: ask at session start (see CLAUDE.md).
-- Claude tooling: global instructions imported, 8 AltimateAI dbt skills vendored, decisions D01–D15.
+- Claude tooling: global instructions imported, 8 AltimateAI dbt skills vendored, decisions D01–D17.
 
 ## Open threads
 1. Archetype names: "Dimir Frog" confirmed by the owner (midrange). Colorless Eldrazi, Eldrazi Ramp,
@@ -29,5 +33,7 @@ _Last updated: 2026-12-01_
 3. TopDeck `eventData` keys unconfirmed (low priority).
 
 ## Next ideas (not started)
+- Confidence band on ev_top6 (Wilson/bootstrap) so sleeper calls show their uncertainty.
+- mtglog integration for an online field view (MTGO top-32 shares overweight winners, D17).
 - Bayesian shrinkage instead of the hard 0.5 cutoff (D07 alternative).
 - mtglog integration and the Meta Optimizer app as mart consumers.
