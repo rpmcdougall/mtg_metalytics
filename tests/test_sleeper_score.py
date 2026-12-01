@@ -29,13 +29,15 @@ def _matrix():
 
 @pytest.fixture
 def sleeper(con):
-    con.execute("create table staging.stg_tournaments as select timestamp '2026-11-30' as start_at")
+    con.execute(
+        "create table intermediate.int_tournaments as select timestamp '2026-11-30' as start_at"
+    )
     deck_rows = ", ".join(
-        f"('{a}', timestamp '2026-11-30')" for a, n in DECKS.items() for _ in range(n)
+        f"('{a}', timestamp '2026-11-30', 'paper')" for a, n in DECKS.items() for _ in range(n)
     )
     con.execute(
         f"create table intermediate.int_deck_archetypes as select * from (values {deck_rows}) "
-        "t(archetype, start_at)"
+        "t(archetype, start_at, event_type)"
     )
     mm_rows = ", ".join(f"('{a}', '{b}', {wr}, {n})" for (a, b), (wr, n) in _matrix().items())
     con.execute(

@@ -22,7 +22,7 @@ rule_sizes as (
 
 mainboards as (
     select tournament_id, player_key, card_key, sum(copies) as copies
-    from {{ ref('stg_decklists') }}
+    from {{ ref('int_decklists') }}
     where board = 'main'
     group by all
 ),
@@ -54,10 +54,14 @@ select
     st.player_key,
     st.player_name,
     st.standing,
+    t.source,
+    t.site,
+    t.platform,
+    t.event_type,
     t.start_at,
     t.start_week,
     coalesce(b.archetype, 'Unknown') as archetype
-from {{ ref('stg_standings') }} as st
-join {{ ref('stg_tournaments') }} as t using (tournament_id)
+from {{ ref('int_standings') }} as st
+join {{ ref('int_tournaments') }} as t using (tournament_id)
 left join best_match as b using (tournament_id, player_key)
 where st.has_decklist

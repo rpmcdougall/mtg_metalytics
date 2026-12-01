@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import json
 import logging
+from enum import StrEnum
 from typing import Annotated
 
 import typer
 
-from mtg_metalytics import checks, db, ingest, report, runner, shape
+from mtg_metalytics import checks, db, decklistcache, ingest, report, runner, shape
 from mtg_metalytics.config import DEFAULT_VARS, load_settings
 
 app = typer.Typer(
@@ -33,21 +34,54 @@ def main(verbose: Annotated[bool, typer.Option("--verbose", "-v")] = False) -> N
     )
 
 
+class Source(StrEnum):
+    all = "all"
+    topdeck = "topdeck"
+    decklistcache = "decklistcache"
+
+
 @app.command("ingest")
 def ingest_cmd(
     days: Annotated[
         int | None,
         typer.Option(help="Fetch the last N days. Default: incremental from latest landed event."),
     ] = None,
+    source: Annotated[Source, typer.Option(help="Which source to ingest")] = Source.all,
 ) -> None:
-    """Pull Modern tournaments from TopDeck.gg into raw.tournaments."""
+    """Pull Modern tournaments into raw (TopDeck.gg API and/or the MTGODecklistCache repo).
+
+    With --source all, each source runs independently: a failure in one is reported and the
+    command exits 1 at the end, but the other source still lands.
+    """
     settings = load_settings()
-    if not settings.topdeck_api_key:
-        raise typer.BadParameter("TOPDECK_API_KEY is not set (see .env.example)")
     con = db.connect(settings)
-    client = ingest.TopDeckClient(settings.topdeck_api_key)
-    n = ingest.run_ingest(con, client, days)
-    typer.echo(f"Landed {n} tournaments into raw.tournaments")
+    failures: list[str] = []
+
+    if source in (Source.all, Source.topdeck):
+        if not settings.topdeck_api_key:
+            msg = "TOPDECK_API_KEY is not set (see .env.example)"
+            if source is Source.topdeck:
+                raise typer.BadParameter(msg)
+            typer.echo(f"skipping topdeck: {msg}")
+        else:
+            try:
+                client = ingest.TopDeckClient(settings.topdeck_api_key)
+                n = ingest.run_ingest(con, client, days)
+                typer.echo(f"topdeck: landed {n} tournaments into raw.tournaments")
+            except Exception as e:  # noqa: BLE001 - keep going with the other source
+                failures.append(f"topdeck: {e}")
+
+    if source in (Source.all, Source.decklistcache):
+        try:
+            n = decklistcache.run(con, settings.decklistcache_dir, days)
+            typer.echo(f"decklistcache: landed {n} Modern tournaments into raw.cache_tournaments")
+        except Exception as e:  # noqa: BLE001
+            failures.append(f"decklistcache: {e}")
+
+    for f in failures:
+        typer.echo(f"FAILED {f}", err=True)
+    if failures:
+        raise typer.Exit(code=1)
 
 
 @app.command("load-fixture")
@@ -81,14 +115,21 @@ def check_cmd() -> None:
 @app.command("inspect-raw")
 def inspect_raw_cmd(
     limit: Annotated[int, typer.Option(help="Most recent N tournaments to describe")] = 50,
+    source: Annotated[Source, typer.Option(help="Which source's payloads")] = Source.all,
 ) -> None:
     """Print the redacted shape of landed payloads (paths, types, counts; no personal data)."""
     con = db.connect(load_settings())
-    rows = con.execute(
-        "select payload from raw.tournaments order by start_date desc nulls last limit ?",
-        [limit],
-    ).fetchall()
-    typer.echo(shape.describe(json.loads(r[0]) for r in rows))
+    queries = {
+        Source.topdeck: "select payload from raw.tournaments"
+        " order by start_date desc nulls last limit ?",
+        Source.decklistcache: "select payload from raw.cache_tournaments"
+        " order by event_date desc nulls last limit ?",
+    }
+    for src, sql in queries.items():
+        if source in (Source.all, src):
+            rows = con.execute(sql, [limit]).fetchall()
+            typer.echo(f"== {src.value}")
+            typer.echo(shape.describe(json.loads(r[0]) for r in rows))
 
 
 @app.command("report")

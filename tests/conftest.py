@@ -35,3 +35,19 @@ def rows(con: duckdb.DuckDBPyConnection, sql: str, params=None) -> list[dict]:
     cur = con.execute(sql, params or [])
     cols = [d[0] for d in cur.description]
     return [dict(zip(cols, r, strict=True)) for r in cur.fetchall()]
+
+
+@pytest.fixture
+def built_all(con: duckdb.DuckDBPyConnection) -> duckdb.DuckDBPyConnection:
+    """Both sources landed (TopDeck fixture + decklistcache fixture) and the whole DAG built."""
+    from datetime import date
+
+    from mtg_metalytics import decklistcache
+
+    ingest.load_fixture(con, str(TOURNAMENTS_JSON))
+    files = decklistcache.iter_files(
+        FIXTURES / "decklistcache", date(2026, 1, 1), date(2026, 12, 31)
+    )
+    decklistcache.land(con, list(files))
+    runner.run(con, FIXTURE_VARS)
+    return con

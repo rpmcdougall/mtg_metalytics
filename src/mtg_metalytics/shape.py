@@ -19,7 +19,18 @@ from collections import defaultdict
 from collections.abc import Iterable
 
 # Values safe to print verbatim: they describe the event, not a person.
-SAFE_STRING_KEYS = {"game", "format", "status", "round", "type", "tournamentStatus"}
+SAFE_STRING_KEYS = {
+    "game",
+    "format",
+    "status",
+    "round",
+    "type",
+    "tournamentStatus",
+    # decklist cache: round labels ("Round 1"), game scores ("2-1-0") or placings, format names
+    "RoundName",
+    "Result",
+    "Formats",
+}
 SENTINEL_WINNERS = {"draw", "bye", "", "tie"}
 MAX_EXAMPLES = 4
 MIN_KEY_INSTANCES = 3

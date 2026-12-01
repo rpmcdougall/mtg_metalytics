@@ -1,8 +1,8 @@
 -- One row per player per tournament (final standings order).
 -- player_key = TopDeck user id when present, else display name; the same key is built in
--- stg_matches so standings, decklists and pairings join cleanly.
+-- stg_topdeck__matches so standings, decklists and pairings join cleanly.
 with latest as (
-    -- latest landed version per tournament (same rule as stg_tournaments)
+    -- latest landed version per tournament (same rule as stg_topdeck__tournaments)
     select *
     from {{ source('raw', 'tournaments') }}
     qualify row_number() over (partition by tournament_id order by ingested_at desc) = 1

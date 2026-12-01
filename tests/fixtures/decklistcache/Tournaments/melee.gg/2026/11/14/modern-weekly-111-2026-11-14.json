@@ -1,0 +1,208 @@
+{
+  "Tournament": {
+    "Date": "2026-11-14T17:00:00+00:00",
+    "Name": "Modern Weekly",
+    "Uri": "https://melee.gg/Tournament/View/111",
+    "Formats": "Modern"
+  },
+  "Decks": [
+    {
+      "Date": null,
+      "Player": "Ana",
+      "Result": "1st Place",
+      "AnchorUri": "https://example.invalid/deck",
+      "Mainboard": [
+        {
+          "Count": 4,
+          "CardName": "Guide of Souls"
+        },
+        {
+          "Count": 3,
+          "CardName": "Ajani, Nacatl Pariah // Ajani, Nacatl Avenger"
+        },
+        {
+          "Count": 8,
+          "CardName": "Mountain"
+        }
+      ],
+      "Sideboard": [
+        {
+          "Count": 3,
+          "CardName": "Blood Moon"
+        }
+      ]
+    },
+    {
+      "Date": null,
+      "Player": "Ben",
+      "Result": "2nd Place",
+      "AnchorUri": "https://example.invalid/deck",
+      "Mainboard": [
+        {
+          "Count": 4,
+          "CardName": "Slickshot Show-Off"
+        },
+        {
+          "Count": 4,
+          "CardName": "Monastery Swiftspear"
+        },
+        {
+          "Count": 4,
+          "CardName": "Lightning Bolt"
+        }
+      ],
+      "Sideboard": [
+        {
+          "Count": 2,
+          "CardName": "Spell Pierce"
+        }
+      ]
+    },
+    {
+      "Date": null,
+      "Player": "Cy",
+      "Result": "3rd Place",
+      "AnchorUri": "https://example.invalid/deck",
+      "Mainboard": [
+        {
+          "Count": 4,
+          "CardName": "Amulet of Vigor"
+        },
+        {
+          "Count": 4,
+          "CardName": "Primeval Titan"
+        }
+      ],
+      "Sideboard": []
+    },
+    {
+      "Date": null,
+      "Player": "Dee",
+      "Result": "4th Place",
+      "AnchorUri": "https://example.invalid/deck",
+      "Mainboard": [
+        {
+          "Count": 4,
+          "CardName": "Thought-Knot Seer"
+        },
+        {
+          "Count": 4,
+          "CardName": "Urza's Tower"
+        },
+        {
+          "Count": 4,
+          "CardName": "Eldrazi Temple"
+        }
+      ],
+      "Sideboard": [
+        {
+          "Count": 2,
+          "CardName": "Chalice of the Void"
+        }
+      ]
+    }
+  ],
+  "Rounds": [
+    {
+      "RoundName": "Round 1",
+      "Matches": [
+        {
+          "Player1": "Ana",
+          "Player2": "Ben",
+          "Result": "2-1-0"
+        },
+        {
+          "Player1": "Cy",
+          "Player2": "Dee",
+          "Result": "1-1-1"
+        }
+      ]
+    },
+    {
+      "RoundName": "Round 2",
+      "Matches": [
+        {
+          "Player1": "Ana",
+          "Player2": "Cy",
+          "Result": "2-0-0"
+        },
+        {
+          "Player1": "Ben",
+          "Player2": "Dee",
+          "Result": "2-1-0"
+        }
+      ]
+    },
+    {
+      "RoundName": "Round 3",
+      "Matches": [
+        {
+          "Player1": "Dee",
+          "Player2": "-",
+          "Result": "2-0-0"
+        },
+        {
+          "Player1": "Ana",
+          "Player2": "Ben",
+          "Result": "2-0-0"
+        }
+      ]
+    },
+    {
+      "RoundName": "Finals",
+      "Matches": [
+        {
+          "Player1": "Ana",
+          "Player2": "Ben",
+          "Result": "2-1-0"
+        }
+      ]
+    }
+  ],
+  "Standings": [
+    {
+      "Rank": 1,
+      "Player": "Ana",
+      "Points": 9,
+      "Wins": 3,
+      "Losses": 0,
+      "Draws": 0,
+      "OMWP": 0.5,
+      "GWP": 0.5,
+      "OGWP": 0.5
+    },
+    {
+      "Rank": 2,
+      "Player": "Ben",
+      "Points": 3,
+      "Wins": 1,
+      "Losses": 2,
+      "Draws": 0,
+      "OMWP": 0.5,
+      "GWP": 0.5,
+      "OGWP": 0.5
+    },
+    {
+      "Rank": 3,
+      "Player": "Cy",
+      "Points": 1,
+      "Wins": 0,
+      "Losses": 1,
+      "Draws": 1,
+      "OMWP": 0.5,
+      "GWP": 0.5,
+      "OGWP": 0.5
+    },
+    {
+      "Rank": 4,
+      "Player": "Dee",
+      "Points": 4,
+      "Wins": 1,
+      "Losses": 1,
+      "Draws": 1,
+      "OMWP": 0.5,
+      "GWP": 0.5,
+      "OGWP": 0.5
+    }
+  ]
+}

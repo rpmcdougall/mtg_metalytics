@@ -5,7 +5,7 @@
 --        "winner": "<name>" | "Draw", "winner_id": "<id>", "status": "Completed"}]}]
 -- Byes (1 player) and unfinished tables (no winner) are dropped.
 with latest as (
-    -- latest landed version per tournament (same rule as stg_tournaments)
+    -- latest landed version per tournament (same rule as stg_topdeck__tournaments)
     select *
     from {{ source('raw', 'tournaments') }}
     qualify row_number() over (partition by tournament_id order by ingested_at desc) = 1

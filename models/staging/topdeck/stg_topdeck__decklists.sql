@@ -6,11 +6,11 @@
 -- In real data `decklist` is set exactly when deckObj is, so no text-only lists are skipped.
 with boards as (
     select tournament_id, player_key, 'main' as board, deck_obj -> 'Mainboard' as cards
-    from {{ ref('stg_standings') }}
+    from {{ ref('stg_topdeck__standings') }}
     where has_decklist
     union all
     select tournament_id, player_key, 'side' as board, deck_obj -> 'Sideboard' as cards
-    from {{ ref('stg_standings') }}
+    from {{ ref('stg_topdeck__standings') }}
     where has_decklist and json_type(deck_obj, '$.Sideboard') = 'OBJECT'
 ),
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import duckdb
 
 from mtg_metalytics.config import Settings
+from mtg_metalytics.decklistcache import CACHE_DDL
 
 SCHEMAS = ("raw", "seeds", "staging", "intermediate", "marts")
 
@@ -35,3 +36,4 @@ def init_schemas(con: duckdb.DuckDBPyConnection) -> None:
     for schema in SCHEMAS:
         con.execute(f"create schema if not exists {schema}")
     con.execute(RAW_DDL)
+    con.execute(CACHE_DDL)

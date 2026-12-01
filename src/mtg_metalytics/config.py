@@ -26,6 +26,7 @@ DEFAULT_VARS: dict[str, float | int] = {
     "window_days": 60,  # lookback (from latest tournament) for matchup + share marts
     "sleeper_min_ev": 0.52,  # ev_top6 threshold for the is_sleeper flag
     "sleeper_min_coverage": 0.5,  # min share of the top-N field backed by real data
+    "include_leagues": 0,  # 1 = count MTGO League (5-0 only) decks in meta share / field
 }
 
 
@@ -35,6 +36,7 @@ class Settings:
     motherduck_token: str | None
     motherduck_database: str
     local_db_path: Path
+    decklistcache_dir: Path
     vars: dict[str, float | int] = field(default_factory=lambda: dict(DEFAULT_VARS))
 
     @property
@@ -51,4 +53,6 @@ def load_settings() -> Settings:
         local_db_path=Path(
             os.getenv("METALYTICS_DB_PATH", PROJECT_ROOT / "data/metalytics.duckdb")
         ),
+        # sparse clone of the community decklist cache (git-ignored, under data/)
+        decklistcache_dir=Path(os.getenv("DECKLISTCACHE_DIR", PROJECT_ROOT / "data/decklistcache")),
     )
