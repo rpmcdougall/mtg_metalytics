@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.local)",
+      "Edit(./.env)",
+      "Edit(./.env.local)",
+      "Bash(cat .env)",
+      "Bash(cat .env.local)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git push --force-with-lease:*)"
+    ],
+    "ask": [
+      "Edit(./.claude/skills/**)",
+      "Edit(./docs/claude/global-instructions.md)",
+      "Edit(./.github/workflows/**)",
+      "Bash(uv add:*)",
+      "Bash(uv remove:*)"
+    ],
+    "allow": [
+      "Bash(uv run pytest:*)",
+      "Bash(uv run ruff:*)",
+      "Bash(uv sync:*)",
+      "Bash(uv run metalytics load-fixture:*)",
+      "Bash(uv run metalytics build:*)",
+      "Bash(uv run metalytics report:*)"
+    ]
+  }
+}
