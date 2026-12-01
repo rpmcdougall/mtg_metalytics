@@ -38,7 +38,7 @@ def _matches_table(con, results):
         flip = {"W": "L", "L": "W", "D": "D"}[res]
         values += [f"('{a}', '{b}', '{res}')", f"('{b}', '{a}', '{flip}')"]
     con.execute(
-        "create table staging.stg_topdeck__tournaments as select timestamp '2026-11-30' as start_at"
+        "create table intermediate.int_tournaments as select timestamp '2026-11-30' as start_at"
     )
     con.execute(
         "create table intermediate.int_archetype_matches as "
@@ -74,7 +74,7 @@ def test_known_wilson_value():
 
 def test_matrix_window_excludes_old_matches(con):
     con.execute(
-        "create table staging.stg_topdeck__tournaments as select timestamp '2026-11-30' as start_at"
+        "create table intermediate.int_tournaments as select timestamp '2026-11-30' as start_at"
     )
     con.execute("""
         create table intermediate.int_archetype_matches as select * from (values

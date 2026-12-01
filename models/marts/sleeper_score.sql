@@ -26,13 +26,15 @@ with recursive params as (
 
 bounds as (
     select max(start_at) - to_days({{ var('window_days', 60) }}) as window_start
-    from {{ ref('stg_topdeck__tournaments') }}
+    from {{ ref('int_tournaments') }}
 ),
 
 field as (
     select archetype, count(*) as decks
     from {{ ref('int_deck_archetypes') }}, bounds
     where start_at >= bounds.window_start
+      -- MTGO Leagues publish only 5-0 decks; excluded from the field by default (D15)
+      and ({{ var('include_leagues', 0) }} = 1 or event_type <> 'league')
     group by all
 ),
 

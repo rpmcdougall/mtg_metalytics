@@ -26,6 +26,7 @@ DEFAULT_VARS: dict[str, float | int] = {
     "window_days": 60,  # lookback (from latest tournament) for matchup + share marts
     "sleeper_min_ev": 0.52,  # ev_top6 threshold for the is_sleeper flag
     "sleeper_min_coverage": 0.5,  # min share of the top-N field backed by real data
+    "include_leagues": 0,  # 1 = count MTGO League (5-0 only) decks in meta share / field
 }
 
 
