@@ -85,6 +85,7 @@ def test_client_sends_expected_request_and_retries():
         "start": int(start.timestamp()),
         "end": int(end.timestamp()),
         "rounds": True,
+        "columns": ["name", "id", "decklist", "wins", "draws", "losses"],
     }
 
 
@@ -106,3 +107,14 @@ def test_run_ingest_lands_all_chunks(con):
     # 20 days -> 3 chunks, same events each time -> still 2 rows thanks to the upsert
     ingest.run_ingest(con, client, days=20)
     assert con.execute("select count(*) from raw.tournaments").fetchone()[0] == 2
+
+
+def test_client_surfaces_api_error_body():
+    client = ingest.TopDeckClient(
+        "k",
+        transport=httpx.MockTransport(
+            lambda r: httpx.Response(400, json={"error": "Invalid column: foo"})
+        ),
+    )
+    with pytest.raises(httpx.HTTPStatusError, match="Invalid column: foo"):
+        client.fetch(datetime(2026, 1, 1, tzinfo=UTC), datetime(2026, 1, 2, tzinfo=UTC))
