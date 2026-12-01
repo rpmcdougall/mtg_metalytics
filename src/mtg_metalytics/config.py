@@ -27,6 +27,7 @@ DEFAULT_VARS: dict[str, float | int] = {
     "sleeper_min_ev": 0.52,  # ev_top6 threshold for the is_sleeper flag
     "sleeper_min_coverage": 0.5,  # min share of the top-N field backed by real data
     "include_leagues": 0,  # 1 = count MTGO League (5-0 only) decks in meta share / field
+    "field_platform": "paper",  # field for share/top-N/EV: paper | mtgo | all (D17)
 }
 
 

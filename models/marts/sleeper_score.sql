@@ -1,7 +1,8 @@
 -- Sleeper finder: how well does each archetype do against the field it would actually face?
 --
 -- Field   = public decks in the last {{ var('window_days', 60) }} days (same window as
---           matchup_matrix). share_b = decks_b / all decks, 'Unknown' included as its own slice.
+--           matchup_matrix) on platform field_platform (default 'paper', D17). Matchups are
+--           pooled across platforms. share_b = decks_b / all decks, 'Unknown' included as its own slice.
 -- wr(a,b) = matchup_matrix.win_rate when the pair has >= min_matches matches, else 0.5.
 --           Mirrors and anything involving 'Unknown' are 0.5 by definition.
 --
@@ -35,6 +36,8 @@ field as (
     where start_at >= bounds.window_start
       -- MTGO Leagues publish only 5-0 decks; excluded from the field by default (D15)
       and ({{ var('include_leagues', 0) }} = 1 or event_type <> 'league')
+      -- the field you face: paper by default, since MTGO only publishes top-32 lists (D17)
+      and ('{{ var('field_platform', 'paper') }}' = 'all' or platform = '{{ var('field_platform', 'paper') }}')
     group by all
 ),
 
@@ -122,7 +125,8 @@ select
     not r.is_top_n
         and r.archetype <> 'Unknown'
         and e.ev_top6 >= p.sleeper_min_ev
-        and coalesce(e.coverage_top6, 0) >= p.sleeper_min_coverage as is_sleeper
+        and coalesce(e.coverage_top6, 0) >= p.sleeper_min_coverage as is_sleeper,
+    '{{ var('field_platform', 'paper') }}'               as field_platform  -- which field (D17)
 from ranked as r
 join ev as e using (archetype)
 join projected as pr using (archetype)

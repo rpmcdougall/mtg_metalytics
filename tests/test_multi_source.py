@@ -57,16 +57,20 @@ def _week_decks(con, week):
     )
 
 
+ALL = {**FIXTURE_VARS, "field_platform": "all"}
+
+
 def test_leagues_excluded_from_meta_share_by_default(built_all):
     # league is dated 2026-11-16 (a Monday, so its own week); it has the only decks that week
+    runner.run(built_all, ALL, select=["meta_share"])
     assert _week_decks(built_all, "2026-11-16") == {}
-    runner.run(built_all, {**FIXTURE_VARS, "include_leagues": 1}, select=["meta_share"])
+    runner.run(built_all, {**ALL, "include_leagues": 1}, select=["meta_share"])
     assert _week_decks(built_all, "2026-11-16") == {"Boros Energy": 1, "Eldrazi Tron": 1}
 
 
 @pytest.mark.parametrize("include", [0, 1])
 def test_leagues_toggle_in_sleeper_field(built_all, include):
-    runner.run(built_all, {**FIXTURE_VARS, "include_leagues": include}, select=["sleeper_score"])
+    runner.run(built_all, {**ALL, "include_leagues": include}, select=["sleeper_score"])
     total = built_all.execute("select sum(decks) from marts.sleeper_score").fetchone()[0]
     public = built_all.execute(
         "select count(*) from intermediate.int_deck_archetypes"
@@ -74,3 +78,60 @@ def test_leagues_toggle_in_sleeper_field(built_all, include):
         [include],
     ).fetchone()[0]
     assert total == public
+
+
+def _field_decks(con, platform):
+    return con.execute(
+        "select count(*) from intermediate.int_deck_archetypes"
+        " where event_type <> 'league' and (? = 'all' or platform = ?)",
+        [platform, platform],
+    ).fetchone()[0]
+
+
+@pytest.mark.parametrize("platform", ["paper", "mtgo", "all"])
+def test_field_platform_controls_sleeper_field(built_all, platform):
+    runner.run(built_all, {**FIXTURE_VARS, "field_platform": platform}, select=["sleeper_score"])
+    total, fp = built_all.execute(
+        "select sum(decks), any_value(field_platform) from marts.sleeper_score"
+    ).fetchone()
+    assert total == _field_decks(built_all, platform)
+    assert fp == platform
+
+
+def test_field_platform_defaults_to_paper(built_all):
+    # built_all used the defaults: the MTGO challenge week holds no paper decks
+    assert built_all.execute(
+        "select distinct field_platform from marts.sleeper_score"
+    ).fetchall() == [("paper",)]
+    assert _week_decks(built_all, "2026-11-09") == _week_decks_paper_only(built_all)
+
+
+def _week_decks_paper_only(con):
+    return dict(
+        con.execute(
+            "select archetype, count(*) from intermediate.int_deck_archetypes"
+            " where platform = 'paper' and start_week = '2026-11-09' group by 1"
+        ).fetchall()
+    )
+
+
+def test_matchups_stay_pooled_regardless_of_field(built_all):
+    before = built_all.execute("select sum(matches) from marts.matchup_matrix").fetchone()[0]
+    runner.run(built_all, {**FIXTURE_VARS, "field_platform": "mtgo"}, select=["matchup_matrix"])
+    after = built_all.execute("select sum(matches) from marts.matchup_matrix").fetchone()[0]
+    assert before == after
+
+
+def test_meta_share_by_platform(built_all):
+    got = {}
+    for platform, archetype, decks, share in built_all.execute(
+        "select platform, archetype, decks, share from marts.meta_share_by_platform"
+    ).fetchall():
+        got.setdefault(platform, {})[archetype] = (decks, share)
+    assert set(got) == {"paper", "mtgo", "all"}
+    for platform, by_arch in got.items():
+        assert sum(s for _, s in by_arch.values()) == pytest.approx(1.0), platform
+        assert sum(d for d, _ in by_arch.values()) == _field_decks(built_all, platform)
+    # 'all' is exactly paper + mtgo
+    for arch, (d, _) in got["all"].items():
+        assert d == got["paper"].get(arch, (0, 0))[0] + got["mtgo"].get(arch, (0, 0))[0]
