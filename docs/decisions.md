@@ -165,3 +165,19 @@ decks; Esper Blink 7.2% vs 11.2%. That changed the top 6.
 Moonshadow and Living End (paper field).
 *Caveat:* the paper field is the field at events that publish lists (Melee/TopDeck), not every
 local store. For an online field, the owner's own mtglog data beats MTGO top-32 lists.
+
+### D18: Confidence bands on ev_top6; a sleeper's lower bound must clear 50%
+**Status:** accepted (owner, 2026-12-01)
+A fixed 52% cutoff on a noisy point estimate flipped Living End in and out of the sleeper list
+between runs. `sleeper_score` now carries `ev_top6_se`, `ev_top6_lb` and `ev_top6_ub`
+(normal approximation, `confidence_z`, default 1.96), and `is_sleeper` also requires
+`ev_top6_lb > 0.50`.
+- **Variance model:** Var(Σ w_b p̂_b) = Σ w_b² Var(p̂_b). Matchups are independent samples, shares
+  are fixed (thousands of decks), and Var(p̂) = ((W + D/4)/n − p̂²)/n accounts for draws.
+- **Fallback pairs** (< min_matches, assumed 0.5) add zero variance. That understates uncertainty
+  when coverage is low, so read the band together with `coverage_top6`.
+- **Not modelled:** uncertainty in which decks are in the top N (near-ties can still swap
+  members), and pilot or event effects (paper matches cluster by event).
+*Effect (Oct–Nov 2026, paper field):* sleepers are Rakdos Moonshadow (55.0%, 52.1–58.0) and Amulet
+Titan (55.3%, 51.8–58.8). Living End (52.5%, 47.7–57.3) no longer qualifies.
+*Alternative considered:* Bayesian shrinkage of matchups (D07). Complementary, and still open.

@@ -57,7 +57,7 @@ Link to these; don't restate them in new docs.
 | `intermediate.int_archetype_matches` | 1 / player / match | only matches where both decks are public |
 | `marts.meta_share` | 1 / week / archetype | `field_platform` only (default paper, D17); MTGO Leagues excluded unless `include_leagues=1` |
 | `marts.matchup_matrix` | 1 / (archetype, opponent) directed pair | symmetric; no mirrors, no Unknown; sources pooled |
-| `marts.sleeper_score` | 1 / archetype | EV, ev_top6, projection, coverage, is_sleeper, `field_platform` used |
+| `marts.sleeper_score` | 1 / archetype | EV, ev_top6 + `_se`/`_lb`/`_ub` (D18), projection, coverage, is_sleeper, `field_platform` used |
 | `marts.meta_share_by_platform` | 1 / platform / archetype | platform ∈ paper, mtgo, all; window share; shows the MTGO top-32 skew |
 
 Because match rows are mirrored, grouping by (archetype, opponent) counts each match once per

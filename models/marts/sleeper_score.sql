@@ -15,14 +15,26 @@
 --                   share_{t+1}(a) = share_t(a) · EV_t(a) / Σ_x share_t(x) · EV_t(x)
 --                   with EV_t recomputed against the evolving field each round.
 -- sleeper_score   = ev_top6 - 0.5 (edge vs the top decks; thin samples already shrink to 0)
--- is_sleeper      = outside the top N, ev_top6 >= sleeper_min_ev, coverage_top6 >= sleeper_min_coverage
+-- ev_top6_se      = standard error of ev_top6 (D18). Shares are treated as fixed (thousands of decks);
+--                   each observed matchup contributes w_b^2 * Var(p_hat), where w_b is the opponent's
+--                   renormalised top-N share and, with match scores 1 / 0.5 / 0:
+--                   Var(p_hat) = ((W + D/4)/n - p_hat^2) / n.
+--                   Mirrors (exactly 0.5) and fallback pairs (< min_matches, assumed 0.5) add no
+--                   variance: the fallback is an assumption, flagged by coverage_top6, not an estimate.
+-- ev_top6_lb / _ub = ev_top6 -/+ confidence_z * ev_top6_se (default z = 1.96, ~95%)
+-- is_sleeper      = outside the top N
+--                   and ev_top6 >= sleeper_min_ev          (the edge is big enough to matter)
+--                   and ev_top6_lb > sleeper_min_lb         (and distinguishable from a coin flip)
+--                   and coverage_top6 >= sleeper_min_coverage
 with recursive params as (
     select
         {{ var('min_matches', 10) }}::integer          as min_matches,
         {{ var('top_n', 6) }}::integer                 as top_n,
         {{ var('replicator_rounds', 3) }}::integer     as replicator_rounds,
         {{ var('sleeper_min_ev', 0.52) }}::double      as sleeper_min_ev,
-        {{ var('sleeper_min_coverage', 0.5) }}::double as sleeper_min_coverage
+        {{ var('sleeper_min_coverage', 0.5) }}::double as sleeper_min_coverage,
+        {{ var('sleeper_min_lb', 0.5) }}::double       as sleeper_min_lb,
+        {{ var('confidence_z', 1.96) }}::double        as confidence_z
 ),
 
 bounds as (
@@ -63,7 +75,15 @@ pairs as (
         a.archetype = b.archetype                   as is_mirror,
         coalesce(mm.matches, 0)                     as matches,
         coalesce(mm.matches, 0) >= p.min_matches    as is_observed,
-        case when coalesce(mm.matches, 0) >= p.min_matches then mm.win_rate else 0.5 end as wr
+        case when coalesce(mm.matches, 0) >= p.min_matches then mm.win_rate else 0.5 end as wr,
+        -- sampling variance of the observed win rate (0 for mirrors and fallback pairs)
+        case
+            when coalesce(mm.matches, 0) >= p.min_matches and a.archetype <> b.archetype
+                then greatest(
+                    (mm.wins + 0.25 * mm.draws) / mm.matches - mm.win_rate * mm.win_rate, 0
+                ) / mm.matches
+            else 0
+        end                                         as wr_var
     from ranked as a
     cross join ranked as b
     cross join params as p
@@ -78,6 +98,11 @@ ev as (
         sum(opp_share * wr)                                              as ev_field,
         sum(opp_share * wr) filter (where opp_is_top_n)
             / nullif(sum(opp_share) filter (where opp_is_top_n), 0)      as ev_top6,
+        -- Var(sum w_b p_b) = sum w_b^2 Var(p_b), with w_b = share_b / sum(top-N shares)
+        sqrt(
+            sum(opp_share * opp_share * wr_var) filter (where opp_is_top_n)
+            / nullif(sum(opp_share) filter (where opp_is_top_n), 0) ^ 2
+        )                                                                as ev_top6_se,
         coalesce(sum(opp_share) filter (where is_observed), 0)
             / nullif(sum(opp_share) filter (where not is_mirror), 0)     as coverage,
         coalesce(sum(opp_share) filter (where is_observed and opp_is_top_n), 0)
@@ -115,6 +140,9 @@ select
     r.share,
     e.ev_field,
     e.ev_top6,
+    e.ev_top6_se,
+    e.ev_top6 - p.confidence_z * e.ev_top6_se            as ev_top6_lb,
+    e.ev_top6 + p.confidence_z * e.ev_top6_se            as ev_top6_ub,
     pr.projected_share,
     pr.projected_share - r.share                         as share_delta,
     e.coverage,
@@ -125,6 +153,7 @@ select
     not r.is_top_n
         and r.archetype <> 'Unknown'
         and e.ev_top6 >= p.sleeper_min_ev
+        and e.ev_top6 - p.confidence_z * e.ev_top6_se > p.sleeper_min_lb
         and coalesce(e.coverage_top6, 0) >= p.sleeper_min_coverage as is_sleeper,
     '{{ var('field_platform', 'paper') }}'               as field_platform  -- which field (D17)
 from ranked as r
