@@ -1,7 +1,7 @@
 -- Archetype-vs-archetype results over the last {{ var('window_days', 60) }} days
 -- (anchored on the latest tournament in the data, not on today, so rebuilds are reproducible).
 --
--- Each match appears once from each side (see stg_matches), so the matrix is symmetric:
+-- Each match appears once from each side (see stg_topdeck__matches), so the matrix is symmetric:
 -- win_rate(A, B) = 1 - win_rate(B, A).
 -- Mirrors and 'Unknown' decks are excluded.
 --
@@ -10,7 +10,7 @@
 --               (p + z^2/2n - z * sqrt(p(1-p)/n + z^2/4n^2)) / (1 + z^2/n)
 with bounds as (
     select max(start_at) - to_days({{ var('window_days', 60) }}) as window_start
-    from {{ ref('stg_tournaments') }}
+    from {{ ref('stg_topdeck__tournaments') }}
 ),
 
 results as (

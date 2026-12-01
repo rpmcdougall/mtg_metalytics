@@ -18,9 +18,9 @@ Severity = Literal["error", "warn"]
 # Each check is skipped (not failed) when raw.tournaments is empty: an empty window is not a bug.
 CHECKS: list[tuple[str, Severity, str, str, str]] = [
     (
-        "stg_tournaments matches raw",
+        "stg_topdeck__tournaments matches raw",
         "error",
-        "select (select count(*) from staging.stg_tournaments)"
+        "select (select count(*) from staging.stg_topdeck__tournaments)"
         " - (select count(distinct tournament_id) from raw.tournaments)",
         "== 0",
         "staging lost or duplicated tournaments",
@@ -28,50 +28,50 @@ CHECKS: list[tuple[str, Severity, str, str, str]] = [
     (
         "tournaments missing start_at",
         "error",
-        "select count(*) from staging.stg_tournaments where start_at is null",
+        "select count(*) from staging.stg_topdeck__tournaments where start_at is null",
         "== 0",
-        "startDate field guess is wrong (TODO(api) in stg_tournaments)",
+        "startDate field guess is wrong (TODO(api) in stg_topdeck__tournaments)",
     ),
     (
         "standings rows",
         "error",
-        "select count(*) from staging.stg_standings",
+        "select count(*) from staging.stg_topdeck__standings",
         "> 0",
-        "standings array not found (TODO(api) in stg_standings)",
+        "standings array not found (TODO(api) in stg_topdeck__standings)",
     ),
     (
         "standings missing player_key",
         "error",
-        "select count(*) from staging.stg_standings where player_key is null",
+        "select count(*) from staging.stg_topdeck__standings where player_key is null",
         "== 0",
         "standings name/id field guesses are wrong",
     ),
     (
         "public decklist share",
         "error",
-        "select coalesce(avg(has_decklist::int), 0) from staging.stg_standings",
+        "select coalesce(avg(has_decklist::int), 0) from staging.stg_topdeck__standings",
         "> 0",
-        "no deckObj.Mainboard found - deck field guess is wrong (TODO(api) in stg_standings)",
+        "no deckObj.Mainboard found - deck field guess is wrong (stg_topdeck__standings)",
     ),
     (
         "decklist card rows",
         "error",
-        "select count(*) from staging.stg_decklists",
+        "select count(*) from staging.stg_topdeck__decklists",
         "> 0",
-        "deckObj parsed but produced no cards (TODO(api) in stg_decklists)",
+        "deckObj parsed but produced no cards (TODO(api) in stg_topdeck__decklists)",
     ),
     (
         "match rows",
         "error",
-        "select count(*) from staging.stg_matches",
+        "select count(*) from staging.stg_topdeck__matches",
         "> 0",
-        "rounds/tables not found or no table had a winner (TODO(api) in stg_matches)",
+        "rounds/tables not found or no table had a winner (TODO(api) in stg_topdeck__matches)",
     ),
     (
         "W/L balance (mirrored rows)",
         "error",
         "select count(*) filter (where result = 'W') - count(*) filter (where result = 'L')"
-        " from staging.stg_matches",
+        " from staging.stg_topdeck__matches",
         "== 0",
         "winner attribution is broken: wins and losses should mirror exactly",
     ),
@@ -79,7 +79,7 @@ CHECKS: list[tuple[str, Severity, str, str, str]] = [
         "match players found in standings",
         "warn",
         "select coalesce(avg((s.player_key is not null)::int), 0)"
-        " from staging.stg_matches m left join staging.stg_standings s"
+        " from staging.stg_topdeck__matches m left join staging.stg_topdeck__standings s"
         " using (tournament_id, player_key)",
         ">= 0.9",
         "player keys differ between rounds and standings (id vs name?)",
@@ -87,7 +87,7 @@ CHECKS: list[tuple[str, Severity, str, str, str]] = [
     (
         "draw share of match rows",
         "warn",
-        "select coalesce(avg((result = 'D')::int), 0) from staging.stg_matches",
+        "select coalesce(avg((result = 'D')::int), 0) from staging.stg_topdeck__matches",
         "<= 0.2",
         "suspiciously many draws - winner field may not mean what we think",
     ),

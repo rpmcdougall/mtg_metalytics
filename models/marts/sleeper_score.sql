@@ -26,7 +26,7 @@ with recursive params as (
 
 bounds as (
     select max(start_at) - to_days({{ var('window_days', 60) }}) as window_start
-    from {{ ref('stg_tournaments') }}
+    from {{ ref('stg_topdeck__tournaments') }}
 ),
 
 field as (

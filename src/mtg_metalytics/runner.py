@@ -1,7 +1,8 @@
 """Tiny dbt-shaped SQL runner.
 
 Conventions (kept dbt-compatible so a dbt project can adopt models/ and seeds/ later):
-  * models/<schema>/<name>.sql is a single SELECT; it is materialised as table <schema>.<name>.
+  * models/<schema>/[<subdir>/]<name>.sql is a single SELECT, materialised as <schema>.<name>
+    (<schema> is the top-level folder; subfolders such as staging/topdeck/ only organise files).
   * {{ ref('name') }}            -> <schema>.<name> of another model or seed
   * {{ source('raw', 'table') }} -> raw.table
   * {{ var('name', default) }}   -> value from runtime vars (config.DEFAULT_VARS + overrides)
@@ -51,7 +52,9 @@ def discover(models_dir: Path = MODELS_DIR, seeds_dir: Path = SEEDS_DIR) -> dict
         if path.stem in nodes:
             raise ValueError(f"Duplicate model name: {path.stem}")
         sql = path.read_text()
-        node = Node(path.stem, path.parent.name, path, "model", sql, set(REF_RE.findall(sql)))
+        # schema = top-level folder under models/ (so models/staging/<source>/x.sql -> staging.x)
+        schema = path.relative_to(models_dir).parts[0]
+        node = Node(path.stem, schema, path, "model", sql, set(REF_RE.findall(sql)))
         nodes[path.stem] = node
     for node in nodes.values():
         missing = node.deps - nodes.keys()

@@ -65,7 +65,7 @@ def test_partial_rule_match_is_not_enough(con):
             t(archetype, card_name, min_copies, priority, notes)
     """)
     con.execute(
-        "create table staging.stg_decklists as select * from (values "
+        "create table staging.stg_topdeck__decklists as select * from (values "
         "('t', 'p1', 'main', 'Colossus Hammer', 'colossus hammer', 4), "
         "('t', 'p1', 'main', 'Sigarda''s Aid', 'sigarda''s aid', 1), "  # below min
         "('t', 'p2', 'main', 'Colossus Hammer', 'colossus hammer', 2), "
@@ -73,12 +73,12 @@ def test_partial_rule_match_is_not_enough(con):
         "x(tournament_id, player_key, board, card_name, card_key, copies)"
     )
     con.execute(
-        "create table staging.stg_standings as select * from (values "
+        "create table staging.stg_topdeck__standings as select * from (values "
         "('t', 'p1', 'P1', 1, true), ('t', 'p2', 'P2', 2, true)) "
         "x(tournament_id, player_key, player_name, standing, has_decklist)"
     )
     con.execute(
-        "create table staging.stg_tournaments as select 't' as tournament_id, "
+        "create table staging.stg_topdeck__tournaments as select 't' as tournament_id, "
         "timestamp '2026-11-01' as start_at, date '2026-10-26' as start_week"
     )
     from mtg_metalytics import runner

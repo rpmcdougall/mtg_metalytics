@@ -29,7 +29,9 @@ def _matrix():
 
 @pytest.fixture
 def sleeper(con):
-    con.execute("create table staging.stg_tournaments as select timestamp '2026-11-30' as start_at")
+    con.execute(
+        "create table staging.stg_topdeck__tournaments as select timestamp '2026-11-30' as start_at"
+    )
     deck_rows = ", ".join(
         f"('{a}', timestamp '2026-11-30')" for a, n in DECKS.items() for _ in range(n)
     )
