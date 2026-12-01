@@ -125,8 +125,15 @@ Run `metalytics build --var field_platform=mtgo` for the online view.
   share′(a) ∝ share(a) · EV(a), with EV recomputed against the shifted field each round.
 - **`coverage` / `coverage_top6`**: how much of the opposing field (mirror excluded) is backed
   by real matchup data instead of the 0.5 fallback.
-- **`is_sleeper`**: outside the top N, `ev_top6 ≥ sleeper_min_ev` (0.52), and
-  `coverage_top6 ≥ sleeper_min_coverage` (0.5).
+- **`ev_top6_se` / `ev_top6_lb` / `ev_top6_ub`** (D18): a confidence band on `ev_top6`.
+  SE = √Σ w_b²·Var(p̂_ab), with w_b the opponent's renormalised top-N share and
+  Var(p̂) = ((W + D/4)/n − p̂²)/n per matchup (match scores 1 / ½ / 0). Mirrors and
+  fallback pairs add no variance, since they're assumptions (see coverage). The bounds are
+  `ev_top6 ∓ confidence_z·SE` (default 1.96, about 95%). Shares are treated as fixed.
+- **`is_sleeper`**: outside the top N, `ev_top6 ≥ sleeper_min_ev` (0.52, an edge big enough to
+  matter), **`ev_top6_lb > sleeper_min_lb` (0.50, distinguishable from a coin flip)**, and
+  `coverage_top6 ≥ sleeper_min_coverage` (0.5). The report shows `EV top-N (95% CI)` and ranks
+  by the lower bound.
 
 ## Scheduled ingest
 
