@@ -58,10 +58,11 @@ select
     me ->> 'name'                                           as player_name,
     coalesce(nullif(opp ->> 'id', ''), opp ->> 'name')      as opponent_key,
     opp ->> 'name'                                          as opponent_name,
+    -- parenthesise ->> : in DuckDB 1.5 it binds looser than =
     case
         when lower(winner_name) = 'draw' then 'D'
-        when winner_id is not null and winner_id <> '' and winner_id = me ->> 'id' then 'W'
-        when winner_name = me ->> 'name' then 'W'
+        when winner_id is not null and winner_id <> '' and winner_id = (me ->> 'id') then 'W'
+        when winner_name = (me ->> 'name') then 'W'
         else 'L'
     end                                                     as result
 from player_rows
