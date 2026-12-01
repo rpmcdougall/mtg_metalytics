@@ -1,0 +1,41 @@
+{
+  "Tournament": {
+    "Date": "2026-11-14T17:00:00+00:00",
+    "Name": "Legacy Weekly",
+    "Uri": "https://melee.gg/Tournament/View/112",
+    "Formats": "Legacy"
+  },
+  "Decks": [
+    {
+      "Date": null,
+      "Player": "Zed",
+      "Result": "1st Place",
+      "AnchorUri": "https://example.invalid/deck",
+      "Mainboard": [
+        {
+          "Count": 4,
+          "CardName": "Lightning Bolt"
+        },
+        {
+          "Count": 4,
+          "CardName": "Tarmogoyf"
+        }
+      ],
+      "Sideboard": []
+    }
+  ],
+  "Rounds": [],
+  "Standings": [
+    {
+      "Rank": 1,
+      "Player": "Zed",
+      "Points": 9,
+      "Wins": 3,
+      "Losses": 0,
+      "Draws": 0,
+      "OMWP": 0.5,
+      "GWP": 0.5,
+      "OGWP": 0.5
+    }
+  ]
+}

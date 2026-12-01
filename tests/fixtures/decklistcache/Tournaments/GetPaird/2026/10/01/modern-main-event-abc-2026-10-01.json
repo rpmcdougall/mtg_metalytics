@@ -1,0 +1,89 @@
+{
+  "Tournament": {
+    "Date": "2026-10-01",
+    "Name": "Modern Main Event",
+    "Uri": "https://getpaird.example/abc",
+    "Formats": "Modern"
+  },
+  "Decks": [
+    {
+      "Date": null,
+      "Player": "Moe",
+      "Result": "1st Place",
+      "AnchorUri": "https://example.invalid/deck",
+      "Mainboard": [
+        {
+          "Count": 4,
+          "CardName": "Thought-Knot Seer"
+        },
+        {
+          "Count": 4,
+          "CardName": "Urza's Tower"
+        },
+        {
+          "Count": 4,
+          "CardName": "Eldrazi Temple"
+        }
+      ],
+      "Sideboard": [
+        {
+          "Count": 2,
+          "CardName": "Chalice of the Void"
+        }
+      ]
+    },
+    {
+      "Date": null,
+      "Player": "Ned",
+      "Result": "2nd Place",
+      "AnchorUri": "https://example.invalid/deck",
+      "Mainboard": [
+        {
+          "Count": 4,
+          "CardName": "Amulet of Vigor"
+        },
+        {
+          "Count": 4,
+          "CardName": "Primeval Titan"
+        }
+      ],
+      "Sideboard": []
+    }
+  ],
+  "Rounds": [
+    {
+      "RoundName": "Round 1",
+      "Matches": [
+        {
+          "Player1": "Moe",
+          "Player2": "Ned",
+          "Result": "2-0-0"
+        }
+      ]
+    }
+  ],
+  "Standings": [
+    {
+      "Rank": 1,
+      "Player": "Moe",
+      "Points": 3,
+      "Wins": 1,
+      "Losses": 0,
+      "Draws": 0,
+      "OMWP": 0.5,
+      "GWP": 0.5,
+      "OGWP": 0.5
+    },
+    {
+      "Rank": 2,
+      "Player": "Ned",
+      "Points": 0,
+      "Wins": 0,
+      "Losses": 1,
+      "Draws": 0,
+      "OMWP": 0.5,
+      "GWP": 0.5,
+      "OGWP": 0.5
+    }
+  ]
+}

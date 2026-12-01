@@ -1,0 +1,64 @@
+{
+  "Tournament": {
+    "Date": "2026-11-16",
+    "Name": "Modern League",
+    "Uri": "https://www.mtgo.com/decklist/modern-league-2026-11-1611337",
+    "Formats": "Modern"
+  },
+  "Decks": [
+    {
+      "Date": null,
+      "Player": "kay_mtgo",
+      "Result": "5-0",
+      "AnchorUri": "https://example.invalid/deck",
+      "Mainboard": [
+        {
+          "Count": 4,
+          "CardName": "Guide of Souls"
+        },
+        {
+          "Count": 3,
+          "CardName": "Ajani, Nacatl Pariah // Ajani, Nacatl Avenger"
+        },
+        {
+          "Count": 8,
+          "CardName": "Mountain"
+        }
+      ],
+      "Sideboard": [
+        {
+          "Count": 3,
+          "CardName": "Blood Moon"
+        }
+      ]
+    },
+    {
+      "Date": null,
+      "Player": "lou_mtgo",
+      "Result": "5-0",
+      "AnchorUri": "https://example.invalid/deck",
+      "Mainboard": [
+        {
+          "Count": 4,
+          "CardName": "Thought-Knot Seer"
+        },
+        {
+          "Count": 4,
+          "CardName": "Urza's Tower"
+        },
+        {
+          "Count": 4,
+          "CardName": "Eldrazi Temple"
+        }
+      ],
+      "Sideboard": [
+        {
+          "Count": 2,
+          "CardName": "Chalice of the Void"
+        }
+      ]
+    }
+  ],
+  "Rounds": [],
+  "Standings": []
+}
