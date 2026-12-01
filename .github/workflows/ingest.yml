@@ -40,11 +40,25 @@ jobs:
       - name: Build models
         run: uv run metalytics build
 
-      - name: Sleeper report -> job summary
-        run: uv run metalytics report --markdown >> "$GITHUB_STEP_SUMMARY"
+      # Everything below prints to the step log (visible in the GitHub mobile app),
+      # not only to the job summary. The repo is public: never print raw payload values here.
+      - name: Inspect payload shape (redacted)
+        if: ${{ !cancelled() }}
+        run: uv run metalytics inspect-raw --limit 50
+
+      - name: Sleeper report
+        if: ${{ !cancelled() }}
+        run: uv run metalytics report --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Last, so a failure here still leaves the shape dump and report above it.
+      - name: Data-quality checks
+        if: ${{ !cancelled() }}
+        run: uv run metalytics check
 
       - name: Keep the local DuckDB file when MotherDuck is not configured
-        if: env.MOTHERDUCK_TOKEN == ''
+        # Private repos only: the file contains player names, and public-repo artifacts are
+        # downloadable by any GitHub user.
+        if: ${{ !cancelled() && env.MOTHERDUCK_TOKEN == '' && github.event.repository.private }}
         uses: actions/upload-artifact@v4
         with:
           name: metalytics-duckdb

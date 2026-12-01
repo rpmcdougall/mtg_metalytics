@@ -1,13 +1,14 @@
-"""`metalytics` CLI: ingest | build | report | load-fixture."""
+"""`metalytics` CLI: ingest | load-fixture | build | check | report | inspect-raw."""
 
 from __future__ import annotations
 
+import json
 import logging
 from typing import Annotated
 
 import typer
 
-from mtg_metalytics import db, ingest, report, runner
+from mtg_metalytics import checks, db, ingest, report, runner, shape
 from mtg_metalytics.config import DEFAULT_VARS, load_settings
 
 app = typer.Typer(
@@ -64,7 +65,30 @@ def build_cmd(
     """Load seeds and run all SQL models (staging -> intermediate -> marts)."""
     con = db.connect(load_settings())
     for rel in runner.run(con, _parse_vars(var), select):
-        typer.echo(f"built {rel}")
+        rows = con.execute(f"select count(*) from {rel}").fetchone()[0]
+        typer.echo(f"built {rel:<40} {rows:>8} rows")
+
+
+@app.command("check")
+def check_cmd() -> None:
+    """Data-quality checks on the built tables. Exits 1 if any ERROR check fails."""
+    results = checks.run_checks(db.connect(load_settings()))
+    typer.echo(checks.format_results(results))
+    if checks.has_errors(results):
+        raise typer.Exit(code=1)
+
+
+@app.command("inspect-raw")
+def inspect_raw_cmd(
+    limit: Annotated[int, typer.Option(help="Most recent N tournaments to describe")] = 50,
+) -> None:
+    """Print the redacted shape of landed payloads (paths, types, counts; no personal data)."""
+    con = db.connect(load_settings())
+    rows = con.execute(
+        "select payload from raw.tournaments order by start_date desc nulls last limit ?",
+        [limit],
+    ).fetchall()
+    typer.echo(shape.describe(json.loads(r[0]) for r in rows))
 
 
 @app.command("report")

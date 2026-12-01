@@ -26,6 +26,10 @@ uv run metalytics build --var min_matches=1 --var top_n=2
 uv run metalytics report
 ```
 
+Diagnostics: `uv run metalytics check` runs data-quality checks on the built tables and exits 1
+on an error, for example when a guessed API field produced zero rows. `uv run metalytics inspect-raw`
+prints the redacted shape of the landed payloads (key paths, types and counts, with no names or ids).
+
 Other useful flags: `ingest` with no `--days` resumes from the latest landed tournament
 (re-pulling 7 days so late decklists get filled in); `build --select sleeper_score` rebuilds
 specific models; `build --var key=value` overrides a model variable; `report --markdown` prints
@@ -112,9 +116,11 @@ data**, not before today, so rebuilding from the same data gives the same number
 
 `.github/workflows/ingest.yml` runs every day at 09:17 UTC, and you can also start it by hand
 with an optional `days` backfill. It uses the repository secrets `TOPDECK_API_KEY` and
-`MOTHERDUCK_TOKEN`. Each run posts the sleeper table to the Actions job summary. Without a
-MotherDuck token, it pulls a full 60-day window each time and uploads the DuckDB file as a run
-artifact. `ci.yml` runs ruff and pytest on every PR.
+`MOTHERDUCK_TOKEN`. After building, each run prints the redacted payload shape and the sleeper
+table to the step log (readable in the GitHub mobile app; the table also goes to the job summary),
+then runs `metalytics check`, which fails the run if parsing broke. Without a MotherDuck token, it
+pulls a full 60-day window each time, and uploads the DuckDB file as an artifact only on a
+private repo. `ci.yml` runs ruff and pytest on every PR.
 
 ## Development
 
