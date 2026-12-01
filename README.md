@@ -110,7 +110,13 @@ data**, not before today, so rebuilding from the same data gives the same number
 `field_platform`: **`paper` by default**, or `mtgo` / `all`. Melee and TopDeck publish almost
 every deck, while MTGO publishes only the top 32 of each Challenge, so MTGO shares overweight
 winners (Rakdos Moonshadow: 11.0% of MTGO top-32 lists vs 4.5% of paper decks, Oct–Nov 2026).
-`marts.meta_share_by_platform` shows the three side by side. **Matchups are pooled** across
+`marts.meta_share_by_platform` shows the three side by side.
+
+**Weighted shares** (D19). A raw 60-day deck count lets one huge event or busy week dominate:
+in Oct 2026 one week held about 70% of paper decks. `int_deck_weights` caps each event at
+`field_event_cap` decks (128) and each week at `field_week_cap` (300). Full weeks count equally,
+and thin weeks count by their real size. `share` is the weighted share; `share_unweighted` keeps
+the plain count for comparison. **Matchups are pooled** across
 platforms: MTGO contributes only top-8 bracket games, about 4% of matches.
 Run `metalytics build --var field_platform=mtgo` for the online view.
 

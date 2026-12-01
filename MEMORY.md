@@ -18,11 +18,13 @@ _Last updated: 2026-12-01_
   both decks known; 186 archetype pairs; most archetypes at 100% coverage.
 - PR #10 merged: Dimir Midrange renamed Dimir Frog (owner-confirmed).
 - PR #11 merged: paper-only field by default + meta_share_by_platform (D17).
-- PR #12 (open): confidence bands on ev_top6; sleepers need lower bound > 50% (D18). Oct–Nov:
-  sleepers are Rakdos Moonshadow (52.1–58.0) and Amulet Titan (51.8–58.8); Living End's band includes 50%.
+- PR #12 merged: confidence bands on ev_top6; sleepers need lower bound > 50% (D18).
+- PR #13 (open): event/week-capped field shares (D19), after the owner flagged Moonshadow as
+  popular. Oct–Nov paper: Moonshadow 6.5% (top 6), Izzet Affinity the only sleeper (#8, 5.4%),
+  Amulet's lower bound 49.8%. Open questions: share ceiling for the sleeper label? recency decay?
 - PR #9 merged: archetype rule variants + rules tuned on real decks, Unknown 49% → 14% (D16).
 - Merge autonomy is per session: ask at session start (see CLAUDE.md).
-- Claude tooling: global instructions imported, 8 AltimateAI dbt skills vendored, decisions D01–D18.
+- Claude tooling: global instructions imported, 8 AltimateAI dbt skills vendored, decisions D01–D19.
 
 ## Open threads
 1. Archetype names: "Dimir Frog" confirmed by the owner (midrange). Colorless Eldrazi, Eldrazi Ramp,

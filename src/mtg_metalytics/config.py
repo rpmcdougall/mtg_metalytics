@@ -30,6 +30,8 @@ DEFAULT_VARS: dict[str, float | int] = {
     "confidence_z": 1.96,  # z for ev_top6_lb / ev_top6_ub (1.96 ~ 95%)
     "include_leagues": 0,  # 1 = count MTGO League (5-0 only) decks in meta share / field
     "field_platform": "paper",  # field for share/top-N/EV: paper | mtgo | all (D17)
+    "field_event_cap": 128,  # an event counts for at most this many decks in field shares (D19)
+    "field_week_cap": 300,  # a week counts for at most this many (event-capped) decks (D19)
 }
 
 

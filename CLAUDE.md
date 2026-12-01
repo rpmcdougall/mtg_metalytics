@@ -54,6 +54,7 @@ Link to these; don't restate them in new docs.
 | `staging.stg_<source>__matches` | 1 / player / match | **each match appears twice**, once per seat; byes and unfinished tables dropped |
 | `intermediate.int_tournaments` / `int_standings` / `int_decklists` / `int_matches` | as above | `union all` of the sources; `source` (ingest system), `site`, `platform` paper/mtgo, `event_type` |
 | `intermediate.int_deck_archetypes` | 1 / public deck | no-decklist players excluded; no rule match → `Unknown` |
+| `intermediate.int_deck_weights` | 1 / field scope / deck in window | scope = platform or `all`; `weight` after event and week caps (D19) |
 | `intermediate.int_archetype_matches` | 1 / player / match | only matches where both decks are public |
 | `marts.meta_share` | 1 / week / archetype | `field_platform` only (default paper, D17); MTGO Leagues excluded unless `include_leagues=1` |
 | `marts.matchup_matrix` | 1 / (archetype, opponent) directed pair | symmetric; no mirrors, no Unknown; sources pooled |

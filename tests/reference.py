@@ -55,3 +55,24 @@ def ev_se(a, shares, counts, min_matches, field):
             continue
         var += (shares[b] / total) ** 2 * winrate_var(*wld)
     return math.sqrt(var)
+
+
+def field_weights(decks, event_cap, week_cap):
+    """decks: list of (week, event, archetype). Returns per-deck weights (D19):
+    event weight = min(1, event_cap / event size); then each week's total is capped at week_cap."""
+    from collections import Counter
+
+    event_n = Counter(e for _, e, _ in decks)
+    ew = [min(1.0, event_cap / event_n[e]) for _, e, _ in decks]
+    week_tot = Counter()
+    for (w, _, _), x in zip(decks, ew, strict=True):
+        week_tot[w] += x
+    return [x * min(1.0, week_cap / week_tot[w]) for (w, _, _), x in zip(decks, ew, strict=True)]
+
+
+def weighted_shares(decks, weights):
+    total = sum(weights)
+    out = {}
+    for (_, _, a), x in zip(decks, weights, strict=True):
+        out[a] = out.get(a, 0.0) + x / total
+    return out
