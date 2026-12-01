@@ -11,17 +11,27 @@ ATTRIBUTION = (
 )
 
 SLEEPER_SQL = """
-select archetype, decks, share, ev_field, ev_top6, projected_share, coverage_top6, is_top_n,
-       is_sleeper
+select archetype, decks, share, ev_field, ev_top6, ev_top6_lb, ev_top6_ub, projected_share,
+       coverage_top6, is_top_n, is_sleeper
 from marts.sleeper_score
 where archetype <> 'Unknown'
-order by is_sleeper desc, ev_top6 desc
+-- sleepers first, then by how confidently the deck beats the top N (lower bound), D18
+order by is_sleeper desc, ev_top6_lb desc nulls last
 limit ?
 """
 
 
 def pct(x: float | None) -> str:
     return "-" if x is None else f"{100 * x:.1f}%"
+
+
+def band(x: float | None, lo: float | None, hi: float | None) -> str:
+    """'56.0% (53.1-58.9)': point estimate with its confidence band (D18)."""
+    if x is None:
+        return "-"
+    if lo is None or hi is None or hi - lo < 1e-9:
+        return pct(x)
+    return f"{100 * x:.1f}% ({100 * lo:.1f}-{100 * hi:.1f})"
 
 
 def sleeper_table(con: duckdb.DuckDBPyConnection, limit: int = 25) -> Table:
@@ -32,15 +42,17 @@ def sleeper_table(con: duckdb.DuckDBPyConnection, limit: int = 25) -> Table:
         ("Decks", "right"),
         ("Share", "right"),
         ("EV field", "right"),
-        ("EV top-N", "right"),
+        ("EV top-N (95% CI)", "right"),
         ("Proj. share", "right"),
         ("Coverage", "right"),
         ("", "left"),
     ]:
         table.add_column(col, justify=justify)
-    for arch, decks, share, ev, ev6, proj, cov, top_n, sleeper in rows:
+    for arch, decks, share, ev, ev6, lb, ub, proj, cov, top_n, sleeper in rows:
         tag = "SLEEPER" if sleeper else ("top-N" if top_n else "")
-        table.add_row(arch, str(decks), pct(share), pct(ev), pct(ev6), pct(proj), pct(cov), tag)
+        table.add_row(
+            arch, str(decks), pct(share), pct(ev), band(ev6, lb, ub), pct(proj), pct(cov), tag
+        )
     return table
 
 
@@ -56,13 +68,13 @@ def sleeper_markdown(con: duckdb.DuckDBPyConnection, limit: int = 25) -> str:
     lines = [
         f"**Modern sleeper report** (field: {_field(con)}; matchups pooled across platforms)",
         "",
-        "| Archetype | Decks | Share | EV field | EV top-N | Proj. share | Coverage | |",
+        "| Archetype | Decks | Share | EV field | EV top-N (95% CI) | Proj. share | Coverage | |",
         "|---|--:|--:|--:|--:|--:|--:|---|",
     ]
-    for arch, decks, share, ev, ev6, proj, cov, top_n, sleeper in rows:
+    for arch, decks, share, ev, ev6, lb, ub, proj, cov, top_n, sleeper in rows:
         tag = "**SLEEPER**" if sleeper else ("top-N" if top_n else "")
         lines.append(
-            f"| {arch} | {decks} | {pct(share)} | {pct(ev)} | {pct(ev6)} | {pct(proj)} "
+            f"| {arch} | {decks} | {pct(share)} | {pct(ev)} | {band(ev6, lb, ub)} | {pct(proj)} "
             f"| {pct(cov)} | {tag} |"
         )
     lines.append(

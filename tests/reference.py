@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import statistics
 
 Z = 1.96
 
@@ -35,3 +36,22 @@ def replicator(shares, matrix, min_matches, rounds):
         total = sum(fitness.values())
         cur = {a: f / total for a, f in fitness.items()}
     return cur
+
+
+def winrate_var(wins: int, losses: int, draws: int) -> float:
+    """Sampling variance of the mean match score (1 / 0.5 / 0), computed from the outcomes."""
+    scores = [1.0] * wins + [0.5] * draws + [0.0] * losses
+    return statistics.pvariance(scores) / len(scores)
+
+
+def ev_se(a, shares, counts, min_matches, field):
+    """SE of ev over `field`: sqrt(sum w_b^2 Var(p_ab)); mirrors / thin pairs add nothing.
+    counts: {(a, b): (wins, losses, draws)} from a's seat."""
+    total = sum(shares[b] for b in field)
+    var = 0.0
+    for b in field:
+        wld = counts.get((a, b))
+        if b == a or wld is None or sum(wld) < min_matches:
+            continue
+        var += (shares[b] / total) ** 2 * winrate_var(*wld)
+    return math.sqrt(var)

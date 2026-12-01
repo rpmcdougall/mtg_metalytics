@@ -2,29 +2,38 @@ import pytest
 
 from mtg_metalytics import runner
 from mtg_metalytics.config import DEFAULT_VARS
-from tests.conftest import rows
-from tests.reference import effective_wr, ev, replicator
+from tests.conftest import FIXTURE_VARS, rows
+from tests.reference import effective_wr, ev, ev_se, replicator
 
-# A 4-deck toy meta + Unknown. "Sleeper" is rare but crushes the two big decks.
-DECKS = {"Big A": 40, "Big B": 30, "Mid C": 15, "Sleeper": 5, "Unknown": 10}
-# (archetype, opponent): (win_rate, matches) -- one side given, the other is 1 - wr
+# A toy meta + Unknown. "Sleeper" is rare but crushes the two big decks with plenty of data;
+# "Lucky" looks even better (7-3 twice) but on only 10 matches each, so its band is wide.
+DECKS = {"Big A": 40, "Big B": 30, "Mid C": 15, "Sleeper": 5, "Lucky": 5, "Unknown": 10}
+# (archetype, opponent): (wins, losses, draws) from the first seat; the other seat is mirrored
 MATCHUPS = {
-    ("Big A", "Big B"): (0.55, 200),
-    ("Big A", "Mid C"): (0.48, 80),
-    ("Big A", "Sleeper"): (0.35, 40),
-    ("Big B", "Mid C"): (0.52, 60),
-    ("Big B", "Sleeper"): (0.40, 30),
-    ("Mid C", "Sleeper"): (0.50, 4),  # below min_matches -> treated as 0.5
+    ("Big A", "Big B"): (100, 80, 20),
+    ("Big A", "Mid C"): (38, 42, 0),
+    ("Big A", "Sleeper"): (14, 26, 0),
+    ("Big B", "Mid C"): (31, 29, 0),
+    ("Big B", "Sleeper"): (12, 18, 0),
+    ("Mid C", "Sleeper"): (2, 2, 0),  # below min_matches -> treated as 0.5
+    ("Lucky", "Big A"): (7, 3, 0),
+    ("Lucky", "Big B"): (7, 3, 0),
 }
+
+
+def _counts():
+    full = {}
+    for (a, b), (w, l_, d) in MATCHUPS.items():
+        full[(a, b)] = (w, l_, d)
+        full[(b, a)] = (l_, w, d)
+    return full
+
+
 VARS = {**DEFAULT_VARS, "min_matches": 10, "top_n": 2, "replicator_rounds": 3}
 
 
 def _matrix():
-    full = {}
-    for (a, b), (wr, n) in MATCHUPS.items():
-        full[(a, b)] = (wr, n)
-        full[(b, a)] = (1 - wr, n)
-    return full
+    return {k: ((w + 0.5 * d) / (w + l_ + d), w + l_ + d) for k, (w, l_, d) in _counts().items()}
 
 
 @pytest.fixture
@@ -41,10 +50,13 @@ def sleeper(con):
         f"create table intermediate.int_deck_archetypes as select * from (values {deck_rows}) "
         "t(archetype, start_at, event_type, platform)"
     )
-    mm_rows = ", ".join(f"('{a}', '{b}', {wr}, {n})" for (a, b), (wr, n) in _matrix().items())
+    mm_rows = ", ".join(
+        f"('{a}', '{b}', {w}, {l_}, {d}, {w + l_ + d}, {(w + 0.5 * d) / (w + l_ + d)})"
+        for (a, b), (w, l_, d) in _counts().items()
+    )
     con.execute(
         f"create table marts.matchup_matrix as select * from (values {mm_rows}) "
-        "t(archetype, opponent_archetype, win_rate, matches)"
+        "t(archetype, opponent_archetype, wins, losses, draws, matches, win_rate)"
     )
     runner.run(con, VARS, select=["sleeper_score"])
     return {r["archetype"]: r for r in rows(con, "from marts.sleeper_score")}
@@ -111,7 +123,13 @@ def test_fixture_end_to_end(built):
     got = {r["archetype"]: r for r in rows(built, "from marts.sleeper_score")}
     assert sum(r["share"] for r in got.values()) == pytest.approx(1.0)
     assert sum(r["projected_share"] for r in got.values()) == pytest.approx(1.0)
-    assert got["Izzet Prowess"]["is_sleeper"]
+    # 1-3 matches per pairing: the point estimate looks like a sleeper, the band says "can't tell"
+    assert got["Izzet Prowess"]["ev_top6"] >= 0.52
+    assert got["Izzet Prowess"]["ev_top6_lb"] <= 0.5
+    assert not any(r["is_sleeper"] for r in got.values())
+    runner.run(built, {**FIXTURE_VARS, "confidence_z": 0}, select=["sleeper_score"])
+    got = {r["archetype"]: r for r in rows(built, "from marts.sleeper_score")}
+    assert got["Izzet Prowess"]["is_sleeper"]  # point estimates only (z = 0)
 
 
 def test_meta_share_sums_to_one_per_week(built):
@@ -123,7 +141,62 @@ def test_meta_share_sums_to_one_per_week(built):
 def test_markdown_report_has_attribution(built):
     from mtg_metalytics.report import sleeper_markdown
 
+    runner.run(built, {**FIXTURE_VARS, "confidence_z": 0}, select=["sleeper_score"])
     md = sleeper_markdown(built)
     assert "| Izzet Prowess |" in md and "**SLEEPER**" in md
     assert "Data provided by TopDeck.gg" in md
     assert "(field: paper;" in md
+    assert "EV top-N (95% CI)" in md
+    runner.run(built, FIXTURE_VARS, select=["sleeper_score"])  # default z -> bands rendered
+    assert "% (" in sleeper_markdown(built)
+
+
+TOP = ["Big A", "Big B"]
+
+
+def _shares():
+    total = sum(DECKS.values())
+    return {a: n / total for a, n in DECKS.items()}
+
+
+def test_ev_top6_se_matches_reference(sleeper):
+    for a in DECKS:
+        expected = ev_se(a, _shares(), _counts(), 10, TOP)
+        assert sleeper[a]["ev_top6_se"] == pytest.approx(expected), a
+        z = 1.96
+        assert sleeper[a]["ev_top6_lb"] == pytest.approx(sleeper[a]["ev_top6"] - z * expected)
+        assert sleeper[a]["ev_top6_ub"] == pytest.approx(sleeper[a]["ev_top6"] + z * expected)
+
+
+def test_draws_shrink_variance(sleeper):
+    # 100-80-20 has lower variance than the same win rate with no draws (110-90-0)
+    from tests.reference import winrate_var
+
+    assert winrate_var(100, 80, 20) < winrate_var(110, 90, 0)
+
+
+def test_unknown_and_fallback_pairs_have_no_variance(sleeper):
+    assert sleeper["Unknown"]["ev_top6_se"] == pytest.approx(0.0)
+    assert sleeper["Mid C"]["ev_top6_se"] > 0  # Mid C does have data vs Big A / Big B
+
+
+def test_lucky_point_estimate_is_not_enough(sleeper):
+    lucky, real = sleeper["Lucky"], sleeper["Sleeper"]
+    assert lucky["ev_top6"] > real["ev_top6"]  # better point estimate...
+    assert lucky["ev_top6_lb"] <= 0.5 < real["ev_top6_lb"]  # ...but its band includes 50%
+    assert not lucky["is_sleeper"] and real["is_sleeper"]
+
+
+def test_confidence_z_var(con, sleeper):
+    runner.run(con, {**VARS, "confidence_z": 1.0}, select=["sleeper_score"])
+    narrow = {r["archetype"]: r for r in rows(con, "from marts.sleeper_score")}
+    assert narrow["Lucky"]["ev_top6_lb"] > sleeper["Lucky"]["ev_top6_lb"]
+    assert narrow["Lucky"]["is_sleeper"]  # with ~68% bands Lucky clears 50%
+
+
+def test_band_formatting():
+    from mtg_metalytics.report import band
+
+    assert band(0.56, 0.531, 0.589) == "56.0% (53.1-58.9)"
+    assert band(0.5, 0.5, 0.5) == "50.0%"  # no variance -> no band
+    assert band(None, None, None) == "-"
