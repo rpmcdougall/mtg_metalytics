@@ -13,8 +13,9 @@ _Last updated: 2026-12-01_
 - 2nd `daily-ingest` run (2026-12-01, days=60) **succeeded**: MotherDuck connect OK, TopDeck auth
   and request body OK, **51 tournaments** landed, one 429 recovered by retry, all models built.
   **Unconfirmed:** whether the guessed field names parsed anything (no row counts in that run).
-- PR #4 (open): `metalytics check` (data-quality gate), `inspect-raw` (redacted shape), row counts
+- PR #4 (merged): `metalytics check` (data-quality gate), `inspect-raw` (redacted shape), row counts
   on build, report printed to the step log (job summaries aren't visible in the mobile app).
+- Merge autonomy is per session: ask at session start (see CLAUDE.md).
 - The repo is **public**, so logs are public (D13).
 - Claude tooling: global instructions imported, 8 AltimateAI dbt skills vendored, decision log D01–D12.
 
