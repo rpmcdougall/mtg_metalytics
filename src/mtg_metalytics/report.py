@@ -26,7 +26,7 @@ def pct(x: float | None) -> str:
 
 def sleeper_table(con: duckdb.DuckDBPyConnection, limit: int = 25) -> Table:
     rows = con.execute(SLEEPER_SQL, [limit]).fetchall()
-    table = Table(title="Modern sleeper report", caption=ATTRIBUTION)
+    table = Table(title=f"Modern sleeper report (field: {_field(con)})", caption=ATTRIBUTION)
     for col, justify in [
         ("Archetype", "left"),
         ("Decks", "right"),
@@ -44,10 +44,18 @@ def sleeper_table(con: duckdb.DuckDBPyConnection, limit: int = 25) -> Table:
     return table
 
 
+def _field(con: duckdb.DuckDBPyConnection) -> str:
+    """Which platform the sleeper field was computed on (D17)."""
+    row = con.execute("select any_value(field_platform) from marts.sleeper_score").fetchone()
+    return row[0] if row and row[0] else "?"
+
+
 def sleeper_markdown(con: duckdb.DuckDBPyConnection, limit: int = 25) -> str:
     """GitHub-flavoured markdown version (used for the Actions job summary)."""
     rows = con.execute(SLEEPER_SQL, [limit]).fetchall()
     lines = [
+        f"**Modern sleeper report** (field: {_field(con)}; matchups pooled across platforms)",
+        "",
         "| Archetype | Decks | Share | EV field | EV top-N | Proj. share | Coverage | |",
         "|---|--:|--:|--:|--:|--:|--:|---|",
     ]

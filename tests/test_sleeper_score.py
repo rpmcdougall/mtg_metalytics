@@ -126,3 +126,4 @@ def test_markdown_report_has_attribution(built):
     md = sleeper_markdown(built)
     assert "| Izzet Prowess |" in md and "**SLEEPER**" in md
     assert "Data provided by TopDeck.gg" in md
+    assert "(field: paper;" in md
