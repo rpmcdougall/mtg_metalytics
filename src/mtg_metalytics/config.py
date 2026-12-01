@@ -36,6 +36,7 @@ class Settings:
     motherduck_token: str | None
     motherduck_database: str
     local_db_path: Path
+    decklistcache_dir: Path
     vars: dict[str, float | int] = field(default_factory=lambda: dict(DEFAULT_VARS))
 
     @property
@@ -52,4 +53,6 @@ def load_settings() -> Settings:
         local_db_path=Path(
             os.getenv("METALYTICS_DB_PATH", PROJECT_ROOT / "data/metalytics.duckdb")
         ),
+        # sparse clone of the community decklist cache (git-ignored, under data/)
+        decklistcache_dir=Path(os.getenv("DECKLISTCACHE_DIR", PROJECT_ROOT / "data/decklistcache")),
     )
