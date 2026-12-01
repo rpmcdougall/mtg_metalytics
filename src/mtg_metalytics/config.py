@@ -1,0 +1,54 @@
+"""Runtime configuration, read from environment variables (and a local .env if present)."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+# Repo root = two levels above src/mtg_metalytics/
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+MODELS_DIR = PROJECT_ROOT / "models"
+SEEDS_DIR = PROJECT_ROOT / "seeds"
+
+TOPDECK_URL = "https://topdeck.gg/api/v2/tournaments"
+GAME = "Magic: The Gathering"
+FORMAT = "Modern"
+
+# Model variables, referenced in SQL as {{ var('name', default) }}.
+# Defaults live here so the CLI, tests and SQL agree. Override with `--var key=value`.
+DEFAULT_VARS: dict[str, float | int] = {
+    "min_matches": 10,  # matchups with fewer matches are treated as 50%
+    "top_n": 6,  # size of the "top decks" field for ev_top6
+    "replicator_rounds": 3,  # iterations of replicator dynamics for projected share
+    "window_days": 60,  # lookback (from latest tournament) for matchup + share marts
+    "sleeper_min_ev": 0.52,  # ev_top6 threshold for the is_sleeper flag
+    "sleeper_min_coverage": 0.5,  # min share of the top-N field backed by real data
+}
+
+
+@dataclass(frozen=True)
+class Settings:
+    topdeck_api_key: str | None
+    motherduck_token: str | None
+    motherduck_database: str
+    local_db_path: Path
+    vars: dict[str, float | int] = field(default_factory=lambda: dict(DEFAULT_VARS))
+
+    @property
+    def uses_motherduck(self) -> bool:
+        return bool(self.motherduck_token)
+
+
+def load_settings() -> Settings:
+    load_dotenv(PROJECT_ROOT / ".env", override=False)
+    return Settings(
+        topdeck_api_key=os.getenv("TOPDECK_API_KEY") or None,
+        motherduck_token=os.getenv("MOTHERDUCK_TOKEN") or None,
+        motherduck_database=os.getenv("MOTHERDUCK_DATABASE", "metalytics"),
+        local_db_path=Path(
+            os.getenv("METALYTICS_DB_PATH", PROJECT_ROOT / "data/metalytics.duckdb")
+        ),
+    )

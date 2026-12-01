@@ -1,0 +1,31 @@
+archetype,card_name,min_copies,priority,notes
+Ruby Storm,Ruby Medallion,2,10,
+Ruby Storm,Grapeshot,1,10,
+Living End,Living End,2,20,
+Amulet Titan,Amulet of Vigor,2,30,
+Amulet Titan,Primeval Titan,1,30,
+Devoted Druid Combo,Devoted Druid,3,40,UNSURE: second piece (Vizier of Remedies / Swift Reconfiguration) varies by list so only Druid is required
+Hammer Time,Colossus Hammer,2,50,
+Hammer Time,Sigarda's Aid,2,50,
+Golgari Yawgmoth,"Yawgmoth, Thran Physician",2,60,
+Esper Reanimator,Persist,2,70,UNSURE: core pieces guessed (Persist + Archon of Cruelty); some lists use Atraxa / Unmarked Grave instead
+Esper Reanimator,Archon of Cruelty,1,70,UNSURE: see above
+Izzet Affinity,Thought Monitor,2,80,UNSURE: guessed core of Thought Monitor + Thoughtcast
+Izzet Affinity,Thoughtcast,2,80,UNSURE: see above
+Eldrazi Tron,Thought-Knot Seer,3,90,
+Eldrazi Tron,Urza's Tower,3,90,
+Eldrazi Bloodchief Combo,Eldrazi Temple,3,100,UNSURE: I don't know the defining Bloodchief combo card; this is a generic non-Tron Eldrazi catch-all - add the combo piece
+Eldrazi Bloodchief Combo,Thought-Knot Seer,2,100,UNSURE: see above
+Esper Blink,Ephemerate,3,110,UNSURE: Ephemerate + Solitude may also catch Azorius Blink variants
+Esper Blink,Solitude,2,110,
+Azorius Control,Solitude,2,120,UNSURE: guessed core; tighten with the current finisher package
+Azorius Control,Supreme Verdict,1,120,UNSURE: see above
+Rakdos Moonshadow,Moonshadow,3,130,UNSURE: assumes the namesake card is a 3-4 of
+Boros Energy,Guide of Souls,3,140,
+Boros Energy,"Ajani, Nacatl Pariah",2,140,
+Izzet Prowess,Slickshot Show-Off,3,150,
+Izzet Prowess,Monastery Swiftspear,3,150,
+Domain Aggro,Scion of Draco,2,160,UNSURE: guessed (Scion of Draco + Leyline Binding)
+Domain Aggro,Leyline Binding,2,160,UNSURE: see above
+Boros Ponza,Blood Moon,3,170,UNSURE: guessed (mainboard Blood Moon + Magus of the Moon); keep below Boros Energy
+Boros Ponza,Magus of the Moon,1,170,UNSURE: see above

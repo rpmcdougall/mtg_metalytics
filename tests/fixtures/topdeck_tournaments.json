@@ -1,0 +1,521 @@
+[
+  {
+    "TID": "fixture-modern-001",
+    "tournamentName": "Fixture Modern Weekly #1",
+    "game": "Magic: The Gathering",
+    "format": "Modern",
+    "startDate": 1794070800,
+    "swissNum": 3,
+    "topCut": 4,
+    "eventData": {
+      "city": "Minneapolis",
+      "state": "MN"
+    },
+    "standings": [
+      {
+        "name": "Alice",
+        "id": "u1",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "decklist": "https://moxfield.com/decks/example",
+        "deckObj": {
+          "Mainboard": {
+            "Guide of Souls": {
+              "id": "x",
+              "count": 4
+            },
+            "Ajani, Nacatl Pariah // Ajani, Nacatl Avenger": {
+              "id": "x",
+              "count": 3
+            },
+            "Ocelot Pride": {
+              "id": "x",
+              "count": 4
+            },
+            "Mountain": {
+              "id": "x",
+              "count": 8
+            }
+          },
+          "Sideboard": {
+            "Blood Moon": {
+              "id": "x",
+              "count": 3
+            },
+            "Magus of the Moon": {
+              "id": "x",
+              "count": 1
+            }
+          }
+        }
+      },
+      {
+        "name": "Bob",
+        "id": "u2",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "decklist": "https://moxfield.com/decks/example",
+        "deckObj": {
+          "Mainboard": {
+            "Slickshot Show-Off": {
+              "id": "x",
+              "count": 4
+            },
+            "Monastery Swiftspear": {
+              "id": "x",
+              "count": 4
+            },
+            "Lightning Bolt": {
+              "id": "x",
+              "count": 4
+            }
+          },
+          "Sideboard": {
+            "Spell Pierce": {
+              "id": "x",
+              "count": 2
+            }
+          }
+        }
+      },
+      {
+        "name": "Carol",
+        "id": "u3",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "decklist": "https://moxfield.com/decks/example",
+        "deckObj": {
+          "Mainboard": {
+            "Amulet of Vigor": {
+              "id": "x",
+              "count": 4
+            },
+            "Primeval Titan": {
+              "id": "x",
+              "count": 4
+            },
+            "Urza's Saga": 4
+          },
+          "Sideboard": {}
+        }
+      },
+      {
+        "name": "Dave",
+        "id": "u4",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "decklist": "https://moxfield.com/decks/example",
+        "deckObj": {
+          "Mainboard": {
+            "Thought-Knot Seer": {
+              "id": "x",
+              "count": 4
+            },
+            "Urza's Tower": {
+              "id": "x",
+              "count": 4
+            },
+            "Eldrazi Temple": {
+              "id": "x",
+              "count": 4
+            }
+          },
+          "Sideboard": {
+            "Chalice of the Void": {
+              "id": "x",
+              "count": 2
+            }
+          }
+        }
+      },
+      {
+        "name": "Erin",
+        "id": null,
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "decklist": "https://moxfield.com/decks/example",
+        "deckObj": {
+          "Mainboard": {
+            "Lightning Bolt": {
+              "id": "x",
+              "count": 4
+            },
+            "Tarmogoyf": {
+              "id": "x",
+              "count": 4
+            }
+          },
+          "Sideboard": {}
+        }
+      },
+      {
+        "name": "Frank",
+        "id": "u6",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "decklist": null
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "tables": [
+          {
+            "table": 1,
+            "players": [
+              {
+                "name": "Alice",
+                "id": "u1"
+              },
+              {
+                "name": "Bob",
+                "id": "u2"
+              }
+            ],
+            "winner": "Alice",
+            "winner_id": "u1",
+            "status": "Completed"
+          },
+          {
+            "table": 2,
+            "players": [
+              {
+                "name": "Carol",
+                "id": "u3"
+              },
+              {
+                "name": "Dave",
+                "id": "u4"
+              }
+            ],
+            "winner": "Draw",
+            "winner_id": null,
+            "status": "Completed"
+          },
+          {
+            "table": 3,
+            "players": [
+              {
+                "name": "Erin",
+                "id": null
+              },
+              {
+                "name": "Frank",
+                "id": "u6"
+              }
+            ],
+            "winner": "Frank",
+            "winner_id": "u6",
+            "status": "Completed"
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "tables": [
+          {
+            "table": 1,
+            "players": [
+              {
+                "name": "Alice",
+                "id": "u1"
+              },
+              {
+                "name": "Carol",
+                "id": "u3"
+              }
+            ],
+            "winner": "Alice",
+            "winner_id": "u1",
+            "status": "Completed"
+          },
+          {
+            "table": 2,
+            "players": [
+              {
+                "name": "Bob",
+                "id": "u2"
+              },
+              {
+                "name": "Dave",
+                "id": "u4"
+              }
+            ],
+            "winner": "Bob",
+            "winner_id": "u2",
+            "status": "Completed"
+          },
+          {
+            "table": 3,
+            "players": [
+              {
+                "name": "Erin",
+                "id": null
+              },
+              {
+                "name": "Frank",
+                "id": "u6"
+              }
+            ],
+            "winner": "Erin",
+            "winner_id": null,
+            "status": "Completed"
+          },
+          {
+            "table": 4,
+            "players": [
+              {
+                "name": "Bye Player",
+                "id": "u9"
+              }
+            ],
+            "winner": "Bye Player",
+            "winner_id": "u9",
+            "status": "Completed"
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "tables": [
+          {
+            "table": 1,
+            "players": [
+              {
+                "name": "Alice",
+                "id": "u1"
+              },
+              {
+                "name": "Dave",
+                "id": "u4"
+              }
+            ],
+            "winner": "Alice",
+            "winner_id": null,
+            "status": "Completed"
+          },
+          {
+            "table": 2,
+            "players": [
+              {
+                "name": "Bob",
+                "id": "u2"
+              },
+              {
+                "name": "Carol",
+                "id": "u3"
+              }
+            ],
+            "winner": "Bob",
+            "winner_id": "u2",
+            "status": "Completed"
+          },
+          {
+            "table": 3,
+            "players": [
+              {
+                "name": "Erin",
+                "id": null
+              },
+              {
+                "name": "Frank",
+                "id": "u6"
+              }
+            ],
+            "winner": null,
+            "winner_id": null,
+            "status": "In Progress"
+          }
+        ]
+      },
+      {
+        "round": "Top 4",
+        "tables": [
+          {
+            "table": 1,
+            "players": [
+              {
+                "name": "Alice",
+                "id": "u1"
+              },
+              {
+                "name": "Bob",
+                "id": "u2"
+              }
+            ],
+            "winner": "Alice",
+            "winner_id": "u1",
+            "status": "Completed"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "TID": "fixture-modern-002",
+    "tournamentName": "Fixture Modern Weekly #2",
+    "game": "Magic: The Gathering",
+    "format": "Modern",
+    "startDate": 1794675600,
+    "swissNum": 2,
+    "topCut": 0,
+    "eventData": {
+      "city": "St. Paul",
+      "state": "MN"
+    },
+    "standings": [
+      {
+        "name": "Gina",
+        "id": "u7",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "decklist": "https://moxfield.com/decks/example",
+        "deckObj": {
+          "Mainboard": {
+            "Guide of Souls": {
+              "id": "x",
+              "count": 4
+            },
+            "Ajani, Nacatl Pariah // Ajani, Nacatl Avenger": {
+              "id": "x",
+              "count": 3
+            },
+            "Ocelot Pride": {
+              "id": "x",
+              "count": 4
+            },
+            "Mountain": {
+              "id": "x",
+              "count": 8
+            }
+          },
+          "Sideboard": {
+            "Blood Moon": {
+              "id": "x",
+              "count": 3
+            },
+            "Magus of the Moon": {
+              "id": "x",
+              "count": 1
+            }
+          }
+        }
+      },
+      {
+        "name": "Hank",
+        "id": "u8",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "decklist": "https://moxfield.com/decks/example",
+        "deckObj": {
+          "Mainboard": {
+            "Slickshot Show-Off": {
+              "id": "x",
+              "count": 4
+            },
+            "Monastery Swiftspear": {
+              "id": "x",
+              "count": 4
+            },
+            "Lightning Bolt": {
+              "id": "x",
+              "count": 4
+            }
+          },
+          "Sideboard": {
+            "Spell Pierce": {
+              "id": "x",
+              "count": 2
+            }
+          }
+        }
+      },
+      {
+        "name": "Ivy",
+        "id": "u10",
+        "wins": 0,
+        "losses": 0,
+        "draws": 0,
+        "decklist": "https://moxfield.com/decks/example",
+        "deckObj": {
+          "Mainboard": {
+            "Amulet of Vigor": {
+              "id": "x",
+              "count": 4
+            },
+            "Primeval Titan": {
+              "id": "x",
+              "count": 4
+            },
+            "Urza's Saga": 4
+          },
+          "Sideboard": {}
+        }
+      }
+    ],
+    "rounds": [
+      {
+        "round": 1,
+        "tables": [
+          {
+            "table": 1,
+            "players": [
+              {
+                "name": "Gina",
+                "id": "u7"
+              },
+              {
+                "name": "Hank",
+                "id": "u8"
+              }
+            ],
+            "winner": "Hank",
+            "winner_id": "u8",
+            "status": "Completed"
+          },
+          {
+            "table": 2,
+            "players": [
+              {
+                "name": "Ivy",
+                "id": "u10"
+              }
+            ],
+            "winner": "Ivy",
+            "winner_id": "u10",
+            "status": "Completed"
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "tables": [
+          {
+            "table": 1,
+            "players": [
+              {
+                "name": "Gina",
+                "id": "u7"
+              },
+              {
+                "name": "Ivy",
+                "id": "u10"
+              }
+            ],
+            "winner": "Gina",
+            "winner_id": "u7",
+            "status": "Completed"
+          }
+        ]
+      }
+    ]
+  }
+]
