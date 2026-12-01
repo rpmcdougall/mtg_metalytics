@@ -1,31 +1,46 @@
-archetype,card_name,min_copies,priority,notes
-Ruby Storm,Ruby Medallion,2,10,
-Ruby Storm,Grapeshot,1,10,
-Living End,Living End,2,20,
-Amulet Titan,Amulet of Vigor,2,30,
-Amulet Titan,Primeval Titan,1,30,
-Devoted Druid Combo,Devoted Druid,3,40,UNSURE: second piece (Vizier of Remedies / Swift Reconfiguration) varies by list so only Druid is required
-Hammer Time,Colossus Hammer,2,50,
-Hammer Time,Sigarda's Aid,2,50,
-Golgari Yawgmoth,"Yawgmoth, Thran Physician",2,60,
-Esper Reanimator,Persist,2,70,UNSURE: core pieces guessed (Persist + Archon of Cruelty); some lists use Atraxa / Unmarked Grave instead
-Esper Reanimator,Archon of Cruelty,1,70,UNSURE: see above
-Izzet Affinity,Thought Monitor,2,80,UNSURE: guessed core of Thought Monitor + Thoughtcast
-Izzet Affinity,Thoughtcast,2,80,UNSURE: see above
-Eldrazi Tron,Thought-Knot Seer,3,90,
-Eldrazi Tron,Urza's Tower,3,90,
-Eldrazi Bloodchief Combo,Eldrazi Temple,3,100,UNSURE: I don't know the defining Bloodchief combo card; this is a generic non-Tron Eldrazi catch-all - add the combo piece
-Eldrazi Bloodchief Combo,Thought-Knot Seer,2,100,UNSURE: see above
-Esper Blink,Ephemerate,3,110,UNSURE: Ephemerate + Solitude may also catch Azorius Blink variants
-Esper Blink,Solitude,2,110,
-Azorius Control,Solitude,2,120,UNSURE: guessed core; tighten with the current finisher package
-Azorius Control,Supreme Verdict,1,120,UNSURE: see above
-Rakdos Moonshadow,Moonshadow,3,130,UNSURE: assumes the namesake card is a 3-4 of
-Boros Energy,Guide of Souls,3,140,
-Boros Energy,"Ajani, Nacatl Pariah",2,140,
-Izzet Prowess,Slickshot Show-Off,3,150,
-Izzet Prowess,Monastery Swiftspear,3,150,
-Domain Aggro,Scion of Draco,2,160,UNSURE: guessed (Scion of Draco + Leyline Binding)
-Domain Aggro,Leyline Binding,2,160,UNSURE: see above
-Boros Ponza,Blood Moon,3,170,UNSURE: guessed (mainboard Blood Moon + Magus of the Moon); keep below Boros Energy
-Boros Ponza,Magus of the Moon,1,170,UNSURE: see above
+archetype,variant,card_name,min_copies,priority,notes
+Ruby Storm,a,Ruby Medallion,3,10,Confirmed on Oct-Nov 2026 cache data: current lists have no Grapeshot (Ral / Past in Flames finishers)
+Living End,a,Living End,2,20,Confirmed 2026-12
+Amulet Titan,a,Amulet of Vigor,2,30,Confirmed 2026-12
+Amulet Titan,a,Primeval Titan,1,30,
+Devoted Druid Combo,a,Devoted Druid,3,40,Confirmed 2026-12 (Badgermole Cub / Nature's Rhythm shell)
+Hammer Time,a,Colossus Hammer,2,50,
+Hammer Time,a,Sigarda's Aid,2,50,
+Hammer Time,b,Colossus Hammer,2,50,Variant without Sigarda's Aid (Puresteel Paladin / Mox Opal builds)
+Hammer Time,b,Mox Opal,3,50,
+Golgari Yawgmoth,a,"Yawgmoth, Thran Physician",2,60,Confirmed 2026-12
+Esper Reanimator,a,Persist,2,70,Confirmed 2026-12 (Archon + Persist in 100% of matches)
+Esper Reanimator,a,Archon of Cruelty,1,70,
+Eldrazi Bloodchief Combo,a,Basking Broodscale,3,75,Confirmed 2026-12: Broodscale + Blade of the Bloodchief + Sowing Mycospawn + Kozilek's Command shell (~1.5k decks Oct-Nov)
+Eldrazi Bloodchief Combo,a,Blade of the Bloodchief,1,75,
+Izzet Affinity,a,Thought Monitor,2,80,Old Thoughtcast build (rare in 2026)
+Izzet Affinity,a,Thoughtcast,2,80,
+Izzet Affinity,b,Mox Opal,3,80,UNSURE name: Kappa Cannoneer / Pinnacle Emissary / Emry / Urza's Saga artifact deck (~650 decks) - confirm it's called Izzet Affinity
+Izzet Affinity,b,Kappa Cannoneer,2,80,
+Izzet Affinity,c,Mox Opal,3,80,
+Izzet Affinity,c,Pinnacle Emissary,2,80,
+Eldrazi Tron,a,Thought-Knot Seer,3,90,Confirmed 2026-12
+Eldrazi Tron,a,Urza's Tower,3,90,
+Eldrazi Ramp,a,Sowing Mycospawn,3,95,UNSURE name: Mycospawn + Kozilek's Command + Ugin/Emrakul without Broodscale (~240 decks). Must stay after Eldrazi Bloodchief Combo
+Eldrazi Ramp,a,Kozilek's Command,2,95,
+Colorless Eldrazi,a,Eldrazi Temple,3,100,UNSURE name: Temple + Thought-Knot Seer without Tron lands (was wrongly labelled Eldrazi Bloodchief Combo)
+Colorless Eldrazi,a,Thought-Knot Seer,2,100,
+Esper Blink,a,Ephemerate,2,110,Confirmed 2026-12; many lists play only 2 Ephemerate
+Esper Blink,a,Solitude,2,110,
+Dimir Midrange,a,Psychic Frog,3,115,UNSURE name: Frog + Orcish Bowmasters + Quantum Riddler + Thoughtseize (~230 decks). Reanimator (70) and Blink (110) also run Frog and are checked first
+Dimir Midrange,a,Orcish Bowmasters,2,115,
+Azorius Control,a,Solitude,2,120,Supreme Verdict build
+Azorius Control,a,Supreme Verdict,1,120,
+Azorius Control,b,Solitude,2,120,UNSURE: Wrath of the Skies build; some lists splash red (Ragavan) and may deserve a separate Jeskai Control archetype
+Azorius Control,b,Wrath of the Skies,1,120,
+Rakdos Moonshadow,a,Moonshadow,3,130,Confirmed 2026-12 (Nethergoyf / Dark Matter Manipulator shell)
+Boros Energy,a,Guide of Souls,3,140,Confirmed 2026-12
+Boros Energy,a,"Ajani, Nacatl Pariah",2,140,
+Izzet Prowess,a,Slickshot Show-Off,3,150,Confirmed 2026-12
+Izzet Prowess,a,Monastery Swiftspear,3,150,
+Izzet Prowess,b,Cori-Steel Cutter,3,150,Variant without Slickshot Show-Off (~390 decks)
+Izzet Prowess,b,Dragon's Rage Channeler,3,150,
+Domain Aggro,a,Scion of Draco,2,160,Confirmed 2026-12
+Domain Aggro,a,Leyline Binding,2,160,
+Boros Ponza,a,Blood Moon,3,170,UNSURE: the decks this matches are red-green (Stomping Ground / Pillage / Delighted Halfling) - is the name Gruul Ponza?
+Boros Ponza,a,Magus of the Moon,1,170,

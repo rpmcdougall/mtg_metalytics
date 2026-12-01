@@ -88,11 +88,14 @@ adding `dbt_project.yml` and a `sources.yml`.
 
 ## Archetype classification
 
-`seeds/archetype_rules.csv` has the columns `archetype, card_name, min_copies, priority, notes`.
+`seeds/archetype_rules.csv` has the columns
+`archetype, variant, card_name, min_copies, priority, notes`.
 
 - Each row is one requirement: the mainboard must have at least `min_copies` of `card_name`.
   Sideboards are ignored.
-- A deck matches an archetype only if it meets **all** of that archetype's requirements.
+- Rows group into rule sets by `(archetype, variant)`. A deck matches an archetype if it meets
+  **all** requirements of **any one** of its variants. Requirements never mix across variants.
+  `int_deck_archetypes.archetype_variant` records which one matched.
 - If a deck matches more than one archetype, the **lowest** `priority` number wins.
 - A deck that matches nothing is `Unknown`. A player without a public decklist is left out.
 - Card names are matched case-insensitively, using only the front face of double-faced cards.

@@ -106,8 +106,11 @@ Their workflow advice (read before you write, verify output, three failures mean
 check downstream before refactoring) applies as-is.
 
 ## Recipes
-- **Add or fix an archetype:** edit the seed rows (all rows for one archetype share one
-  `priority`, and lower wins). Add a case to `tests/test_archetypes.py::test_classification` or a
+- **Add or fix an archetype:** edit the seed rows. All rows for one archetype share one
+  `priority`, and lower wins. Use a new `variant` letter for an alternative card package
+  ("either this or that"); rows within a variant are ANDed. Profile real decks first: load the
+  cache into a scratch DB and look at the top mainboard cards of `Unknown` decks, or of the
+  archetype you're changing. Add a case to `tests/test_archetypes.py::test_classification` or a
   synthetic test. Put `UNSURE:` in `notes` if it's a guess.
 - **Add a model:** write `models/<layer>/<name>.sql` with a header comment. Add a test that builds
   it from synthetic inputs via `runner.run(con, vars, select=[...])`. Update the README table and

@@ -119,7 +119,7 @@ matchup to stay under `min_matches` and fall back to 0.5 (D07). Options to decid
 list, if anything; (d) accept that matchups come from (b) and TopDeck only provides meta share.
 
 ### D15: Add MTGODecklistCache (Jiliac fork) as a second source; pool paper and MTGO
-**Status:** accepted (owner, 2026-12-01). The League exclusion needs the owner's OK at merge.
+**Status:** accepted (owner, 2026-12-01). The League exclusion was approved by the owner at merge (PR #8).
 TopDeck alone gives about 1% of matches with both decks known (D14). The community cache, a
 daily scrape of Melee.gg, MTGO and others as JSON in a public git repo, had 65 Modern Melee events,
 6,637 players and 18,178 matches in Oct–Nov 2026, with **98% of matches having both decks**.
@@ -137,3 +137,15 @@ MTGO files carry top-32 decks and the top-8 bracket only. Leagues carry 5-0 deck
 *Risks:* volunteer scraper (freshness check warns at more than 7 days stale); no license on the
 fork; possible duplicate events across TopDeck and Melee (not seen, no dedupe yet).
 *Supersedes:* the open question in D14.
+
+### D16: Archetype rules get variants and are tuned on real decklists
+**Status:** accepted · 2026-12-01 (names marked UNSURE await the owner)
+"All cards must match" couldn't express decks with two common builds (Prowess with or without
+Slickshot, for example). The seed now has a `variant` column: an archetype matches if any one
+variant fully matches.
+Rules were re-derived from about 10.5k public Oct–Nov 2026 decks in the cache. That took
+`Unknown` from 49% to 14%. The biggest single fix was Eldrazi Bloodchief Combo, which is
+Basking Broodscale + Blade of the Bloodchief, about 14% of the field. The old rule had been
+catching a different Eldrazi deck.
+*Alternative considered:* unsupervised clustering of decklists. That's more automatic but
+produces labels nobody recognises. Hand rules stay explainable and are reviewed by the owner.
