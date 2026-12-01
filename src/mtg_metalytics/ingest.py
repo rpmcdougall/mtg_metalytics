@@ -24,6 +24,9 @@ INCREMENTAL_LOOKBACK = timedelta(days=7)
 DEFAULT_BACKFILL = timedelta(days=60)
 # Standings fields to request. "decklist" brings deckObj with it (confirmed in the default set).
 STANDINGS_COLUMNS = ("name", "id", "decklist", "wins", "draws", "losses")
+# Observed 2026-12-01: two runs got 429 on the 6th back-to-back request and 30s of backoff wasn't
+# enough. Pace requests; the limit itself is unknown (the 429 log line records any Retry-After).
+MIN_REQUEST_INTERVAL = 12.0
 # Request windows are chunked so a single response never gets huge.
 CHUNK = timedelta(days=7)
 
@@ -35,12 +38,21 @@ class TopDeckClient:
         *,
         url: str = TOPDECK_URL,
         transport: httpx.BaseTransport | None = None,
-        max_retries: int = 4,
-        backoff_seconds: float = 2.0,
+        max_retries: int = 6,
+        backoff_seconds: float = 5.0,
+        max_backoff_seconds: float = 120.0,
+        min_interval_seconds: float = MIN_REQUEST_INTERVAL,
+        sleep=time.sleep,
+        clock=time.monotonic,
     ) -> None:
         self.url = url
         self.max_retries = max_retries
         self.backoff_seconds = backoff_seconds
+        self.max_backoff_seconds = max_backoff_seconds
+        self.min_interval_seconds = min_interval_seconds
+        self._sleep = sleep  # injectable so tests don't wait
+        self._clock = clock
+        self._last_request: float | None = None
         # TopDeck expects the raw key in the Authorization header (no "Bearer" prefix).
         self._http = httpx.Client(
             headers={"Authorization": api_key, "Content-Type": "application/json"},
@@ -61,13 +73,24 @@ class TopDeckClient:
             "columns": list(STANDINGS_COLUMNS),
         }
         for attempt in range(self.max_retries + 1):
+            self._pace()
             resp = self._http.post(self.url, json=body)
             if resp.status_code == 429 or resp.status_code >= 500:
                 if attempt == self.max_retries:
-                    resp.raise_for_status()
-                wait = self.backoff_seconds * 2**attempt
-                log.warning("TopDeck %s, retrying in %.0fs", resp.status_code, wait)
-                time.sleep(wait)
+                    raise httpx.HTTPStatusError(
+                        f"TopDeck {resp.status_code} after {attempt} retries: {resp.text[:300]}",
+                        request=resp.request,
+                        response=resp,
+                    )
+                wait = self._retry_wait(resp, attempt)
+                log.warning(
+                    "TopDeck %s (Retry-After=%s, body=%r), retrying in %.0fs",
+                    resp.status_code,
+                    resp.headers.get("Retry-After"),
+                    resp.text[:120],
+                    wait,
+                )
+                self._sleep(wait)
                 continue
             if resp.is_error:
                 # 4xx: surface the API's validation message (contains no secrets: the key is
@@ -82,6 +105,21 @@ class TopDeckClient:
                 raise ValueError(f"Expected a JSON array of tournaments, got {type(data).__name__}")
             return data
         raise RuntimeError("unreachable")
+
+    def _pace(self) -> None:
+        """Keep at least min_interval_seconds between requests (TopDeck rate-limits bursts)."""
+        if self._last_request is not None:
+            gap = self.min_interval_seconds - (self._clock() - self._last_request)
+            if gap > 0:
+                self._sleep(gap)
+        self._last_request = self._clock()
+
+    def _retry_wait(self, resp: httpx.Response, attempt: int) -> float:
+        """Honour a numeric Retry-After header; otherwise capped exponential backoff."""
+        header = resp.headers.get("Retry-After", "")
+        if header.strip().isdigit():
+            return min(float(header), self.max_backoff_seconds)
+        return min(self.backoff_seconds * 2**attempt, self.max_backoff_seconds)
 
     def fetch_range(self, start: datetime, end: datetime) -> Iterator[list[dict]]:
         for chunk_start, chunk_end in date_chunks(start, end, CHUNK):
