@@ -143,7 +143,11 @@ check downstream before refactoring) applies as-is.
 - Each session may push only to its assigned `claude/...` branch, and force-push is blocked. After
   a squash merge, restart the branch by merging `origin/main` into the remote branch head, never
   by force-pushing.
-- Merge PRs only when the owner asks, and only with CI green on the head commit.
+- **Merge autonomy is granted per session.** At the start of each session, ask the owner whether
+  Claude may merge its own PRs that session. If yes: merge once CI is green on the head commit and
+  there's no conflict, using a merge commit (keeps the modular commits). Without that grant, merge
+  only when asked. Either way, ask first when a PR changes a metric definition or a mart column
+  (the future app depends on them).
 
 ## Testing expectations
 - Synthetic-table pattern: create the upstream tables a model reads (`staging.*`,
