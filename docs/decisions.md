@@ -30,11 +30,16 @@ Every API field name is referenced only in `models/staging/` (plus `ingest.tourn
 rebuild replays history without re-fetching.
 
 ### D04: TopDeck v2 response shape is a guess
-**Status:** provisional · 2026-12-01
-The OpenAPI spec couldn't be reached from the build session. Field names (`TID`, `startDate`,
-`standings[].deckObj.Mainboard{name:{count}}`, `rounds[].tables[].winner/winner_id`, …) come from
-memory and are marked `TODO(api)`.
-*Revisit:* after the first successful real ingest, save a real response as a fixture and fix staging.
+**Status:** mostly confirmed · 2026-12-01 (first real run, `inspect-raw`)
+The OpenAPI spec couldn't be reached from the build session, so field names came from memory.
+Confirmed: `TID`, `startDate`, `swissNum`, `topCut`, `tournamentName`,
+`rounds[].tables[].{players[].{id,name}, winner, winner_id, status}` with `"Draw"` as the draw
+marker, `standings[].{wins,losses,draws,decklist,deckObj}` with
+`deckObj.{Mainboard,Sideboard}.{card}.{count,id}` plus `deckObj.metadata`.
+Extra fields seen: `tables[].winner_games/loser_games`.
+**Wrong:** standings carry **no `name`/`id` by default**, so `player_key` was NULL and nothing
+joined. Ingest now requests `columns` (column names still unverified).
+Still unconfirmed: `eventData` keys (city/state).
 
 ### D05: Archetype classification uses all-of rules, mainboard only, lowest priority wins
 **Status:** accepted · 2026-12-01
@@ -101,3 +106,13 @@ guess can't pass as "success".
 Review the shape output before adding new safe keys.
 *Alternative:* make the repo private. That would remove the leak risk but also the free public
 Actions minutes.
+
+### D14: Public-decklist coverage is the binding constraint
+**Status:** open · 2026-12-01
+The first real run had about 5–11% of standings with a public decklist. A match counts in the
+matrix only if both decks are public, so roughly 1% of matches are usable. Expect almost every
+matchup to stay under `min_matches` and fall back to 0.5 (D07). Options to decide between:
+(a) longer backfill (cheap, linear gain); (b) a second source with public Modern lists
+(MTGO league/challenge dumps, other aggregators), checking terms of use first;
+(c) archetype-only coverage: use whatever TopDeck exposes about a player's deck without the full
+list, if anything; (d) accept that matchups come from (b) and TopDeck only provides meta share.

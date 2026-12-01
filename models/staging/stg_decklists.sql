@@ -1,8 +1,9 @@
 -- One row per card per deck per board (main / side).
 -- deckObj is assumed to look like:
 --   {"Mainboard": {"Card Name": {"id": "<scryfall id>", "count": 4}, ...}, "Sideboard": {...}}
--- TODO(api): verify deckObj shape. A bare integer value ({"Card": 4}) is also accepted.
--- TODO(api): when only a text `decklist` is provided (no deckObj) we currently skip the deck.
+-- Shape confirmed 2026-12-01; deckObj also carries a `metadata` object, which is ignored.
+-- A bare integer value ({"Card": 4}) is tolerated but hasn't been seen in real data.
+-- In real data `decklist` is set exactly when deckObj is, so no text-only lists are skipped.
 with boards as (
     select tournament_id, player_key, 'main' as board, deck_obj -> 'Mainboard' as cards
     from {{ ref('stg_standings') }}

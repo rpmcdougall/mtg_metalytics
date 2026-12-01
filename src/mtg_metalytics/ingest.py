@@ -22,6 +22,8 @@ log = logging.getLogger(__name__)
 # Re-fetch this much history on incremental runs: standings/decklists get filled in after events.
 INCREMENTAL_LOOKBACK = timedelta(days=7)
 DEFAULT_BACKFILL = timedelta(days=60)
+# Standings fields to request. "decklist" brings deckObj with it (confirmed in the default set).
+STANDINGS_COLUMNS = ("name", "id", "decklist", "wins", "draws", "losses")
 # Request windows are chunked so a single response never gets huge.
 CHUNK = timedelta(days=7)
 
@@ -53,8 +55,10 @@ class TopDeckClient:
             "start": int(start.timestamp()),
             "end": int(end.timestamp()),
             "rounds": True,
-            # TODO(api): `columns` can restrict standings fields; we keep the default set and
-            # rely on deckObj being included. Verify against https://topdeck.gg/openapi.json.
+            # Confirmed 2026-12-01: without `columns`, standings come back with no player name or
+            # id, so standings can't be joined to pairings. TODO(api): these column names are
+            # unverified; a rejection now fails loudly with TopDeck's error body (see below).
+            "columns": list(STANDINGS_COLUMNS),
         }
         for attempt in range(self.max_retries + 1):
             resp = self._http.post(self.url, json=body)
@@ -65,7 +69,14 @@ class TopDeckClient:
                 log.warning("TopDeck %s, retrying in %.0fs", resp.status_code, wait)
                 time.sleep(wait)
                 continue
-            resp.raise_for_status()
+            if resp.is_error:
+                # 4xx: surface the API's validation message (contains no secrets: the key is
+                # only in the request header) instead of a bare status code.
+                raise httpx.HTTPStatusError(
+                    f"TopDeck {resp.status_code}: {resp.text[:500]}",
+                    request=resp.request,
+                    response=resp,
+                )
             data = resp.json()
             if not isinstance(data, list):
                 raise ValueError(f"Expected a JSON array of tournaments, got {type(data).__name__}")
@@ -89,7 +100,7 @@ def date_chunks(
 
 
 def tournament_id(t: dict) -> str:
-    # TODO(api): field name guessed as "TID" (TopDeck tournament ID).
+    # "TID" confirmed against real payloads 2026-12-01.
     tid = t.get("TID") or t.get("id")
     if not tid:
         raise ValueError(f"Tournament without TID: keys={sorted(t)[:10]}")
@@ -97,7 +108,7 @@ def tournament_id(t: dict) -> str:
 
 
 def tournament_start(t: dict) -> datetime | None:
-    # TODO(api): field name guessed as "startDate" (unix seconds).
+    # "startDate" (unix seconds) confirmed against real payloads 2026-12-01.
     ts = t.get("startDate")
     return datetime.fromtimestamp(ts, tz=UTC).replace(tzinfo=None) if ts else None
 

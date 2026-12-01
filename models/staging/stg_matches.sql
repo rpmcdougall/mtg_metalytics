@@ -1,5 +1,5 @@
 -- One row per player per match (each 2-player table produces two mirrored rows).
--- Assumed shape (TODO(api) verify):
+-- Shape (confirmed 2026-12-01; tables also carry winner_games / loser_games, unused for now):
 --   rounds: [{"round": 1 | "Top 8", "tables": [
 --       {"table": 3, "players": [{"name": "...", "id": "..."}, ...],
 --        "winner": "<name>" | "Draw", "winner_id": "<id>", "status": "Completed"}]}]
