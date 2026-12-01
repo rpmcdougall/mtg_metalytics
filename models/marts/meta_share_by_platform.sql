@@ -3,33 +3,25 @@
 -- Why: Melee/TopDeck publish (almost) every deck in an event, while MTGO publishes only the top 32
 -- of each Challenge, so MTGO shares overweight winning archetypes. This mart makes that
 -- difference visible; meta_share and sleeper_score use one field (field_platform, default paper).
+-- share            = weighted share: event and week caps from int_deck_weights (D19), the same
+--                    definition sleeper_score uses
+-- share_unweighted = plain deck-count share, for comparison
 -- MTGO Leagues are excluded unless include_leagues=1 (D15). Shares sum to 1 per platform.
-with bounds as (
-    select max(start_at) - to_days({{ var('window_days', 60) }}) as window_start
-    from {{ ref('int_tournaments') }}
-),
-
-decks as (
-    select platform, archetype
-    from {{ ref('int_deck_archetypes') }}, bounds
-    where start_at >= bounds.window_start
-      and ({{ var('include_leagues', 0) }} = 1 or event_type <> 'league')
-),
-
-counts as (
-    select platform, archetype, count(*) as decks
-    from decks
-    group by platform, archetype
-    union all
-    select 'all' as platform, archetype, count(*) as decks
-    from decks
-    group by archetype
+with counts as (
+    select
+        scope           as platform,
+        archetype,
+        count(*)        as decks,
+        sum(weight)     as weighted_decks
+    from {{ ref('int_deck_weights') }}
+    group by scope, archetype
 )
 
 select
     platform,
     archetype,
     decks,
-    decks / sum(decks) over (partition by platform)     as share
+    weighted_decks / sum(weighted_decks) over (partition by platform)  as share,
+    decks / sum(decks) over (partition by platform)                    as share_unweighted
 from counts
-order by platform, decks desc, archetype
+order by platform, share desc, archetype

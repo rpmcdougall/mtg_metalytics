@@ -70,7 +70,9 @@ def test_leagues_excluded_from_meta_share_by_default(built_all):
 
 @pytest.mark.parametrize("include", [0, 1])
 def test_leagues_toggle_in_sleeper_field(built_all, include):
-    runner.run(built_all, {**ALL, "include_leagues": include}, select=["sleeper_score"])
+    runner.run(
+        built_all, {**ALL, "include_leagues": include}, select=["int_deck_weights", "sleeper_score"]
+    )
     total = built_all.execute("select sum(decks) from marts.sleeper_score").fetchone()[0]
     public = built_all.execute(
         "select count(*) from intermediate.int_deck_archetypes"

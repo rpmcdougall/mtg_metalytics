@@ -2,7 +2,10 @@
 --
 -- Field   = public decks in the last {{ var('window_days', 60) }} days (same window as
 --           matchup_matrix) on platform field_platform (default 'paper', D17). Matchups are
---           pooled across platforms. share_b = decks_b / all decks, 'Unknown' included as its own slice.
+--           pooled across platforms.
+-- share   = weighted share (int_deck_weights, D19): each event counts for at most
+--           field_event_cap decks and each week for at most field_week_cap, so one huge event or
+--           busy week can't dominate. share_unweighted = plain deck-count share, for comparison. share_b = decks_b / all decks, 'Unknown' included as its own slice.
 -- wr(a,b) = matchup_matrix.win_rate when the pair has >= min_matches matches, else 0.5.
 --           Mirrors and anything involving 'Unknown' are 0.5 by definition.
 --
@@ -37,30 +40,24 @@ with recursive params as (
         {{ var('confidence_z', 1.96) }}::double        as confidence_z
 ),
 
-bounds as (
-    select max(start_at) - to_days({{ var('window_days', 60) }}) as window_start
-    from {{ ref('int_tournaments') }}
-),
-
 field as (
-    select archetype, count(*) as decks
-    from {{ ref('int_deck_archetypes') }}, bounds
-    where start_at >= bounds.window_start
-      -- MTGO Leagues publish only 5-0 decks; excluded from the field by default (D15)
-      and ({{ var('include_leagues', 0) }} = 1 or event_type <> 'league')
-      -- the field you face: paper by default, since MTGO only publishes top-32 lists (D17)
-      and ('{{ var('field_platform', 'paper') }}' = 'all' or platform = '{{ var('field_platform', 'paper') }}')
-    group by all
+    -- decks in the window on the chosen field (field_platform, default paper; D17), weighted so
+    -- no single event or week dominates (int_deck_weights, D19). `decks` stays the raw count.
+    select archetype, count(*) as decks, sum(weight) as weighted_decks
+    from {{ ref('int_deck_weights') }}
+    where scope = '{{ var('field_platform', 'paper') }}'
+    group by archetype
 ),
 
 ranked as (
     select
         archetype,
         decks,
-        decks / sum(decks) over () as share,
+        weighted_decks / sum(weighted_decks) over () as share,
+        decks / sum(decks) over ()                   as share_unweighted,
         archetype <> 'Unknown'
             and row_number() over (
-                partition by archetype = 'Unknown' order by decks desc, archetype
+                partition by archetype = 'Unknown' order by weighted_decks desc, archetype
             ) <= (select top_n from params) as is_top_n
     from field
 ),
@@ -138,6 +135,7 @@ select
     r.archetype,
     r.decks,
     r.share,
+    r.share_unweighted,                                  -- plain deck count share (D19)
     e.ev_field,
     e.ev_top6,
     e.ev_top6_se,
