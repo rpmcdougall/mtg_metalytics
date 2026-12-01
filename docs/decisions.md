@@ -1,0 +1,90 @@
+# Decision log
+
+Lightweight ADRs, newest last. Each entry: what was decided, why, and what it costs.
+Status: **accepted** (in force), **provisional** (a guess to revisit once real data lands),
+**superseded by Dnn**.
+Changing a metric definition or a layer boundary needs a new entry here before the code change.
+
+---
+
+### D01: DuckDB locally, MotherDuck in prod, one code path
+**Status:** accepted · 2026-12-01
+Same SQL runs in both. `db.connect()` picks MotherDuck when `MOTHERDUCK_TOKEN` is set,
+otherwise `./data/metalytics.duckdb`.
+*Cost:* the DuckDB version is tied to what MotherDuck supports (see D10).
+
+### D02: dbt-shaped regex runner instead of dbt (for now)
+**Status:** accepted · 2026-12-01
+`runner.py` supports `ref` / `source` / `var` and CSV seeds, works out dependency order from
+`ref` calls, and builds every model as a table. Models use only dbt syntax, so moving to
+dbt-duckdb means adding `dbt_project.yml` and `sources.yml`, not rewriting SQL.
+*Cost:* no Jinja macros, no incremental models, no schema.yml tests. Move to real dbt when one
+of those is actually needed.
+
+### D03: Raw keeps the full API JSON; field names exist only in staging
+**Status:** accepted · 2026-12-01
+`raw.tournaments` stores each TopDeck tournament object untouched, upserted on tournament ID.
+Every API field name is referenced only in `models/staging/` (plus `ingest.tournament_id` and
+`ingest.tournament_start`).
+*Why:* the API schema was unverified when this was built (D04), so a fix touches one layer and a
+rebuild replays history without re-fetching.
+
+### D04: TopDeck v2 response shape is a guess
+**Status:** provisional · 2026-12-01
+The OpenAPI spec couldn't be reached from the build session. Field names (`TID`, `startDate`,
+`standings[].deckObj.Mainboard{name:{count}}`, `rounds[].tables[].winner/winner_id`, …) come from
+memory and are marked `TODO(api)`.
+*Revisit:* after the first successful real ingest, save a real response as a fixture and fix staging.
+
+### D05: Archetype classification uses all-of rules, mainboard only, lowest priority wins
+**Status:** accepted · 2026-12-01
+Every requirement listed for an archetype must hold (≥ `min_copies` in the mainboard). Ties go to
+the lowest `priority` number. No match means `Unknown`. Players with no public list are
+excluded, which is different from being `Unknown`.
+*Cost:* there's no "any-of" yet. A variant that needs alternative cards has to be its own
+archetype row set. Many rules are guesses (marked `UNSURE:` in the seed).
+
+### D06: Win rate counts draws as half a win
+**Status:** accepted · 2026-12-01
+`win_rate = (W + 0.5·D) / matches`, with a Wilson 95% lower bound clamped at 0. This keeps the
+matrix symmetric: wr(A,B) + wr(B,A) = 1.
+*Cost:* intentional draws in the last rounds of a tournament are counted as half-wins.
+
+### D07: Thin samples, mirrors and Unknown count as 0.5
+**Status:** accepted · 2026-12-01
+When estimating EV, any matchup with fewer than `min_matches` (default 10) is treated as 0.5,
+as are mirrors and anything involving `Unknown`. `coverage` shows how much of the field was
+real data rather than 0.5.
+*Why:* thin data pulls EV toward 0.5 instead of producing big swings.
+*Alternative considered:* Bayesian shrinkage (beta prior). Better, but harder to explain. A good
+next step once there's real data.
+
+### D08: Windows are anchored on the latest tournament in the data, not on now()
+**Status:** accepted · 2026-12-01
+`window_days` (default 60) counts back from `max(start_at)`, so rebuilding from the same raw
+data gives the same numbers.
+
+### D09: Field share includes Unknown; projection uses replicator dynamics
+**Status:** accepted · 2026-12-01
+Shares are a fraction of all public decks, `Unknown` included. `projected_share` runs
+`replicator_rounds` (default 3) rounds of share′ ∝ share · EV, recalculating EV against the
+shifted field each round. `Unknown` plays 0.5 against everything.
+*Caveat:* this is a toy model of how the meta adapts. It ignores new decks, banlists and
+switching costs.
+
+### D10: DuckDB pinned to 1.5.6
+**Status:** accepted · 2026-12-01
+MotherDuck's extension refused to load on DuckDB 2.0.1. Bump only after checking MotherDuck's
+supported versions. 1.5 binds `->>` looser than `=`, so JSON arrows next to comparisons need
+parentheses.
+
+### D11: Vendored skills stay unmodified; adaptations live in CLAUDE.md
+**Status:** accepted · 2026-12-01
+The AltimateAI dbt skills are copied as-is into `.claude/skills/` (see its README), so updating
+them from upstream is a plain copy. The translation from dbt commands to this repo's runner is in
+`CLAUDE.md`. `altimate-code` was left out on purpose.
+
+### D12: Global instructions are committed and imported
+**Status:** accepted · 2026-12-01
+Cloud and mobile sessions can't read `~/.claude/CLAUDE.md`, so a copy lives at
+`docs/claude/global-instructions.md` and `CLAUDE.md` imports it. Project rules win on conflict.
