@@ -181,3 +181,20 @@ between runs. `sleeper_score` now carries `ev_top6_se`, `ev_top6_lb` and `ev_top
 *Effect (Oct–Nov 2026, paper field):* sleepers are Rakdos Moonshadow (55.0%, 52.1–58.0) and Amulet
 Titan (55.3%, 51.8–58.8). Living End (52.5%, 47.7–57.3) no longer qualifies.
 *Alternative considered:* Bayesian shrinkage of matchups (D07). Complementary, and still open.
+
+### D19: Field shares cap each event's and each week's weight
+**Status:** accepted (owner, 2026-12-01)
+The owner noticed Rakdos Moonshadow was being called a "sleeper" despite being popular. Cause: a
+raw 60-day deck count. The Oct 5 2026 week held 4,806 of about 7,000 paper decks (one event alone
+had 1,228), and Moonshadow was about 3% that week against 6–17% in later weeks.
+- `int_deck_weights`: deck weight = least(1, field_event_cap / event size), then scaled so each
+  week totals at most field_week_cap. Defaults are 128 (about the paper p90 event size, which
+  trims only the giants) and 300 (a normal full week).
+- Shares and top-N use weighted decks. `share_unweighted` and raw `decks` are kept.
+- Matchups stay deck-weighted: more matches is simply more evidence.
+*Effect (Oct–Nov paper field):* Moonshadow 4.5% → 6.5%, now top 6 (popular and winning, 54.0%).
+Bloodchief 14.7% → 11.1%. Amulet Titan's lower bound drops to 49.8% (just short). Izzet Affinity
+(5.4%, #8) becomes the only sleeper.
+*Open:* (1) "not in the top N" makes #7–#8 decks eligible as "sleepers"; a share ceiling may fit
+the intent ("low meta share") better. (2) Older in-window weeks still count fully; a recency
+decay would track the current meta more closely.
