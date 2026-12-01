@@ -47,6 +47,10 @@
               "id": "x",
               "count": 1
             }
+          },
+          "metadata": {
+            "game": "Magic: The Gathering",
+            "format": "Modern"
           }
         }
       },
@@ -77,6 +81,10 @@
               "id": "x",
               "count": 2
             }
+          },
+          "metadata": {
+            "game": "Magic: The Gathering",
+            "format": "Modern"
           }
         }
       },
@@ -99,7 +107,11 @@
             },
             "Urza's Saga": 4
           },
-          "Sideboard": {}
+          "Sideboard": {},
+          "metadata": {
+            "game": "Magic: The Gathering",
+            "format": "Modern"
+          }
         }
       },
       {
@@ -129,6 +141,10 @@
               "id": "x",
               "count": 2
             }
+          },
+          "metadata": {
+            "game": "Magic: The Gathering",
+            "format": "Modern"
           }
         }
       },
@@ -150,7 +166,11 @@
               "count": 4
             }
           },
-          "Sideboard": {}
+          "Sideboard": {},
+          "metadata": {
+            "game": "Magic: The Gathering",
+            "format": "Modern"
+          }
         }
       },
       {
@@ -159,7 +179,8 @@
         "wins": 0,
         "losses": 0,
         "draws": 0,
-        "decklist": null
+        "decklist": null,
+        "deckObj": null
       }
     ],
     "rounds": [
@@ -180,7 +201,9 @@
             ],
             "winner": "Alice",
             "winner_id": "u1",
-            "status": "Completed"
+            "status": "Completed",
+            "winner_games": 2,
+            "loser_games": 1
           },
           {
             "table": 2,
@@ -196,7 +219,9 @@
             ],
             "winner": "Draw",
             "winner_id": null,
-            "status": "Completed"
+            "status": "Completed",
+            "winner_games": null,
+            "loser_games": null
           },
           {
             "table": 3,
@@ -212,7 +237,9 @@
             ],
             "winner": "Frank",
             "winner_id": "u6",
-            "status": "Completed"
+            "status": "Completed",
+            "winner_games": 2,
+            "loser_games": 1
           }
         ]
       },
@@ -233,7 +260,9 @@
             ],
             "winner": "Alice",
             "winner_id": "u1",
-            "status": "Completed"
+            "status": "Completed",
+            "winner_games": 2,
+            "loser_games": 1
           },
           {
             "table": 2,
@@ -249,7 +278,9 @@
             ],
             "winner": "Bob",
             "winner_id": "u2",
-            "status": "Completed"
+            "status": "Completed",
+            "winner_games": 2,
+            "loser_games": 1
           },
           {
             "table": 3,
@@ -265,7 +296,9 @@
             ],
             "winner": "Erin",
             "winner_id": null,
-            "status": "Completed"
+            "status": "Completed",
+            "winner_games": 2,
+            "loser_games": 1
           },
           {
             "table": 4,
@@ -277,7 +310,9 @@
             ],
             "winner": "Bye Player",
             "winner_id": "u9",
-            "status": "Completed"
+            "status": "Completed",
+            "winner_games": null,
+            "loser_games": null
           }
         ]
       },
@@ -298,7 +333,9 @@
             ],
             "winner": "Alice",
             "winner_id": null,
-            "status": "Completed"
+            "status": "Completed",
+            "winner_games": 2,
+            "loser_games": 1
           },
           {
             "table": 2,
@@ -314,7 +351,9 @@
             ],
             "winner": "Bob",
             "winner_id": "u2",
-            "status": "Completed"
+            "status": "Completed",
+            "winner_games": 2,
+            "loser_games": 1
           },
           {
             "table": 3,
@@ -330,7 +369,9 @@
             ],
             "winner": null,
             "winner_id": null,
-            "status": "In Progress"
+            "status": "In Progress",
+            "winner_games": null,
+            "loser_games": null
           }
         ]
       },
@@ -351,7 +392,9 @@
             ],
             "winner": "Alice",
             "winner_id": "u1",
-            "status": "Completed"
+            "status": "Completed",
+            "winner_games": 2,
+            "loser_games": 1
           }
         ]
       }
@@ -405,6 +448,10 @@
               "id": "x",
               "count": 1
             }
+          },
+          "metadata": {
+            "game": "Magic: The Gathering",
+            "format": "Modern"
           }
         }
       },
@@ -435,6 +482,10 @@
               "id": "x",
               "count": 2
             }
+          },
+          "metadata": {
+            "game": "Magic: The Gathering",
+            "format": "Modern"
           }
         }
       },
@@ -457,7 +508,11 @@
             },
             "Urza's Saga": 4
           },
-          "Sideboard": {}
+          "Sideboard": {},
+          "metadata": {
+            "game": "Magic: The Gathering",
+            "format": "Modern"
+          }
         }
       }
     ],
@@ -479,7 +534,9 @@
             ],
             "winner": "Hank",
             "winner_id": "u8",
-            "status": "Completed"
+            "status": "Completed",
+            "winner_games": 2,
+            "loser_games": 1
           },
           {
             "table": 2,
@@ -491,7 +548,9 @@
             ],
             "winner": "Ivy",
             "winner_id": "u10",
-            "status": "Completed"
+            "status": "Completed",
+            "winner_games": null,
+            "loser_games": null
           }
         ]
       },
@@ -512,7 +571,9 @@
             ],
             "winner": "Gina",
             "winner_id": "u7",
-            "status": "Completed"
+            "status": "Completed",
+            "winner_games": 2,
+            "loser_games": 1
           }
         ]
       }

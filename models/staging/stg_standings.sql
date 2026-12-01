@@ -19,14 +19,14 @@ exploded as (
 select
     tournament_id,
     coalesce(nullif(s ->> 'id', ''), s ->> 'name')        as player_key,
-    s ->> 'id'                                             as player_id,     -- TODO(api)
-    s ->> 'name'                                           as player_name,   -- TODO(api)
+    s ->> 'id'                                             as player_id,     -- TODO(api): needs `columns` (ingest)
+    s ->> 'name'                                           as player_name,   -- TODO(api): needs `columns` (ingest)
     standing,
-    try_cast(s ->> 'wins' as integer)                      as wins,          -- TODO(api)
-    try_cast(s ->> 'losses' as integer)                    as losses,        -- TODO(api)
-    try_cast(s ->> 'draws' as integer)                     as draws,         -- TODO(api)
-    s ->> 'decklist'                                       as decklist_raw,  -- TODO(api): URL or text
-    s -> 'deckObj'                                         as deck_obj,      -- TODO(api)
+    try_cast(s ->> 'wins' as integer)                      as wins,
+    try_cast(s ->> 'losses' as integer)                    as losses,
+    try_cast(s ->> 'draws' as integer)                     as draws,
+    s ->> 'decklist'                                       as decklist_raw,  -- present iff deckObj is
+    s -> 'deckObj'                                         as deck_obj,      -- null for private lists
     -- a deck counts as "public" when we got a structured mainboard
     coalesce(json_type(s, '$.deckObj.Mainboard') = 'OBJECT', false) as has_decklist
 from exploded
