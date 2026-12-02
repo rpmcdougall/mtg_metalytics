@@ -198,3 +198,24 @@ Bloodchief 14.7% → 11.1%. Amulet Titan's lower bound drops to 49.8% (just shor
 *Open:* (1) "not in the top N" makes #7–#8 decks eligible as "sleepers"; a share ceiling may fit
 the intent ("low meta share") better. (2) Older in-window weeks still count fully; a recency
 decay would track the current meta more closely.
+
+### D20: Post-ban field, dead vs affected archetypes, separate matchup and field windows
+**Status:** accepted (owner, 2026-12-02). This is Phase 1 of the sleeper redesign.
+The owner's goal is lower-tier decks (rare now, or faded) that are well positioned as the meta
+shifts. Basking Broodscale and Malevolent Rumble were banned on 2026-11-30 (owner-reported),
+which killed the most-played deck.
+- **`seeds/banlist.csv`** lists banned cards. `int_archetype_status.is_dead` is true when every
+  rule variant of an archetype requires a banned card (Eldrazi Bloodchief Combo); one legal
+  variant keeps it alive.
+- **Post-ban field** (`post_ban_field=1`, the default): dead archetypes leave the field, their share
+  is spread over the rest, and matchups against them are never used.
+- **Affected archetypes** keep their pre-ban data with a `banned_card_pct` caveat (Amulet Titan 73%,
+  Golgari Yawgmoth 98%, Eldrazi Ramp 49%).
+- **Windows:** `matchup_window_days` = 180 (rare decks need games; matchups change slowly);
+  `field_window_days` = 60 (what people play now).
+*Rejected:* a "format epoch" date that drops all matchups before the latest ban. The day after a
+ban that would leave no data at all.
+*Effect (Oct–Nov data):* sleepers are Izzet Affinity (6.1%) and Amulet Titan (3.7%, with the ban
+caveat). Living End (2.1%) and Eldrazi Tron (1.8%) are close but still uncertain.
+*Next:* Phase 2 (labels: rare & strong, faded & positioned, rising; under 3% share for "rare";
+12-month backfill), Phase 3 (shrinkage), Phase 4 (MotherDuck Dives).

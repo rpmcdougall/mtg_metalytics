@@ -54,11 +54,12 @@ Link to these; don't restate them in new docs.
 | `staging.stg_<source>__matches` | 1 / player / match | **each match appears twice**, once per seat; byes and unfinished tables dropped |
 | `intermediate.int_tournaments` / `int_standings` / `int_decklists` / `int_matches` | as above | `union all` of the sources; `source` (ingest system), `site`, `platform` paper/mtgo, `event_type` |
 | `intermediate.int_deck_archetypes` | 1 / public deck | no-decklist players excluded; no rule match → `Unknown` |
+| `intermediate.int_archetype_status` | 1 / archetype in the rules seed | `is_dead` when every rule variant needs a card in `seeds/banlist.csv` (D20) |
 | `intermediate.int_deck_weights` | 1 / field scope / deck in window | scope = platform or `all`; `weight` after event and week caps (D19) |
 | `intermediate.int_archetype_matches` | 1 / player / match | only matches where both decks are public |
 | `marts.meta_share` | 1 / week / archetype | `field_platform` only (default paper, D17); MTGO Leagues excluded unless `include_leagues=1` |
 | `marts.matchup_matrix` | 1 / (archetype, opponent) directed pair | symmetric; no mirrors, no Unknown; sources pooled |
-| `marts.sleeper_score` | 1 / archetype | EV, ev_top6 + `_se`/`_lb`/`_ub` (D18), projection, coverage, is_sleeper, `field_platform` used |
+| `marts.sleeper_score` | 1 / archetype | EV, ev_top6 + `_se`/`_lb`/`_ub` (D18), projection, coverage, is_sleeper, `field_platform`, `post_ban_field`, `banned_card_pct` (D20) |
 | `marts.meta_share_by_platform` | 1 / platform / archetype | platform ∈ paper, mtgo, all; window share; shows the MTGO top-32 skew |
 
 Because match rows are mirrored, grouping by (archetype, opponent) counts each match once per
@@ -117,6 +118,9 @@ check downstream before refactoring) applies as-is.
 - **Add a model:** write `models/<layer>/<name>.sql` with a header comment. Add a test that builds
   it from synthetic inputs via `runner.run(con, vars, select=[...])`. Update the README table and
   diagram if it's a mart.
+- **A ban lands:** add rows to `seeds/banlist.csv` (card, date, source). Check
+  `int_archetype_status` to see what died, and revisit the archetype rules: players of a dead deck
+  move somewhere, and that often creates or renames archetypes.
 - **Change a metric definition** (win rate, EV, coverage, thresholds, windowing): add a decision
   entry first, update `tests/reference.py`, then the SQL, then the README metric section.
 - **Fix API field names after real data lands:** save a trimmed real response as a new fixture

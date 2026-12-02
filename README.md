@@ -103,8 +103,16 @@ adding `dbt_project.yml` and a `sources.yml`.
 
 ## The sleeper math
 
-All of it runs over the last `window_days` (default 60) before the **latest tournament in the
-data**, not before today, so rebuilding from the same data gives the same numbers.
+Windows are anchored on the **latest tournament in the data**, not on today, so rebuilding from
+the same data gives the same numbers. The field uses `field_window_days` (60). Matchups use
+`matchup_window_days` (180): rare decks need games, and matchups change more slowly than what
+people play (D20).
+
+**Bans** (D20). `seeds/banlist.csv` lists banned cards; add a row when a ban lands. An archetype
+is **dead** when every variant of its rule requires a banned card. Dead archetypes are dropped
+from the field (`post_ban_field=1`, the default), so the report shows the format as it is now.
+Archetypes that only *played* a banned card stay, with `banned_card_pct` as a caveat: their
+pre-ban results may flatter them. `post_ban_field=0` gives the pre-ban view.
 
 **Which field?** (D17) The field (meta share, top N, EV weights) is computed from one
 `field_platform`: **`paper` by default**, or `mtgo` / `all`. Melee and TopDeck publish almost
