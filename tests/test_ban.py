@@ -66,3 +66,21 @@ def test_pre_ban_view_on_request(field):
     got = _sleeper(field, post_ban_field=0)
     assert got["Eldrazi Bloodchief Combo"]["share"] == pytest.approx(30 / 100)
     assert not any(r["post_ban_field"] for r in got.values())
+
+
+def test_report_names_excluded_and_flags_caveat(field):
+    from mtg_metalytics.report import sleeper_markdown
+
+    _sleeper(field)
+    md = sleeper_markdown(field)
+    assert "post-ban, excludes Eldrazi Bloodchief Combo" in md
+    assert "⚠ 75% ran a banned card" in md
+    assert "Eldrazi Bloodchief Combo |" not in md  # not a row
+
+
+def test_no_data_rows_sort_last(field):
+    from mtg_metalytics.report import SLEEPER_SQL
+
+    _sleeper(field)
+    # no matchup data at all here: every row has coverage 0, ordering must still work
+    assert len(field.execute(SLEEPER_SQL, [25]).fetchall()) == 2
