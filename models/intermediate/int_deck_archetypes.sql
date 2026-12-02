@@ -39,6 +39,14 @@ satisfied as (
     group by all
 ),
 
+banned_decks as (
+    -- decks whose mainboard has a card from seeds/banlist.csv (D20)
+    select distinct m.tournament_id, m.player_key
+    from mainboards as m
+    join {{ ref('banlist') }} as bl
+      on lower(trim(split_part(bl.card_name, ' // ', 1))) = m.card_key
+),
+
 best_match as (
     select s.tournament_id, s.player_key, s.archetype, s.variant as archetype_variant
     from satisfied as s
@@ -65,8 +73,10 @@ select
     t.start_at,
     t.start_week,
     coalesce(b.archetype, 'Unknown') as archetype,
-    b.archetype_variant                          -- which rule set matched (null for Unknown)
+    b.archetype_variant,                         -- which rule set matched (null for Unknown)
+    bd.player_key is not null as has_banned_card -- mainboard has a now-banned card (D20)
 from {{ ref('int_standings') }} as st
 join {{ ref('int_tournaments') }} as t using (tournament_id)
 left join best_match as b using (tournament_id, player_key)
+left join banned_decks as bd using (tournament_id, player_key)
 where st.has_decklist

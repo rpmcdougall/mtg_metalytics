@@ -27,11 +27,14 @@ def weighted(con):
     for w, e, a, n in SPEC:
         for _ in range(n):
             i += 1
-            rows.append(f"('{e}', 'p{i}', '{a}', timestamp '{w}', date '{w}', 'paper', 'paper')")
+            rows.append(
+                f"('{e}', 'p{i}', '{a}', timestamp '{w}', date '{w}', 'paper', 'paper', false)"
+            )
     con.execute(
         "create table intermediate.int_deck_archetypes as select * from (values "
         + ", ".join(rows)
-        + ") t(tournament_id, player_key, archetype, start_at, start_week, event_type, platform)"
+        + ") t(tournament_id, player_key, archetype, start_at, start_week, event_type, platform,"
+        " has_banned_card)"
     )
     con.execute(
         "create table intermediate.int_tournaments as select timestamp '2026-10-19' as start_at"

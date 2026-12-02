@@ -7,30 +7,29 @@ _Last updated: 2026-12-01_
 
 ## State
 - Pipeline live with two sources (TopDeck API + MTGODecklistCache), daily ingest 09:17 UTC,
-  MotherDuck, `check` gate. PRs #1–#13 merged; decisions D01–D19. See
+  MotherDuck, `check` gate. PRs #1–#16; decisions D01–D20. See
   `memory/checkpoint-2026-12-01-sleeper-redesign.md` for this session's detail.
 - Marts: field = paper-only (D17), event- and week-capped shares (D19); matchups pooled; ev_top6
   with 95% bands and is_sleeper needing LB > 50% (D18).
-- **Modern ban 2026-11-30: Basking Broodscale + Malevolent Rumble** (owner-reported). Not yet
-  modelled: marts still include Eldrazi Bloodchief Combo, which is now dead.
-- Merge autonomy is per session: ask at session start (see CLAUDE.md).
+- **Modern ban 2026-11-30: Basking Broodscale + Malevolent Rumble** (owner-reported), now modelled
+  (PR #16, D20): `seeds/banlist.csv`, Bloodchief dead and excluded from the post-ban field, and a
+  `banned_card_pct` caveat (Amulet 73%). Matchup window 180d, field 60d.
+- Merge autonomy is per session: ask at session start (see CLAUDE.md). Granted for 2026-12-02.
 - The repo is **public** (D13): never log player names or ids.
 - Claude tooling: global instructions imported, 8 AltimateAI dbt skills vendored.
 
 ## Open threads
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
    The owner tracks A/B tier manually.
-2. **Next: Phase 1 sleeper redesign, awaiting owner OK** (it changes metric definitions): banlist
-   seed, dead/affected archetypes, `matchup_window_days` 180 vs `field_window_days` 60, post-ban
-   field. Then Phase 2 (labels, faded signal, 12-month backfill), Phase 3 (shrinkage), and
-   Phase 4: MotherDuck dashboards ("Dives") on the marts (owner request).
-   Full plan in the checkpoint.
-3. Report ordering: archetypes with no matchup data (Boros Ponza, Colorless Eldrazi) sort above real
-   ones because their zero-variance 50% lower bound looks good. Fix the sort (display only).
-4. Archetype names: "Dimir Frog" confirmed; Colorless Eldrazi, Eldrazi Ramp, Izzet Affinity b/c,
+2. **Next: Phase 2** (needs the owner's OK on thresholds, as metric definitions): labels "rare &
+   strong" (share < 3%, LB > 50%), "faded & positioned" (peak monthly share >= 5% in the last
+   12 months, < 2% now), "rising"; EV vs the projected meta; backfill about 12 months (add a
+   `source` input to the workflow). Then Phase 3 (shrinkage) and Phase 4 (MotherDuck Dives).
+   Plan in `memory/checkpoint-2026-12-01-sleeper-redesign.md`.
+3. Archetype names: "Dimir Frog" confirmed; Colorless Eldrazi, Eldrazi Ramp, Izzet Affinity b/c,
    Azorius vs Jeskai Control, Boros vs Gruul Ponza are plausible but unconfirmed. Post-ban, the
    Eldrazi rules may need revisiting (where do former Bloodchief players go?).
-5. TopDeck `eventData` keys unconfirmed (low priority).
+4. TopDeck `eventData` keys unconfirmed (low priority).
 
 ## Next ideas (not started)
 - Top-N membership uncertainty (near-ties swap members); event/pilot clustering in variance.

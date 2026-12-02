@@ -23,7 +23,11 @@ DEFAULT_VARS: dict[str, float | int] = {
     "min_matches": 10,  # matchups with fewer matches are treated as 50%
     "top_n": 6,  # size of the "top decks" field for ev_top6
     "replicator_rounds": 3,  # iterations of replicator dynamics for projected share
-    "window_days": 60,  # lookback (from latest tournament) for matchup + share marts
+    # lookbacks, anchored on the latest tournament (D20): the field is what people play now;
+    # matchups change slowly and rare decks need games, so they get a longer window
+    "field_window_days": 60,
+    "post_ban_field": 1,  # 1 = drop archetypes killed by seeds/banlist.csv from the field (D20)
+    "matchup_window_days": 180,
     "sleeper_min_ev": 0.52,  # ev_top6 threshold for the is_sleeper flag
     "sleeper_min_coverage": 0.5,  # min share of the top-N field backed by real data
     "sleeper_min_lb": 0.5,  # is_sleeper also needs ev_top6's lower bound above this (D18)

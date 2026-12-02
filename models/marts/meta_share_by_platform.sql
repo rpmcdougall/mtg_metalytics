@@ -1,4 +1,4 @@
--- Archetype share per platform over the last {{ var('window_days', 60) }} days, side by side (D17).
+-- Archetype share per platform over the last {{ var('field_window_days', 60) }} days, side by side (D17).
 -- Grain: 1 row per (platform, archetype); platform in ('paper', 'mtgo', 'all').
 -- Why: Melee/TopDeck publish (almost) every deck in an event, while MTGO publishes only the top 32
 -- of each Challenge, so MTGO shares overweight winning archetypes. This mart makes that

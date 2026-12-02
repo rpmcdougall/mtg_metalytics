@@ -87,7 +87,7 @@ def test_partial_rule_match_is_not_enough(con):
     from mtg_metalytics import runner
     from tests.conftest import FIXTURE_VARS
 
-    runner.run(con, FIXTURE_VARS, select=["int_deck_archetypes"])
+    runner.run(con, FIXTURE_VARS, select=["banlist", "int_deck_archetypes"])
     got = dict(
         con.execute("select player_key, archetype from intermediate.int_deck_archetypes").fetchall()
     )
@@ -127,7 +127,7 @@ def _classify(con, rules, decks):
         " 'x' as source, 'x' as site, 'paper' as platform, 'paper' as event_type,"
         " timestamp '2026-11-01' as start_at, date '2026-10-26' as start_week"
     )
-    runner.run(con, FIXTURE_VARS, select=["int_deck_archetypes"])
+    runner.run(con, FIXTURE_VARS, select=["banlist", "int_deck_archetypes"])
     return {
         r[0]: (r[1], r[2])
         for r in con.execute(
@@ -182,3 +182,60 @@ def test_priority_beats_variant_order(con):
         {"p": {"Basking Broodscale": 4, "Sowing Mycospawn": 4}, "r": {"Sowing Mycospawn": 4}},
     )
     assert got["p"][0] == "Bloodchief" and got["r"][0] == "Eldrazi Ramp"
+
+
+def test_real_banlist_status(con):
+    from mtg_metalytics import runner
+    from tests.conftest import FIXTURE_VARS
+
+    runner.run(con, FIXTURE_VARS, select=["archetype_rules", "banlist", "int_archetype_status"])
+    st = {
+        r[0]: (r[1], r[2])
+        for r in con.execute(
+            "select archetype, is_dead, banned_cards from intermediate.int_archetype_status"
+        ).fetchall()
+    }
+    # 2026-11-30 ban: Broodscale is a required card of Bloodchief's only variant
+    assert st["Eldrazi Bloodchief Combo"] == (True, "Basking Broodscale")
+    # Rumble was played by these, but no rule requires it -> they survive
+    for a in ["Amulet Titan", "Golgari Yawgmoth", "Eldrazi Ramp", "Boros Ponza"]:
+        assert st[a][0] is False, a
+    assert sum(dead for dead, _ in st.values()) == 1
+
+
+def test_archetype_survives_if_any_variant_is_legal(con):
+    from mtg_metalytics import runner
+    from tests.conftest import FIXTURE_VARS
+
+    con.execute("create schema if not exists seeds")
+    con.execute("""
+        create table seeds.archetype_rules as select * from (values
+            ('Combo', 'a', 'Basking Broodscale', 3, 10, ''),
+            ('Combo', 'b', 'Sowing Mycospawn', 3, 10, ''),
+            ('OnlyBanned', 'a', 'Malevolent Rumble', 2, 20, ''),
+            ('OnlyBanned', 'a', 'Forest', 4, 20, ''))
+        t(archetype, variant, card_name, min_copies, priority, notes)
+    """)
+    runner.run(con, FIXTURE_VARS, select=["banlist", "int_archetype_status"])
+    got = dict(
+        con.execute("select archetype, is_dead from intermediate.int_archetype_status").fetchall()
+    )
+    assert got == {"Combo": False, "OnlyBanned": True}
+
+
+def test_decks_flag_banned_cards(con):
+    got = _classify(
+        con,
+        PROWESS,
+        {
+            "rumble": {"Slickshot Show-Off": 4, "Monastery Swiftspear": 4, "Malevolent Rumble": 2},
+            "clean": {"Slickshot Show-Off": 4, "Monastery Swiftspear": 4},
+        },
+    )
+    assert got["rumble"] == got["clean"] == ("Izzet Prowess", "a")
+    flags = dict(
+        con.execute(
+            "select player_key, has_banned_card from intermediate.int_deck_archetypes"
+        ).fetchall()
+    )
+    assert flags == {"rumble": True, "clean": False}
