@@ -1,7 +1,7 @@
 -- Sleeper finder: how well does each archetype do against the field it would actually face?
 --
--- Field   = public decks in the last {{ var('window_days', 60) }} days (same window as
---           matchup_matrix) on platform field_platform (default 'paper', D17). Matchups are
+-- Field   = public decks in the last {{ var('field_window_days', 60) }} days (matchups use their own,
+--           longer matchup_window_days, D20) on platform field_platform (default 'paper', D17). Matchups are
 --           pooled across platforms.
 -- share   = weighted share (int_deck_weights, D19): each event counts for at most
 --           field_event_cap decks and each week for at most field_week_cap, so one huge event or

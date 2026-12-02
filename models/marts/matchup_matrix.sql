@@ -1,4 +1,4 @@
--- Archetype-vs-archetype results over the last {{ var('window_days', 60) }} days
+-- Archetype-vs-archetype results over the last {{ var('matchup_window_days', 180) }} days
 -- (anchored on the latest tournament in the data, not on today, so rebuilds are reproducible).
 --
 -- Each match appears once from each side (see int_matches), so the matrix is symmetric:
@@ -9,7 +9,7 @@
 -- win_rate_lb  = Wilson score 95% lower bound for win_rate with n = matches (z = 1.96):
 --               (p + z^2/2n - z * sqrt(p(1-p)/n + z^2/4n^2)) / (1 + z^2/n)
 with bounds as (
-    select max(start_at) - to_days({{ var('window_days', 60) }}) as window_start
+    select max(start_at) - to_days({{ var('matchup_window_days', 180) }}) as window_start
     from {{ ref('int_tournaments') }}
 ),
 

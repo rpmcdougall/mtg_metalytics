@@ -10,7 +10,7 @@
 --          thin weeks count by their actual size (so 5 decks can't swing the field)
 -- MTGO Leagues are excluded unless include_leagues=1 (D15). Window as in matchup_matrix.
 with bounds as (
-    select max(start_at) - to_days({{ var('window_days', 60) }}) as window_start
+    select max(start_at) - to_days({{ var('field_window_days', 60) }}) as window_start
     from {{ ref('int_tournaments') }}
 ),
 

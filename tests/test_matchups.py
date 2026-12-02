@@ -82,6 +82,25 @@ def test_matrix_window_excludes_old_matches(con):
             (timestamp '2026-06-01', 'A', 'B', 'L'), (timestamp '2026-06-01', 'B', 'A', 'W')
         ) t(start_at, archetype, opponent_archetype, result)
     """)
-    runner.run(con, {**FIXTURE_VARS, "window_days": 60}, select=["matchup_matrix"])
+    runner.run(con, {**FIXTURE_VARS, "matchup_window_days": 60}, select=["matchup_matrix"])
     r = rows(con, "from marts.matchup_matrix where archetype = 'A'")[0]
     assert (r["wins"], r["losses"]) == (1, 0)
+
+
+def test_default_matchup_window_is_longer_than_field(con):
+    # a match 152 days before the latest event: inside the 180-day matchup window (D20)
+    con.execute(
+        "create table intermediate.int_tournaments as select timestamp '2026-11-30' as start_at"
+    )
+    con.execute("""
+        create table intermediate.int_archetype_matches as select * from (values
+            (timestamp '2026-11-30', 'A', 'B', 'W'), (timestamp '2026-11-30', 'B', 'A', 'L'),
+            (timestamp '2026-07-01', 'A', 'B', 'L'), (timestamp '2026-07-01', 'B', 'A', 'W')
+        ) t(start_at, archetype, opponent_archetype, result)
+    """)
+    from mtg_metalytics.config import DEFAULT_VARS
+
+    assert DEFAULT_VARS["matchup_window_days"] > DEFAULT_VARS["field_window_days"]
+    runner.run(con, {**FIXTURE_VARS, "matchup_window_days": 180}, select=["matchup_matrix"])
+    r = rows(con, "from marts.matchup_matrix where archetype = 'A'")[0]
+    assert (r["wins"], r["losses"]) == (1, 1)
