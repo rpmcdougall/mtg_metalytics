@@ -43,10 +43,18 @@ with recursive params as (
 field as (
     -- decks in the window on the chosen field (field_platform, default paper; D17), weighted so
     -- no single event or week dominates (int_deck_weights, D19). `decks` stays the raw count.
-    select archetype, count(*) as decks, sum(weight) as weighted_decks
-    from {{ ref('int_deck_weights') }}
-    where scope = '{{ var('field_platform', 'paper') }}'
-    group by archetype
+    -- Post-ban field (D20, default on): archetypes made illegal by seeds/banlist.csv are dropped,
+    -- so their share is spread over the rest. Matchups against them are then never used either.
+    select
+        w.archetype,
+        count(*)                                as decks,
+        sum(w.weight)                           as weighted_decks,
+        avg(w.has_banned_card::int)             as banned_card_pct
+    from {{ ref('int_deck_weights') }} as w
+    left join {{ ref('int_archetype_status') }} as s using (archetype)
+    where w.scope = '{{ var('field_platform', 'paper') }}'
+      and ({{ var('post_ban_field', 1) }} = 0 or not coalesce(s.is_dead, false))
+    group by w.archetype
 ),
 
 ranked as (
@@ -55,6 +63,7 @@ ranked as (
         decks,
         weighted_decks / sum(weighted_decks) over () as share,
         decks / sum(decks) over ()                   as share_unweighted,
+        banned_card_pct,
         archetype <> 'Unknown'
             and row_number() over (
                 partition by archetype = 'Unknown' order by weighted_decks desc, archetype
@@ -136,6 +145,7 @@ select
     r.decks,
     r.share,
     r.share_unweighted,                                  -- plain deck count share (D19)
+    r.banned_card_pct,       -- share of its decks that ran a now-banned card: results may flatter it
     e.ev_field,
     e.ev_top6,
     e.ev_top6_se,
@@ -153,7 +163,8 @@ select
         and e.ev_top6 >= p.sleeper_min_ev
         and e.ev_top6 - p.confidence_z * e.ev_top6_se > p.sleeper_min_lb
         and coalesce(e.coverage_top6, 0) >= p.sleeper_min_coverage as is_sleeper,
-    '{{ var('field_platform', 'paper') }}'               as field_platform  -- which field (D17)
+    '{{ var('field_platform', 'paper') }}'               as field_platform, -- which field (D17)
+    {{ var('post_ban_field', 1) }} = 1                     as post_ban_field  -- dead archetypes removed (D20)
 from ranked as r
 join ev as e using (archetype)
 join projected as pr using (archetype)

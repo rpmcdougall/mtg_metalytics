@@ -26,6 +26,7 @@ DEFAULT_VARS: dict[str, float | int] = {
     # lookbacks, anchored on the latest tournament (D20): the field is what people play now;
     # matchups change slowly and rare decks need games, so they get a longer window
     "field_window_days": 60,
+    "post_ban_field": 1,  # 1 = drop archetypes killed by seeds/banlist.csv from the field (D20)
     "matchup_window_days": 180,
     "sleeper_min_ev": 0.52,  # ev_top6 threshold for the is_sleeper flag
     "sleeper_min_coverage": 0.5,  # min share of the top-N field backed by real data

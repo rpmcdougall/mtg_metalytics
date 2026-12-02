@@ -30,6 +30,13 @@ def _counts():
 
 
 VARS = {**DEFAULT_VARS, "min_matches": 10, "top_n": 2, "replicator_rounds": 3}
+SLEEPER_MODELS = [
+    "archetype_rules",
+    "banlist",
+    "int_archetype_status",
+    "int_deck_weights",
+    "sleeper_score",
+]
 
 
 def _matrix():
@@ -43,13 +50,15 @@ def sleeper(con):
     )
     # one event, one week, 105 decks: both D19 caps are inactive, so shares = deck counts
     deck_rows = ", ".join(
-        f"('t', '{a}-{i}', '{a}', timestamp '2026-11-30', date '2026-11-30', 'paper', 'paper')"
+        f"('t', '{a}-{i}', '{a}', timestamp '2026-11-30', date '2026-11-30',"
+        " 'paper', 'paper', false)"
         for a, n in DECKS.items()
         for i in range(n)
     )
     con.execute(
         f"create table intermediate.int_deck_archetypes as select * from (values {deck_rows}) "
-        "t(tournament_id, player_key, archetype, start_at, start_week, event_type, platform)"
+        "t(tournament_id, player_key, archetype, start_at, start_week, event_type, platform,"
+        " has_banned_card)"
     )
     mm_rows = ", ".join(
         f"('{a}', '{b}', {w}, {l_}, {d}, {w + l_ + d}, {(w + 0.5 * d) / (w + l_ + d)})"
@@ -59,7 +68,7 @@ def sleeper(con):
         f"create table marts.matchup_matrix as select * from (values {mm_rows}) "
         "t(archetype, opponent_archetype, wins, losses, draws, matches, win_rate)"
     )
-    runner.run(con, VARS, select=["int_deck_weights", "sleeper_score"])
+    runner.run(con, VARS, select=SLEEPER_MODELS)
     return {r["archetype"]: r for r in rows(con, "from marts.sleeper_score")}
 
 
@@ -94,7 +103,7 @@ def test_thin_matchups_fall_back_to_half(sleeper):
 
 def test_min_matches_var_is_respected(con, sleeper):
     # raising min_matches past every sample -> everything is a coin flip
-    runner.run(con, {**VARS, "min_matches": 10_000}, select=["int_deck_weights", "sleeper_score"])
+    runner.run(con, {**VARS, "min_matches": 10_000}, select=SLEEPER_MODELS)
     for r in rows(con, "from marts.sleeper_score"):
         assert r["ev_field"] == pytest.approx(0.5)
         assert r["coverage"] == pytest.approx(0.0)
@@ -189,7 +198,7 @@ def test_lucky_point_estimate_is_not_enough(sleeper):
 
 
 def test_confidence_z_var(con, sleeper):
-    runner.run(con, {**VARS, "confidence_z": 1.0}, select=["int_deck_weights", "sleeper_score"])
+    runner.run(con, {**VARS, "confidence_z": 1.0}, select=SLEEPER_MODELS)
     narrow = {r["archetype"]: r for r in rows(con, "from marts.sleeper_score")}
     assert narrow["Lucky"]["ev_top6_lb"] > sleeper["Lucky"]["ev_top6_lb"]
     assert narrow["Lucky"]["is_sleeper"]  # with ~68% bands Lucky clears 50%

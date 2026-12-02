@@ -15,7 +15,7 @@ with bounds as (
 ),
 
 decks as (
-    select d.tournament_id, d.player_key, d.archetype, d.platform, d.start_week
+    select d.tournament_id, d.player_key, d.archetype, d.platform, d.start_week, d.has_banned_card
     from {{ ref('int_deck_archetypes') }} as d, bounds
     where d.start_at >= bounds.window_start
       and ({{ var('include_leagues', 0) }} = 1 or d.event_type <> 'league')
@@ -45,6 +45,7 @@ select
     archetype,
     platform,
     start_week,
+    has_banned_card,
     event_weight,
     event_weight * least(
         1.0,
