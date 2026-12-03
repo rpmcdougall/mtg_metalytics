@@ -39,29 +39,34 @@ seeds:
         banned_on: date
         notes: varchar
 
-# Model variables: override with `metalytics build --var k=v` (or `dbt ... --vars`).
+# Model variables: the single source of their defaults (D24); config.DEFAULT_VARS reads this block.
+# Override with `metalytics build --var k=v` (or `dbt ... --vars '{k: v}'`).
 vars:
-  min_matches: 10
-  top_n: 6
-  replicator_rounds: 3
-  field_window_days: 60
-  history_window_days: 365
-  min_month_decks: 100
+  # matchups and EV (D07, D18, D22)
+  min_matches: 10            # without shrinkage: matchups below this are treated as 50%
+  shrinkage_k: -1            # -1 empirical Bayes, 0 off, > 0 fixed pseudo-matches (D22)
+  shrinkage_k_fallback: 40   # k when no pair has >= 10 matches
+  confidence_z: 1.96         # band width for ev_top6_lb / _ub (D18)
+  top_n: 6                   # size of the "top decks" field for ev_top6
+  replicator_rounds: 3       # iterations of replicator dynamics for projected share
+  # windows, anchored on the latest tournament (D20, D21)
+  field_window_days: 60      # the current field: what people play now
+  matchup_window_days: 180   # rare decks need games; matchups change slowly
+  history_window_days: 365   # monthly shares / peaks for "faded" decks
+  min_month_decks: 100       # a month needs this many public decks to count for peaks
+  # field definition (D15, D17, D19, D20)
+  field_platform: "paper"    # paper | mtgo | all
+  include_leagues: 0         # 1 = count MTGO League (5-0 only) decks in shares
+  post_ban_field: 1          # 1 = drop archetypes killed by seeds/banlist.csv from the field
+  field_event_cap: 128       # an event counts for at most this many decks in shares
+  field_week_cap: 300        # a week counts for at most this many (event-capped) decks
+  # sleeper labels (D18, D21); the Dive's slider defaults must match (tests/test_dives.py)
+  sleeper_min_ev: 0.52
+  sleeper_min_lb: 0.5
+  sleeper_min_coverage: 0.5
   rare_max_share: 0.03
   faded_peak_min: 0.05
   faded_now_max: 0.02
   rising_max_share: 0.05
   rising_min_growth: 1.5
   rising_recent_days: 28
-  post_ban_field: 1
-  matchup_window_days: 180
-  sleeper_min_ev: 0.52
-  sleeper_min_coverage: 0.5
-  sleeper_min_lb: 0.5
-  confidence_z: 1.96
-  shrinkage_k: -1
-  shrinkage_k_fallback: 40
-  include_leagues: 0
-  field_platform: "paper"
-  field_event_cap: 128
-  field_week_cap: 300
