@@ -274,7 +274,7 @@ Guard with count(*).
   checked from the workflow log and by the owner opening the Dive.
 
 ### D24: Move the models to dbt Core; docs as a CI artifact
-**Status:** accepted (owner, 2026-12-03); step A (dbt project, verified parity) done. Supersedes D02.
+**Status:** accepted (owner, 2026-12-03); steps A and B done (PRs #22, #23). Supersedes D02.
 - **dbt-duckdb** (dbt-core 1.12.8, dbt-duckdb 1.11.1) runs alongside the DuckDB 1.5.6 pin (D10).
   The project file, a checked-in `profiles.yml` (targets `local` and `motherduck`, no secrets),
   `models/sources.yml`, seed column types, and a `generate_schema_name` macro keep the relation
@@ -291,3 +291,10 @@ Guard with count(*).
 - Steps: **A** project + CI `dbt build` on fixtures; **B** tests, CLI and workflows on dbt, with
   the runner removed and the var defaults owned by `dbt_project.yml`; **C** `schema.yml` docs,
   dbt tests, and the docs artifact.
+
+*Step B notes:* `mtg_metalytics.build` runs dbt in-process. It parses once and reuses the manifest,
+so each later run takes ~0.3 s; runtime `--vars` are honoured, and dbt-duckdb shares the caller's
+open DuckDB file. The tests' `con` fixture is now a temp **file** and `dbt_run()` replaces
+`runner.run()`. All 134 tests pass unchanged in substance. The suite takes ~2.5 min serially and
+~45 s with pytest-xdist (`-n auto`). `DEFAULT_VARS` is read from `dbt_project.yml`, with the
+values verified identical. The regex runner is deleted.

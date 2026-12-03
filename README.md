@@ -77,14 +77,18 @@ every decklist and every round (98% of matches usable). MTGO Challenges publish 
 decks and the top-8 bracket only. MTGO Leagues publish 5-0 decks only, so they're excluded from
 meta share unless `include_leagues=1`.
 
-### SQL runner (dbt-shaped)
+### dbt Core
 
-`models/<schema>/[<subfolder>/]<name>.sql` holds a single `SELECT`. The runner
-(`src/mtg_metalytics/runner.py`) saves each one as `<schema>.<name>`, where `<schema>` is the
-top-level folder (so `models/staging/topdeck/stg_topdeck__matches.sql` → `staging.stg_topdeck__matches`). It understands `{{ ref('x') }}`, `{{ source('raw', 't') }}`
-and `{{ var('k', default) }}`, works out the dependency order from the `ref` calls, and loads
-`seeds/*.csv` as `seeds.*`. Those are dbt's conventions, so moving to dbt-duckdb later mostly means
-adding `dbt_project.yml` and a `sources.yml`.
+The models are a **dbt Core** project (dbt-duckdb, D24): `dbt_project.yml`, a checked-in
+`profiles.yml` (no secrets), `models/sources.yml` for the raw tables, and `seeds/*.csv`.
+`models/<schema>/[<subfolder>/]<name>.sql` builds `<schema>.<name>`: the top-level folder is the
+schema (`macros/generate_schema_name.sql`). Model variable defaults live in the `vars:` block of
+`dbt_project.yml`.
+
+- `uv run metalytics build [--select m] [--var k=v]` runs dbt in-process against the local file,
+  or MotherDuck when `MOTHERDUCK_TOKEN` is set.
+- Plain dbt also works:
+  `uv run dbt build --profiles-dir . --project-dir . [--target motherduck] [--vars '{k: v}']`.
 
 ## Archetype classification
 
