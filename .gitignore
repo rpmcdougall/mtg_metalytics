@@ -9,3 +9,7 @@ data/*
 !data/.gitkeep
 *.duckdb
 *.duckdb.wal
+# dbt
+target/
+dbt_packages/
+logs/
