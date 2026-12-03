@@ -76,3 +76,21 @@ def weighted_shares(decks, weights):
     for (_, _, a), x in zip(decks, weights, strict=True):
         out[a] = out.get(a, 0.0) + x / total
     return out
+
+
+def shrink(wins: int, losses: int, draws: int, k: float) -> tuple[float, float]:
+    """Posterior mean and variance of a Beta(k/2, k/2) prior updated with W/L/D (draws = half)."""
+    a, b = wins + 0.5 * draws + k / 2, losses + 0.5 * draws + k / 2
+    return a / (a + b), a * b / ((a + b) ** 2 * (a + b + 1))
+
+
+def empirical_k(pairs, min_n=10, lo=2.0, hi=500.0, fallback=40.0) -> float:
+    """pairs: iterable of (wins, losses, draws). Method of moments around 0.5 (D22)."""
+    rows = [(w, l_, d) for w, l_, d in pairs if w + l_ + d >= min_n]
+    if not rows:
+        return fallback
+    ps = [((w + 0.5 * d) / (w + l_ + d), w + l_ + d) for w, l_, d in rows]
+    observed = sum((p - 0.5) ** 2 for p, _ in ps) / len(ps)
+    noise = sum(p * (1 - p) / n for p, n in ps) / len(ps)
+    tau2 = max(observed - noise, 1e-6)
+    return min(hi, max(lo, 0.25 / tau2 - 1))

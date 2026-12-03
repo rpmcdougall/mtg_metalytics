@@ -6,7 +6,7 @@ import pytest
 
 from mtg_metalytics import runner
 from mtg_metalytics.config import DEFAULT_VARS
-from tests.conftest import rows
+from tests.conftest import create_matchup_matrix, rows
 from tests.reference import ev, replicator
 
 MODELS = [
@@ -17,7 +17,7 @@ MODELS = [
     "meta_share_monthly",
     "sleeper_score",
 ]
-VARS = {**DEFAULT_VARS, "top_n": 2}
+VARS = {**DEFAULT_VARS, "top_n": 2, "shrinkage_k": 0}
 STRONG = ["Faded", "Riser", "Rare", "Mid"]  # 70-30 vs both top decks
 PRIOR_WEEKS = ["2026-10-06", "2026-10-13", "2026-10-20", "2026-10-27"]
 RECENT_WEEKS = ["2026-11-03", "2026-11-10", "2026-11-17", "2026-11-24"]
@@ -65,14 +65,7 @@ def labelled(con):
     con.execute(
         "create table intermediate.int_tournaments as select timestamp '2026-11-30' as start_at"
     )
-    mm = ", ".join(
-        f"('{a}', '{b}', {w}, {l_}, {d}, {w + l_ + d}, {(w + 0.5 * d) / (w + l_ + d)})"
-        for (a, b), (w, l_, d) in _matrix().items()
-    )
-    con.execute(
-        f"create table marts.matchup_matrix as select * from (values {mm})"
-        " t(archetype, opponent_archetype, wins, losses, draws, matches, win_rate)"
-    )
+    create_matchup_matrix(con, _matrix())
     return con
 
 

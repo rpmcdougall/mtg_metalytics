@@ -41,6 +41,9 @@ DEFAULT_VARS: dict[str, float | int] = {
     "sleeper_min_coverage": 0.5,  # min share of the top-N field backed by real data
     "sleeper_min_lb": 0.5,  # is_sleeper also needs ev_top6's lower bound above this (D18)
     "confidence_z": 1.96,  # z for ev_top6_lb / ev_top6_ub (1.96 ~ 95%)
+    # matchup shrinkage toward 50% (D22): -1 = empirical Bayes, 0 = off, > 0 = fixed pseudo-matches
+    "shrinkage_k": -1,
+    "shrinkage_k_fallback": 40,
     "include_leagues": 0,  # 1 = count MTGO League (5-0 only) decks in meta share / field
     "field_platform": "paper",  # field for share/top-N/EV: paper | mtgo | all (D17)
     "field_event_cap": 128,  # an event counts for at most this many decks in field shares (D19)
