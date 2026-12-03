@@ -14,6 +14,7 @@ with counts as (
         count(*)        as decks,
         sum(weight)     as weighted_decks
     from {{ ref('int_deck_weights') }}
+    where in_field_window
     group by scope, archetype
 )
 

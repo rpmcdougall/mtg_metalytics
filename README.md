@@ -69,7 +69,7 @@ flowchart LR
 | seeds | `seeds` | `archetype_rules` from `seeds/archetype_rules.csv` |
 | staging | `staging` | one set per source, same shapes: `stg_<source>__tournaments`, `__standings`, `__decklists` (one row per card per deck per board), `__matches` (one row per player per match) |
 | intermediate | `intermediate` | `int_tournaments` / `int_standings` / `int_decklists` / `int_matches` (sources unioned; `source`, `site`, `platform` paper/mtgo, `event_type`), `int_deck_archetypes`, `int_archetype_matches` |
-| marts | `marts` | `meta_share`, `matchup_matrix` (sources pooled), `sleeper_score`, `meta_share_by_platform` (paper vs MTGO vs all) |
+| marts | `marts` | `meta_share`, `matchup_matrix` (sources pooled), `sleeper_score`, `meta_share_by_platform` (paper vs MTGO vs all), `meta_share_monthly` (12-month history, D21) |
 
 **Source coverage (measured Nov 2026):** TopDeck shows about 5–11% of decklists publicly, so
 only about 1% of its matches have both decks known. Melee events in the cache have essentially

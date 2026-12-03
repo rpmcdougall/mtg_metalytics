@@ -167,6 +167,15 @@ CHECKS: list[Check] = [
         "most decks unclassified - archetype rules need work (or card names don't match)",
     ),
     Check(
+        "all: worst monthly Unknown share (reliable months)",
+        "warn",
+        "any",
+        "select coalesce(max(share), 0) from marts.meta_share_monthly"
+        " where platform = 'all' and archetype = 'Unknown' and is_reliable",
+        "<= 0.5",
+        "rules (tuned on recent lists) miss older months - 'faded' signals there are weak",
+    ),
+    Check(
         "all: matchup pairs with data",
         "warn",
         "any",
