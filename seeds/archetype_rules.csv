@@ -4,7 +4,7 @@ Living End,a,Living End,2,20,Confirmed 2026-12
 Amulet Titan,a,Amulet of Vigor,2,30,Confirmed 2026-12
 Amulet Titan,a,Primeval Titan,1,30,
 Devoted Druid Combo,a,Devoted Druid,3,40,Confirmed 2026-12 (Badgermole Cub / Nature's Rhythm shell)
-Hammer Time,a,Colossus Hammer,2,50,
+Hammer Time,a,Colossus Hammer,2,50,"Low share (~31 decks in 12 months); kept by owner 2026-12-03"
 Hammer Time,a,Sigarda's Aid,2,50,
 Hammer Time,b,Colossus Hammer,2,50,Variant without Sigarda's Aid (Puresteel Paladin / Mox Opal builds)
 Hammer Time,b,Mox Opal,3,50,
@@ -13,18 +13,28 @@ Esper Reanimator,a,Persist,2,70,Confirmed 2026-12 (Archon + Persist in 100% of m
 Esper Reanimator,a,Archon of Cruelty,1,70,
 Eldrazi Bloodchief Combo,a,Basking Broodscale,3,75,Confirmed 2026-12: Broodscale + Blade of the Bloodchief + Sowing Mycospawn + Kozilek's Command shell (~1.5k decks Oct-Nov)
 Eldrazi Bloodchief Combo,a,Blade of the Bloodchief,1,75,
-Izzet Affinity,a,Thought Monitor,2,80,Old Thoughtcast build (rare in 2026)
+Izzet Affinity,a,Thought Monitor,2,80,"Old Thoughtcast build. Low share (~29 decks in 12 months); kept by owner 2026-12-03"
 Izzet Affinity,a,Thoughtcast,2,80,
 Izzet Affinity,b,Mox Opal,3,80,"UNSURE name (owner: plausible, unconfirmed 2026-12-01): Kappa Cannoneer / Pinnacle Emissary / Emry / Urza's Saga artifact deck (~650 decks) - confirm it's called Izzet Affinity"
 Izzet Affinity,b,Kappa Cannoneer,2,80,
-Izzet Affinity,c,Mox Opal,3,80,
+Izzet Affinity,c,Mox Opal,3,80,"Low share (~5 decks in 12 months); kept by owner 2026-12-03"
 Izzet Affinity,c,Pinnacle Emissary,2,80,
+Izzet Affinity,d,Mox Opal,3,80,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): Emry + Mox Opal + Mox Amber + Tamiyo + Urza's Saga, no Kappa (~860 decks); some splash green"
+Izzet Affinity,d,"Emry, Lurker of the Loch",3,80,
 Eldrazi Tron,a,Thought-Knot Seer,3,90,Confirmed 2026-12
 Eldrazi Tron,a,Urza's Tower,3,90,
 Eldrazi Ramp,a,Sowing Mycospawn,3,95,"UNSURE name (owner: plausible, unconfirmed 2026-12-01): Mycospawn + Kozilek's Command + Ugin/Emrakul without Broodscale (~240 decks). Must stay after Eldrazi Bloodchief Combo"
 Eldrazi Ramp,a,Kozilek's Command,2,95,
 Colorless Eldrazi,a,Eldrazi Temple,3,100,"UNSURE name (owner: plausible, unconfirmed 2026-12-01): Temple + Thought-Knot Seer without Tron lands (was wrongly labelled Eldrazi Bloodchief Combo)"
 Colorless Eldrazi,a,Thought-Knot Seer,2,100,
+Colorless Tron,a,Urza's Tower,3,101,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): Tron + Expedition Map + Ugin + Karn + Ugin's Labyrinth, no Thought-Knot Seer (~170 decks); half run Chalice / Trinisphere. Checked after Eldrazi Tron, Eldrazi Ramp and Colorless Eldrazi so Mycospawn or Thought-Knot builds with Tron lands keep those labels"
+Colorless Tron,a,Expedition Map,3,101,
+Izzet Breach,a,Through the Breach,2,102,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): Eldrazi Temple + Kozilek's Command + Through the Breach into Emrakul, red splash (~95 decks)"
+Izzet Breach,a,Eldrazi Temple,3,102,
+4c Omnath,a,"Omnath, Locus of Creation",2,105,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): Omnath + Leyline Binding + Solitude + Quantum Riddler + Birthing Ritual + Elesh Norn (~180 decks). Must stay before Oculus Ritual and Domain Aggro"
+4c Omnath,a,Leyline Binding,3,105,
+Oculus Ritual,a,Birthing Ritual,3,108,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): Simic (Sultai splash) Birthing Ritual + Abhorrent Oculus + Coiling Oracle + Endurance / Subtlety / Shardless Agent (~670 decks). Not Living End or Footfalls: no Living End or Crashing Footfalls"
+Oculus Ritual,a,Abhorrent Oculus,3,108,
 Esper Blink,a,Ephemerate,2,110,Confirmed 2026-12; many lists play only 2 Ephemerate
 Esper Blink,a,Solitude,2,110,
 Dimir Frog,a,Psychic Frog,3,115,Name confirmed by owner 2026-12-01 (a midrange list): Psychic Frog + Orcish Bowmasters + Quantum Riddler + Thoughtseize. Reanimator (70) and Blink (110) also run Frog and are checked first
@@ -33,9 +43,12 @@ Azorius Control,a,Solitude,2,120,Supreme Verdict build
 Azorius Control,a,Supreme Verdict,1,120,
 Azorius Control,b,Solitude,2,120,"UNSURE (owner: plausible, unconfirmed 2026-12-01): Wrath of the Skies build; some lists splash red (Ragavan) and may deserve a separate Jeskai Control archetype"
 Azorius Control,b,Wrath of the Skies,1,120,
+Necrodominance,a,Necrodominance,3,125,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): mono-black (half splash green) Necrodominance + Soul Spike + Boggart Trawler + Bowmasters + Sheoldred + Force of Despair (~400 decks)"
+Necrodominance,a,Soul Spike,3,125,
 Rakdos Moonshadow,a,Moonshadow,3,130,Confirmed 2026-12 (Nethergoyf / Dark Matter Manipulator shell)
 Boros Energy,a,Guide of Souls,3,140,Confirmed 2026-12
 Boros Energy,a,"Ajani, Nacatl Pariah",2,140,
+Izzet Murktide,a,Murktide Regent,2,145,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): Murktide + Counterspell + Spell Snare + DRC + Bolt (~210 decks, half in the last 60 days: rising)"
 Izzet Prowess,a,Slickshot Show-Off,3,150,Confirmed 2026-12
 Izzet Prowess,a,Monastery Swiftspear,3,150,
 Izzet Prowess,b,Cori-Steel Cutter,3,150,Variant without Slickshot Show-Off (~390 decks)
@@ -44,3 +57,5 @@ Domain Aggro,a,Scion of Draco,2,160,Confirmed 2026-12
 Domain Aggro,a,Leyline Binding,2,160,
 Boros Ponza,a,Blood Moon,3,170,"UNSURE (owner: plausible, unconfirmed 2026-12-01): the decks this matches are red-green (Stomping Ground / Pillage / Delighted Halfling) - is the name Gruul Ponza?"
 Boros Ponza,a,Magus of the Moon,1,170,
+Boros Burn,a,Goblin Guide,3,175,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): Goblin Guide + Lava Spike + Boltwave + Skewer + Eidolon + Swiftspear; Sacred Foundry / Boros Charm in ~70% (~330 decks)"
+Boros Burn,a,Lava Spike,3,175,

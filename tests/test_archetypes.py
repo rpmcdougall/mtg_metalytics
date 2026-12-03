@@ -235,3 +235,56 @@ def test_decks_flag_banned_cards(con):
         ).fetchall()
     )
     assert flags == {"rumble": True, "clean": False}
+
+
+def _seed_rules():
+    with open(SEEDS_DIR / "archetype_rules.csv") as f:
+        return [
+            (r["archetype"], r["variant"], r["card_name"], int(r["min_copies"]), int(r["priority"]))
+            for r in csv.DictReader(f)
+        ]
+
+
+def test_real_seed_2026_12_03_additions(con):
+    """Signature lists for the archetypes added on 2026-12-03, and the precedence they rely on."""
+    tron = {"Urza's Tower": 4, "Urza's Mine": 4, "Urza's Power Plant": 4, "Expedition Map": 4}
+    temple = {"Eldrazi Temple": 4, "Kozilek's Command": 4}
+    omnath = {"Omnath, Locus of Creation": 3, "Leyline Binding": 4}
+    oculus = {"Birthing Ritual": 4, "Abhorrent Oculus": 4}
+    got = _classify(
+        con,
+        _seed_rules(),
+        {
+            "burn": {"Goblin Guide": 4, "Lava Spike": 4, "Monastery Swiftspear": 4},
+            "necro": {"Necrodominance": 4, "Soul Spike": 4, "Orcish Bowmasters": 4},
+            "oculus": {**oculus, "Endurance": 3, "Subtlety": 2},
+            # Omnath lists also run Birthing Ritual (and sometimes Oculus): Omnath wins
+            "omnath": {**omnath, **oculus, "Solitude": 4},
+            "tron": {**tron, **temple},
+            # Mycospawn or Thought-Knot builds with Tron lands keep their older labels
+            "ramp_with_tron": {**tron, **temple, "Sowing Mycospawn": 4},
+            "eldrazi_with_tron": {**tron, "Eldrazi Temple": 4, "Thought-Knot Seer": 2},
+            "breach": {**temple, "Through the Breach": 3},
+            "emry": {"Mox Opal": 4, "Emry, Lurker of the Loch": 4},
+            "kappa": {"Mox Opal": 4, "Kappa Cannoneer": 3, "Emry, Lurker of the Loch": 4},
+            # Murktide is the defining card even with a Prowess package
+            "murktide": {
+                "Murktide Regent": 3,
+                "Cori-Steel Cutter": 4,
+                "Dragon's Rage Channeler": 4,
+            },
+        },
+    )
+    assert got == {
+        "burn": ("Boros Burn", "a"),
+        "necro": ("Necrodominance", "a"),
+        "oculus": ("Oculus Ritual", "a"),
+        "omnath": ("4c Omnath", "a"),
+        "tron": ("Colorless Tron", "a"),
+        "ramp_with_tron": ("Eldrazi Ramp", "a"),
+        "eldrazi_with_tron": ("Colorless Eldrazi", "a"),
+        "breach": ("Izzet Breach", "a"),
+        "emry": ("Izzet Affinity", "d"),
+        "kappa": ("Izzet Affinity", "b"),
+        "murktide": ("Izzet Murktide", "a"),
+    }
