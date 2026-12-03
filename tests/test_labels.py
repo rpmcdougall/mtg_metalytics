@@ -123,3 +123,13 @@ def test_projected_ev_matches_reference(labelled):
         assert r["projected_share"] == pytest.approx(projected[a])
         assert r["ev_proj_top6"] == pytest.approx(ev(a, projected, matrix, 10, top)), a
 
+
+def test_report_shows_labels(labelled):
+    from mtg_metalytics.report import sleeper_markdown
+
+    _run(labelled)
+    md = sleeper_markdown(labelled)
+    assert "**FADED (peak 18% Jun)**" in md
+    assert "**RISING (x" in md and "**RARE & STRONG**" in md
+    # label order: faded, rising, rare
+    assert md.index("FADED") < md.index("RISING") < md.index("RARE & STRONG")

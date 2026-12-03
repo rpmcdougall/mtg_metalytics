@@ -160,7 +160,7 @@ def test_markdown_report_has_attribution(built):
         built, {**FIXTURE_VARS, "confidence_z": 0, "rare_max_share": 1}, select=["sleeper_score"]
     )
     md = sleeper_markdown(built)
-    assert "| Izzet Prowess |" in md
+    assert "| Izzet Prowess |" in md and "**RARE & STRONG**" in md
     assert "Data provided by TopDeck.gg" in md
     assert "(field: paper;" in md
     assert "EV top-N (95% CI)" in md

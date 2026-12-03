@@ -11,13 +11,21 @@ ATTRIBUTION = (
 )
 
 SLEEPER_SQL = """
-select archetype, decks, share, ev_field, ev_top6, ev_top6_lb, ev_top6_ub, projected_share,
-       coverage_top6, is_top_n, is_sleeper, banned_card_pct
+select archetype, decks, share, ev_proj_top6, ev_top6, ev_top6_lb, ev_top6_ub, projected_share,
+       coverage_top6, is_top_n, sleeper_label, banned_card_pct, peak_share, peak_month,
+       share_growth
 from marts.sleeper_score
 where archetype <> 'Unknown'
--- sleepers first; archetypes with no matchup data last (their assumed 50% has no variance, so
--- its lower bound would otherwise outrank real data); then by lower bound vs the top N (D18)
-order by is_sleeper desc, coalesce(coverage_top6, 0) = 0, ev_top6_lb desc nulls last
+-- sleepers first (faded, rising, rare: D21); archetypes with no matchup data last (their assumed
+-- 50% has no variance, so its lower bound would otherwise outrank real data); then by lower
+-- bound vs the top N (D18)
+order by
+    case sleeper_label
+        when 'faded & positioned' then 0 when 'rising' then 1 when 'rare & strong' then 2
+        else 3
+    end,
+    coalesce(coverage_top6, 0) = 0,
+    ev_top6_lb desc nulls last
 limit ?
 """
 
@@ -44,17 +52,17 @@ def sleeper_table(con: duckdb.DuckDBPyConnection, limit: int = 25) -> Table:
         ("Archetype", "left"),
         ("Decks", "right"),
         ("Share", "right"),
-        ("EV field", "right"),
         ("EV top-N (95% CI)", "right"),
+        ("EV proj.", "right"),
         ("Proj. share", "right"),
         ("Coverage", "right"),
         ("", "left"),
     ]:
         table.add_column(col, justify=justify)
-    for arch, decks, share, ev, ev6, lb, ub, proj, cov, top_n, sleeper, banned in rows:
-        tag = _tag(top_n, sleeper, banned)
+    for arch, decks, share, evp, ev6, lb, ub, proj, cov, top_n, lab, ban, pk, pkm, gr in rows:
+        tag = _tag(top_n, lab, ban, pk, pkm, gr)
         table.add_row(
-            arch, str(decks), pct(share), pct(ev), band(ev6, lb, ub), pct(proj), pct(cov), tag
+            arch, str(decks), pct(share), band(ev6, lb, ub), pct(evp), pct(proj), pct(cov), tag
         )
     return table
 
@@ -63,8 +71,19 @@ def sleeper_table(con: duckdb.DuckDBPyConnection, limit: int = 25) -> Table:
 BANNED_CAVEAT_MIN = 0.25
 
 
-def _tag(top_n: bool, sleeper: bool, banned_pct: float | None, bold: bool = False) -> str:
-    tag = ("**SLEEPER**" if bold else "SLEEPER") if sleeper else ("top-N" if top_n else "")
+def _label(label, peak, peak_month, growth) -> str:
+    """'FADED (peak 18% Jun)' / 'RISING (x2.4)' / 'RARE & STRONG' (D21)."""
+    if label == "faded & positioned":
+        when = peak_month.strftime("%b") if peak_month else "?"
+        return f"FADED (peak {100 * (peak or 0):.0f}% {when})"
+    if label == "rising":
+        return f"RISING (x{growth:.1f})" if growth else "RISING (new)"
+    return label.upper() if label else ""
+
+
+def _tag(top_n, label, banned_pct, peak=None, peak_month=None, growth=None, bold=False) -> str:
+    text = _label(label, peak, peak_month, growth)
+    tag = (f"**{text}**" if bold else text) if label else ("top-N" if top_n else "")
     if banned_pct is not None and banned_pct >= BANNED_CAVEAT_MIN:
         tag = (tag + " " if tag else "") + f"⚠ {100 * banned_pct:.0f}% ran a banned card"
     return tag
@@ -97,13 +116,13 @@ def sleeper_markdown(con: duckdb.DuckDBPyConnection, limit: int = 25) -> str:
         f"**Modern sleeper report** (field: {_field(con)}{_excluded(con)}; "
         "matchups pooled across platforms)",
         "",
-        "| Archetype | Decks | Share | EV field | EV top-N (95% CI) | Proj. share | Coverage | |",
+        "| Archetype | Decks | Share | EV top-N (95% CI) | EV proj. | Proj. share | Coverage | |",
         "|---|--:|--:|--:|--:|--:|--:|---|",
     ]
-    for arch, decks, share, ev, ev6, lb, ub, proj, cov, top_n, sleeper, banned in rows:
-        tag = _tag(top_n, sleeper, banned, bold=True)
+    for arch, decks, share, evp, ev6, lb, ub, proj, cov, top_n, lab, ban, pk, pkm, gr in rows:
+        tag = _tag(top_n, lab, ban, pk, pkm, gr, bold=True)
         lines.append(
-            f"| {arch} | {decks} | {pct(share)} | {pct(ev)} | {band(ev6, lb, ub)} | {pct(proj)} "
+            f"| {arch} | {decks} | {pct(share)} | {band(ev6, lb, ub)} | {pct(evp)} | {pct(proj)} "
             f"| {pct(cov)} | {tag} |"
         )
     lines.append(
