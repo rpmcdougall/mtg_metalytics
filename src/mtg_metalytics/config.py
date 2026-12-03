@@ -28,6 +28,13 @@ DEFAULT_VARS: dict[str, float | int] = {
     "field_window_days": 60,
     "history_window_days": 365,  # monthly shares / peak detection for "faded" decks (D21)
     "min_month_decks": 100,  # a month needs this many public decks to count for peaks (D21)
+    # sleeper labels (D21; owner-approved thresholds)
+    "rare_max_share": 0.03,
+    "faded_peak_min": 0.05,
+    "faded_now_max": 0.02,
+    "rising_max_share": 0.05,
+    "rising_min_growth": 1.5,
+    "rising_recent_days": 28,
     "post_ban_field": 1,  # 1 = drop archetypes killed by seeds/banlist.csv from the field (D20)
     "matchup_window_days": 180,
     "sleeper_min_ev": 0.52,  # ev_top6 threshold for the is_sleeper flag
