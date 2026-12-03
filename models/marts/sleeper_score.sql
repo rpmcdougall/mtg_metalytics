@@ -53,6 +53,7 @@ field as (
     from {{ ref('int_deck_weights') }} as w
     left join {{ ref('int_archetype_status') }} as s using (archetype)
     where w.scope = '{{ var('field_platform', 'paper') }}'
+      and w.in_field_window
       and ({{ var('post_ban_field', 1) }} = 0 or not coalesce(s.is_dead, false))
     group by w.archetype
 ),
