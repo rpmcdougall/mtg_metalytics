@@ -18,7 +18,7 @@ REQUIRED_ARCHETYPES = {
     "Devoted Druid Combo",
     "Eldrazi Tron",
     "Living End",
-    "Boros Ponza",
+    "Gruul Ponza",
     "Hammer Time",
     "Golgari Yawgmoth",
 }
@@ -43,7 +43,7 @@ def test_classification(built):
         for r in rows(built, "from intermediate.int_deck_archetypes")
     }
     assert got == {
-        # DFC name matches; sideboard Blood Moon/Magus must NOT turn this into Boros Ponza
+        # DFC name matches; sideboard Blood Moon/Magus must NOT turn this into Gruul Ponza
         "Alice": "Boros Energy",
         "Gina": "Boros Energy",
         "Bob": "Izzet Prowess",
@@ -195,7 +195,7 @@ def test_real_banlist_status(con):
     # 2026-11-30 ban: Broodscale is a required card of Bloodchief's only variant
     assert st["Eldrazi Bloodchief Combo"] == (True, "Basking Broodscale")
     # Rumble was played by these, but no rule requires it -> they survive
-    for a in ["Amulet Titan", "Golgari Yawgmoth", "Eldrazi Ramp", "Boros Ponza"]:
+    for a in ["Amulet Titan", "Golgari Yawgmoth", "Eldrazi Ramp", "Gruul Ponza"]:
         assert st[a][0] is False, a
     assert sum(dead for dead, _ in st.values()) == 1
 
@@ -287,4 +287,39 @@ def test_real_seed_2026_12_03_additions(con):
         "emry": ("Izzet Affinity", "d"),
         "kappa": ("Izzet Affinity", "b"),
         "murktide": ("Izzet Murktide", "a"),
+    }
+
+
+def test_real_seed_belcher_and_ponza(con):
+    rituals = {"Pyretic Ritual": 4, "Desperate Ritual": 4, "Irencrag Feat": 4}
+    got = _classify(
+        con,
+        _seed_rules(),
+        {
+            "blue": {"Goblin Charbelcher": 4, "Lotus Bloom": 4, "Tameshi, Reality Architect": 4},
+            "red": {"Goblin Charbelcher": 4, **rituals, "Pinnacle Monk": 4},
+            # Medallion alone doesn't make a Belcher deck Ruby Storm
+            "red_medallion": {"Goblin Charbelcher": 4, **rituals, "Ruby Medallion": 4},
+            "storm": {"Ruby Medallion": 4, **rituals, "Past in Flames": 3},
+            "ponza_magus": {"Blood Moon": 4, "Magus of the Moon": 2},
+            "ponza_sprawl": {"Utopia Sprawl": 4, "Blood Moon": 3, "Stomping Ground": 3},
+            "ponza_pillage": {"Pillage": 3, "Blood Moon": 2},
+            # Sprawl ramp into Eldrazi keeps its label even with a couple of Moons
+            "ramp": {
+                "Utopia Sprawl": 4,
+                "Blood Moon": 2,
+                "Sowing Mycospawn": 4,
+                "Kozilek's Command": 3,
+            },
+        },
+    )
+    assert {k: v[0] for k, v in got.items()} == {
+        "blue": "Blue Belcher",
+        "red": "Red Belcher",
+        "red_medallion": "Red Belcher",
+        "storm": "Ruby Storm",
+        "ponza_magus": "Gruul Ponza",
+        "ponza_sprawl": "Gruul Ponza",
+        "ponza_pillage": "Gruul Ponza",
+        "ramp": "Eldrazi Ramp",
     }
