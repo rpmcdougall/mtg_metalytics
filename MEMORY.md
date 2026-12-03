@@ -7,7 +7,7 @@ _Last updated: 2026-12-03_
 
 ## State
 - Pipeline live with two sources (TopDeck API + MTGODecklistCache), daily ingest 09:17 UTC,
-  MotherDuck, `check` gate. PRs #1–#24; decisions D01–D24. See
+  MotherDuck, `check` gate. PRs #1–#28; decisions D01–D25. See
   `memory/checkpoint-2026-12-01-sleeper-redesign.md` for this session's detail.
 - Marts: field = paper-only (D17), event- and week-capped shares (D19); matchups pooled; ev_top6
   with 95% bands and is_sleeper needing LB > 50% (D18).
@@ -32,9 +32,10 @@ _Last updated: 2026-12-03_
    PR #26: Blue Belcher (~670, mono-blue Lotus Bloom/Tameshi) and Red Belcher (~140, rituals;
    54 taken from Ruby Storm); Boros Ponza renamed Gruul Ponza (owner) with Sprawl/Pillage variants
    (~30 decks a year: too rare to split into the flavours the owner mentioned). Unknown 9.9%.
-   Still open: Mycospawn/Thought-Knot decks with Tron lands stay Eldrazi
-   Ramp / Colorless Eldrazi (465 decks; could be Tron); owner floated a visible name-confidence
-   flag (would be a mart column, needs a decision entry).
+   PR #27: Tron-land Eldrazi builds -> Colorless Tron (owner). PR #28: D25 `name_status`
+   (confirmed/likely) seed column -> `sleeper_score.name_status`; report marks likely with `?`.
+   **Next: Dive `?` marker** in a small PR, only after the 2026-12-04 ingest has added the column
+   in MotherDuck (check that run's log first).
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
    The owner tracks A/B tier manually.
 2. **Phases 1–4 done** (D20–D23). Phase 4: Dive "Modern Sleeper Finder" in `dives/sleeper-finder/`,

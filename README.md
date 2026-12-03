@@ -102,7 +102,7 @@ schema (`macros/generate_schema_name.sql`). Model variable defaults live in the 
 ## Archetype classification
 
 `seeds/archetype_rules.csv` has the columns
-`archetype, variant, card_name, min_copies, priority, notes`.
+`archetype, variant, card_name, min_copies, priority, name_status, notes`.
 
 - Each row is one requirement: the mainboard must have at least `min_copies` of `card_name`.
   Sideboards are ignored.
@@ -113,6 +113,9 @@ schema (`macros/generate_schema_name.sql`). Model variable defaults live in the 
 - A deck that matches nothing is `Unknown`. A player without a public decklist is left out.
 - Card names are matched case-insensitively, using only the front face of double-faced cards.
 - Rules marked `UNSURE:` in `notes` are guesses. Check them against current lists.
+- `name_status` is `confirmed` or `likely` (D25), with one value per archetype. A likely name was
+  inferred from card profiles and hasn't been confirmed. It surfaces as `sleeper_score.name_status`,
+  and the report marks those archetypes with `?`.
 
 ## The sleeper math
 

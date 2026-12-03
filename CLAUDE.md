@@ -61,7 +61,7 @@ Link to these; don't restate them in new docs.
 | `intermediate.int_archetype_matches` | 1 / player / match | only matches where both decks are public |
 | `marts.meta_share` | 1 / week / archetype | `field_platform` only (default paper, D17); MTGO Leagues excluded unless `include_leagues=1` |
 | `marts.matchup_matrix` | 1 / (archetype, opponent) directed pair | symmetric; no mirrors, no Unknown; sources pooled; `win_rate_shrunk`/`_var`, `prior_k` (D22) |
-| `marts.sleeper_score` | 1 / archetype | EV, ev_top6 + `_se`/`_lb`/`_ub` (D18), projection, coverage, is_sleeper, `field_platform`, `post_ban_field`, `banned_card_pct` (D20), `sleeper_label`, `ev_proj_top6`, share trend and peak (D21) |
+| `marts.sleeper_score` | 1 / archetype | EV, ev_top6 + `_se`/`_lb`/`_ub` (D18), projection, coverage, is_sleeper, `field_platform`, `post_ban_field`, `banned_card_pct` (D20), `sleeper_label`, `ev_proj_top6`, share trend and peak (D21), `name_status` (D25) |
 | `marts.meta_share_monthly` | 1 / platform / month / archetype | weighted monthly share over 12 months; `is_reliable` (≥ `min_month_decks`); history keeps banned-out decks |
 | `marts.meta_share_by_platform` | 1 / platform / archetype | platform ∈ paper, mtgo, all; window share; shows the MTGO top-32 skew |
 
@@ -115,7 +115,8 @@ their commands apply directly. Add `--profiles-dir . --project-dir .` (or set
   ("either this or that"); rows within a variant are ANDed. Profile real decks first: load the
   cache into a scratch DB and look at the top mainboard cards of `Unknown` decks, or of the
   archetype you're changing. Add a case to `tests/test_archetypes.py::test_classification` or a
-  synthetic test. Put `UNSURE:` in `notes` if it's a guess.
+  synthetic test. Put `UNSURE:` in `notes` and `name_status = likely` on every row if the name
+  is a guess; switch to `confirmed` once the owner confirms it (D25).
 - **Add a model:** write `models/<layer>/<name>.sql` with a header comment. Add a test that builds
   it from synthetic inputs via `dbt_run(con, vars, select=[...])` (tests/conftest.py). Update the README table and
   diagram if it's a mart.

@@ -35,6 +35,15 @@ def test_seed_covers_required_archetypes_with_consistent_priority():
         prio.setdefault(r["archetype"], set()).add(r["priority"])
         assert int(r["min_copies"]) >= 1
     assert all(len(p) == 1 for p in prio.values()), "one priority per archetype"
+    # D25: one name_status per archetype, confirmed or likely
+    status: dict[str, set[str]] = {}
+    for r in rules:
+        status.setdefault(r["archetype"], set()).add(r["name_status"])
+    assert all(len(v) == 1 for v in status.values()), "one name_status per archetype"
+    assert set().union(*status.values()) <= {"confirmed", "likely"}
+    # the owner's original list and the owner-confirmed names stay confirmed
+    for a in REQUIRED_ARCHETYPES | {"Dimir Frog"}:
+        assert status[a] == {"confirmed"}, a
 
 
 def test_classification(built):
@@ -206,17 +215,21 @@ def test_archetype_survives_if_any_variant_is_legal(con):
     con.execute("create schema if not exists seeds")
     con.execute("""
         create table seeds.archetype_rules as select * from (values
-            ('Combo', 'a', 'Basking Broodscale', 3, 10, ''),
-            ('Combo', 'b', 'Sowing Mycospawn', 3, 10, ''),
-            ('OnlyBanned', 'a', 'Malevolent Rumble', 2, 20, ''),
-            ('OnlyBanned', 'a', 'Forest', 4, 20, ''))
-        t(archetype, variant, card_name, min_copies, priority, notes)
+            ('Combo', 'a', 'Basking Broodscale', 3, 10, 'confirmed', ''),
+            ('Combo', 'b', 'Sowing Mycospawn', 3, 10, 'likely', ''),
+            ('OnlyBanned', 'a', 'Malevolent Rumble', 2, 20, 'confirmed', ''),
+            ('OnlyBanned', 'a', 'Forest', 4, 20, 'confirmed', ''))
+        t(archetype, variant, card_name, min_copies, priority, name_status, notes)
     """)
     dbt_run(con, FIXTURE_VARS, select=["banlist", "int_archetype_status"])
-    got = dict(
-        con.execute("select archetype, is_dead from intermediate.int_archetype_status").fetchall()
-    )
-    assert got == {"Combo": False, "OnlyBanned": True}
+    got = {
+        r[0]: (r[1], r[2])
+        for r in con.execute(
+            "select archetype, is_dead, name_status from intermediate.int_archetype_status"
+        ).fetchall()
+    }
+    # any 'likely' row makes the archetype likely (D25)
+    assert got == {"Combo": (False, "likely"), "OnlyBanned": (True, "confirmed")}
 
 
 def test_decks_flag_banned_cards(con):

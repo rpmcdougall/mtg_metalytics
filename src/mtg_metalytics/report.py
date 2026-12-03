@@ -13,7 +13,7 @@ ATTRIBUTION = (
 SLEEPER_SQL = """
 select archetype, decks, share, ev_proj_top6, ev_top6, ev_top6_lb, ev_top6_ub, projected_share,
        coverage_top6, is_top_n, sleeper_label, banned_card_pct, peak_share, peak_month,
-       share_growth
+       share_growth, name_status
 from marts.sleeper_score
 where archetype <> 'Unknown'
 -- sleepers first (faded, rising, rare: D21); archetypes with no matchup data last (their assumed
@@ -46,7 +46,8 @@ def band(x: float | None, lo: float | None, hi: float | None) -> str:
 def sleeper_table(con: duckdb.DuckDBPyConnection, limit: int = 25) -> Table:
     rows = con.execute(SLEEPER_SQL, [limit]).fetchall()
     table = Table(
-        title=f"Modern sleeper report (field: {_field(con)}{_excluded(con)})", caption=ATTRIBUTION
+        title=f"Modern sleeper report (field: {_field(con)}{_excluded(con)})",
+        caption=f"{LIKELY_NOTE}\n{ATTRIBUTION}",
     )
     for col, justify in [
         ("Archetype", "left"),
@@ -59,12 +60,27 @@ def sleeper_table(con: duckdb.DuckDBPyConnection, limit: int = 25) -> Table:
         ("", "left"),
     ]:
         table.add_column(col, justify=justify)
-    for arch, decks, share, evp, ev6, lb, ub, proj, cov, top_n, lab, ban, pk, pkm, gr in rows:
+    for arch, decks, share, evp, ev6, lb, ub, proj, cov, top_n, lab, ban, pk, pkm, gr, ns in rows:
         tag = _tag(top_n, lab, ban, pk, pkm, gr)
         table.add_row(
-            arch, str(decks), pct(share), band(ev6, lb, ub), pct(evp), pct(proj), pct(cov), tag
+            _name(arch, ns),
+            str(decks),
+            pct(share),
+            band(ev6, lb, ub),
+            pct(evp),
+            pct(proj),
+            pct(cov),
+            tag,
         )
     return table
+
+
+LIKELY_NOTE = "? = likely archetype name, not yet confirmed (D25)"
+
+
+def _name(archetype: str, name_status: str | None) -> str:
+    """'Oculus Ritual?' when the name is inferred and unconfirmed (D25)."""
+    return f"{archetype}?" if name_status == "likely" else archetype
 
 
 # flag archetypes whose pre-ban results may flatter them (D20)
@@ -119,12 +135,13 @@ def sleeper_markdown(con: duckdb.DuckDBPyConnection, limit: int = 25) -> str:
         "| Archetype | Decks | Share | EV top-N (95% CI) | EV proj. | Proj. share | Coverage | |",
         "|---|--:|--:|--:|--:|--:|--:|---|",
     ]
-    for arch, decks, share, evp, ev6, lb, ub, proj, cov, top_n, lab, ban, pk, pkm, gr in rows:
+    for arch, decks, share, evp, ev6, lb, ub, proj, cov, top_n, lab, ban, pk, pkm, gr, ns in rows:
         tag = _tag(top_n, lab, ban, pk, pkm, gr, bold=True)
         lines.append(
-            f"| {arch} | {decks} | {pct(share)} | {band(ev6, lb, ub)} | {pct(evp)} | {pct(proj)} "
-            f"| {pct(cov)} | {tag} |"
+            f"| {_name(arch, ns)} | {decks} | {pct(share)} | {band(ev6, lb, ub)} | {pct(evp)} "
+            f"| {pct(proj)} | {pct(cov)} | {tag} |"
         )
+    lines.append(f"\n_{LIKELY_NOTE}_")
     lines.append(
         "\n_[Data provided by TopDeck.gg](https://topdeck.gg); Melee.gg & MTGO via "
         "[MTGODecklistCache](https://github.com/Jiliac/MTGODecklistCache)_"
