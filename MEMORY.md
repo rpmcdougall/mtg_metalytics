@@ -7,7 +7,7 @@ _Last updated: 2026-12-01_
 
 ## State
 - Pipeline live with two sources (TopDeck API + MTGODecklistCache), daily ingest 09:17 UTC,
-  MotherDuck, `check` gate. PRs #1–#17; decisions D01–D21. See
+  MotherDuck, `check` gate. PRs #1–#18; decisions D01–D21. See
   `memory/checkpoint-2026-12-01-sleeper-redesign.md` for this session's detail.
 - Marts: field = paper-only (D17), event- and week-capped shares (D19); matchups pooled; ev_top6
   with 95% bands and is_sleeper needing LB > 50% (D18).
@@ -21,12 +21,11 @@ _Last updated: 2026-12-01_
 ## Open threads
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
    The owner tracks A/B tier manually.
-2. **Phase 2 (D21, thresholds approved 2026-12-03):** 2a history done (PR #17: 365-day weights,
-   `meta_share_monthly`, 365-day backfill). **Next, 2b:** `sleeper_label` (rare & strong < 3%;
-   faded & positioned: peak ≥ 5% to < 2% now; rising: < 5% and recent ≥ 1.5× prior),
-   "positioned" = LB vs current or projected top N > 50%, EV vs projected meta, report update.
-   Then Phase 3 (shrinkage) and Phase 4 (MotherDuck Dives, with the owner's request that the
-   thresholds and windows be dashboard filters).
+2. **Phase 2 done** (D21, PRs #17–#18): 365-day history, `meta_share_monthly`, `sleeper_label`
+   (faded & positioned / rising / rare & strong), projected-meta EV, report labels.
+   **Next: Phase 3**, Bayesian shrinkage of matchups (rare decks), then **Phase 4**, MotherDuck
+   Dives with the label thresholds and windows as dashboard filters (owner request). Check the
+   first real "faded" results after the 365-day backfill, and the monthly Unknown check.
 3. Archetype names: "Dimir Frog" confirmed; Colorless Eldrazi, Eldrazi Ramp, Izzet Affinity b/c,
    Azorius vs Jeskai Control, Boros vs Gruul Ponza are plausible but unconfirmed. Post-ban, the
    Eldrazi rules may need revisiting (where do former Bloodchief players go?).
