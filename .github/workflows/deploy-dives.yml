@@ -1,0 +1,38 @@
+name: deploy-dives
+
+# Deploys dives/<name>/ to MotherDuck (D23): create or update by exact title.
+# Dives are private to the MOTHERDUCK_TOKEN owner; nothing is shared.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "dives/**"
+      - "src/mtg_metalytics/dives.py"
+  workflow_dispatch:
+    inputs:
+      dive:
+        description: "Only this dive folder (blank = all)"
+        required: false
+        default: ""
+
+concurrency:
+  group: deploy-dives
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      MOTHERDUCK_TOKEN: ${{ secrets.MOTHERDUCK_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --no-dev
+      - name: Deploy
+        run: |
+          if [ -n "${{ inputs.dive }}" ]; then
+            uv run metalytics deploy-dives --dive "${{ inputs.dive }}"
+          else
+            uv run metalytics deploy-dives
+          fi

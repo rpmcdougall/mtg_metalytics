@@ -161,6 +161,24 @@ Run `metalytics build --var field_platform=mtgo` for the online view.
   `faded_now_max`, `rising_max_share`, `rising_min_growth`, `rising_recent_days`). The report shows `EV top-N (95% CI)` and ranks
   by the lower bound.
 
+## Dashboards (MotherDuck Dives)
+
+`dives/<name>/` holds MotherDuck Dives as code: a React component (`<name>.tsx`) plus
+`dive_metadata.json`, following MotherDuck's blessed-dives-example layout (D23).
+`uv run metalytics deploy-dives` creates each Dive, or updates it by exact title. It needs
+`MOTHERDUCK_TOKEN`; `--dry-run` prints the SQL offline. The `deploy-dives` workflow runs it on
+merges that touch `dives/`. Dives are private to the token owner.
+
+**Modern Sleeper Finder** (`dives/sleeper-finder/`):
+- **Sleeper table:** share, peak, EV vs the top decks with its 95% CI, EV vs the projected
+  meta, the label, and ban caveats.
+- **Selected archetype:** its monthly share trend (paper vs MTGO) and its matchups (raw and
+  shrunk win rates).
+- **Platform comparison:** paper vs MTGO share.
+- **Live filters:** the label thresholds are sliders. The Dive recomputes labels from
+  `sleeper_score` columns, and tests check that its defaults equal the pipeline's. The windows
+  and the paper/MTGO field are pipeline settings (`build --var`).
+
 ## Scheduled ingest
 
 `.github/workflows/ingest.yml` runs every day at 09:17 UTC, and you can also start it by hand
