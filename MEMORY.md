@@ -25,11 +25,13 @@ _Last updated: 2026-12-03_
    building. Step C's real-data tests found and fixed cache staging bugs (draws double-counted,
    League repeat runs merged, shared names); see D24 step C notes. First `ingest` run with
    `dbt test` on MotherDuck not yet seen: check its log.
-   **Paused: the archetype rules review with the owner.** My proposals are in the 2026-12-03
-   chat: drop Affinity a/c and Hammer a, add Affinity "Emry" (~440 Unknown), add Izzet Murktide
-   (rising), and decide on names for Bowmasters+Sheoldred, Bolt+Swiftspear,
-   Endurance+Shardless+Subtlety, Temple+Kozilek's Command (where ex-Bloodchief players go?), and
-   Leyline+Riddler+Shardless.
+   **Archetype rules review (2026-12-03, PR #25):** 8 additions from card profiles of Unknown
+   decks, all `UNSURE: likely name` until the owner confirms: Boros Burn, Necrodominance, Oculus
+   Ritual, 4c Omnath, Colorless Tron, Izzet Breach, Izzet Murktide, Izzet Affinity d (Emry).
+   12-month Unknown 17.4% -> 11.5%. Low-share variants (Affinity a/c, Hammer a) kept and noted.
+   Still open: Boros vs Gruul Ponza; Mycospawn/Thought-Knot decks with Tron lands stay Eldrazi
+   Ramp / Colorless Eldrazi (465 decks; could be Tron); owner floated a visible name-confidence
+   flag (would be a mart column, needs a decision entry).
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
    The owner tracks A/B tier manually.
 2. **Phases 1–4 done** (D20–D23). Phase 4: Dive "Modern Sleeper Finder" in `dives/sleeper-finder/`,
