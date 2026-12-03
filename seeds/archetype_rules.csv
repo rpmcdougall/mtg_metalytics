@@ -1,4 +1,8 @@
 archetype,variant,card_name,min_copies,priority,notes
+Red Belcher,a,Goblin Charbelcher,2,8,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): Charbelcher + Pyretic / Desperate Ritual + Pinnacle Monk + Irencrag Feat + Strike It Rich (~140 decks). Before Ruby Storm: ~40% also run Ruby Medallion but none of Storm's Past in Flames / Ral engine"
+Red Belcher,a,Irencrag Feat,3,8,
+Blue Belcher,a,Goblin Charbelcher,2,9,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): mono-blue Charbelcher + Lotus Bloom + Tameshi + Whir of Invention, no basic lands (blue MDFC spell-lands) and free counters (~670 decks)"
+Blue Belcher,a,Lotus Bloom,3,9,
 Ruby Storm,a,Ruby Medallion,3,10,Confirmed on Oct-Nov 2026 cache data: current lists have no Grapeshot (Ral / Past in Flames finishers)
 Living End,a,Living End,2,20,Confirmed 2026-12
 Amulet Titan,a,Amulet of Vigor,2,30,Confirmed 2026-12
@@ -55,7 +59,11 @@ Izzet Prowess,b,Cori-Steel Cutter,3,150,Variant without Slickshot Show-Off (~390
 Izzet Prowess,b,Dragon's Rage Channeler,3,150,
 Domain Aggro,a,Scion of Draco,2,160,Confirmed 2026-12
 Domain Aggro,a,Leyline Binding,2,160,
-Boros Ponza,a,Blood Moon,3,170,"UNSURE (owner: plausible, unconfirmed 2026-12-01): the decks this matches are red-green (Stomping Ground / Pillage / Delighted Halfling) - is the name Gruul Ponza?"
-Boros Ponza,a,Magus of the Moon,1,170,
+Gruul Ponza,a,Blood Moon,3,170,"Renamed from Boros Ponza by owner 2026-12-03 (the decks are red-green). Rare: ~30 decks in 12 months; owner notes many flavours, too few to split"
+Gruul Ponza,a,Magus of the Moon,1,170,
+Gruul Ponza,b,Utopia Sprawl,3,170,Sprawl + Moon builds without Magus
+Gruul Ponza,b,Blood Moon,2,170,
+Gruul Ponza,c,Pillage,2,170,Pillage + Moon builds
+Gruul Ponza,c,Blood Moon,2,170,
 Boros Burn,a,Goblin Guide,3,175,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): Goblin Guide + Lava Spike + Boltwave + Skewer + Eidolon + Swiftspear; Sacred Foundry / Boros Charm in ~70% (~330 decks)"
 Boros Burn,a,Lava Spike,3,175,

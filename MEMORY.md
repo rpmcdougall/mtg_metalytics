@@ -29,7 +29,10 @@ _Last updated: 2026-12-03_
    decks, all `UNSURE: likely name` until the owner confirms: Boros Burn, Necrodominance, Oculus
    Ritual, 4c Omnath, Colorless Tron, Izzet Breach, Izzet Murktide, Izzet Affinity d (Emry).
    12-month Unknown 17.4% -> 11.5%. Low-share variants (Affinity a/c, Hammer a) kept and noted.
-   Still open: Boros vs Gruul Ponza; Mycospawn/Thought-Knot decks with Tron lands stay Eldrazi
+   PR #26: Blue Belcher (~670, mono-blue Lotus Bloom/Tameshi) and Red Belcher (~140, rituals;
+   54 taken from Ruby Storm); Boros Ponza renamed Gruul Ponza (owner) with Sprawl/Pillage variants
+   (~30 decks a year: too rare to split into the flavours the owner mentioned). Unknown 9.9%.
+   Still open: Mycospawn/Thought-Knot decks with Tron lands stay Eldrazi
    Ramp / Colorless Eldrazi (465 decks; could be Tron); owner floated a visible name-confidence
    flag (would be a mart column, needs a decision entry).
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
