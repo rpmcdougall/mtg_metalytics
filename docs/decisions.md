@@ -312,3 +312,21 @@ fixed in staging. These are bug fixes, not metric changes:
 3. One display name used by two people in an event (3 a year) can't be attributed and is dropped.
 Impact: EV moved by at most 1.3 pp and one matchup by 6.5 pp; no sleeper label changed. A
 `copies > 99` test stays a warning (a real deck lists 146 Plains).
+
+### D25: Archetype name confidence as a mart column
+**Status:** accepted (owner, 2026-12-03).
+- Archetype names inferred from card profiles (eleven added on 2026-12-03) are educated guesses
+  until the owner confirms them. The owner wanted that visible, not buried in seed `notes`.
+- **Seed:** `archetype_rules.name_status` is `confirmed` or `likely`, with one value per
+  archetype (pytest enforces this). `int_archetype_status.name_status` is `likely` if any of
+  the archetype's rows is.
+- **Mart contract:** `sleeper_score.name_status` is a new column, appended last (no existing column
+  moves). It is NULL for Unknown.
+- **UI:** the report marks likely names with `?` and a legend. The Dive follows in a separate PR,
+  after the next ingest has rebuilt `sleeper_score` in MotherDuck, because the Dive deploys on
+  merge and would otherwise query a column that isn't there yet.
+- **Ops:** seeds now load with `+full_refresh: true`. A seed that gains a column otherwise fails
+  against the existing table, locally and in MotherDuck. Seeds are tiny, so recreating them
+  every run costs nothing.
+- Confirming a name means flipping its rows to `confirmed` and dropping `UNSURE:` from its notes.
+
