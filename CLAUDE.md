@@ -55,11 +55,12 @@ Link to these; don't restate them in new docs.
 | `intermediate.int_tournaments` / `int_standings` / `int_decklists` / `int_matches` | as above | `union all` of the sources; `source` (ingest system), `site`, `platform` paper/mtgo, `event_type` |
 | `intermediate.int_deck_archetypes` | 1 / public deck | no-decklist players excluded; no rule match → `Unknown` |
 | `intermediate.int_archetype_status` | 1 / archetype in the rules seed | `is_dead` when every rule variant needs a card in `seeds/banlist.csv` (D20) |
-| `intermediate.int_deck_weights` | 1 / field scope / deck in window | scope = platform or `all`; `weight` after event and week caps (D19) |
+| `intermediate.int_deck_weights` | 1 / field scope / deck in the 365-day history | scope = platform or `all`; `weight` after event and week caps (D19); `in_field_window` = last 60 days (D21) |
 | `intermediate.int_archetype_matches` | 1 / player / match | only matches where both decks are public |
 | `marts.meta_share` | 1 / week / archetype | `field_platform` only (default paper, D17); MTGO Leagues excluded unless `include_leagues=1` |
 | `marts.matchup_matrix` | 1 / (archetype, opponent) directed pair | symmetric; no mirrors, no Unknown; sources pooled |
 | `marts.sleeper_score` | 1 / archetype | EV, ev_top6 + `_se`/`_lb`/`_ub` (D18), projection, coverage, is_sleeper, `field_platform`, `post_ban_field`, `banned_card_pct` (D20) |
+| `marts.meta_share_monthly` | 1 / platform / month / archetype | weighted monthly share over 12 months; `is_reliable` (≥ `min_month_decks`); history keeps banned-out decks |
 | `marts.meta_share_by_platform` | 1 / platform / archetype | platform ∈ paper, mtgo, all; window share; shows the MTGO top-32 skew |
 
 Because match rows are mirrored, grouping by (archetype, opponent) counts each match once per
