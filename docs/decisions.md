@@ -254,3 +254,21 @@ lower bound went from 50.0 to 43.0). Living End (LB 49.3) and Eldrazi Tron (48.8
 but unproven: the limit is the number of games, not the method.
 *Pitfall found:* DuckDB `greatest()` ignores NULLs, so an empty aggregate silently became k = 500.
 Guard with count(*).
+
+### D23: MotherDuck Dives as code, with label thresholds as live filters (Phase 4)
+**Status:** accepted (owner, 2026-12-03); first Dive built
+- Layout follows MotherDuck's `blessed-dives-example`: `dives/<name>/<name>.tsx` plus
+  `dive_metadata.json`. `metalytics deploy-dives` is a Python port of its deploy script:
+  `MD_LIST_DIVES` to match by exact title, then `MD_CREATE_DIVE` or
+  `MD_UPDATE_DIVE_CONTENT` + `MD_UPDATE_DIVE_METADATA`. The content is read with
+  `read_text()` and never spliced into SQL. Duplicate titles are refused.
+- The Dive reads the private `md:metalytics` database and is **not shared** (D13/D15).
+- **Filters:** the label thresholds are recomputed in the Dive's SQL from `sleeper_score`
+  columns, so they need no pipeline run. Defaults must equal `DEFAULT_VARS`, and at defaults the
+  Dive's labels must equal `sleeper_label`; both are tested. Windows and the field platform stay
+  build-time vars. Making them filters would mean precomputing marts per window.
+- **Verification limits:** cloud sessions can't reach motherduck.com, so there's no
+  `get_dive_guide` and no live preview. The sandbox also blocked running esbuild through npx. The
+  safeguards are that every Dive query runs in tests against the fixture warehouse, interpolation
+  is limited to `num()`/`q()`, and CI dry-runs the deploy. The first real deploy and render are
+  checked from the workflow log and by the owner opening the Dive.

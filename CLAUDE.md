@@ -121,6 +121,15 @@ check downstream before refactoring) applies as-is.
 - **Add a model:** write `models/<layer>/<name>.sql` with a header comment. Add a test that builds
   it from synthetic inputs via `runner.run(con, vars, select=[...])`. Update the README table and
   diagram if it's a mart.
+- **Change a Dive:** edit `dives/<name>/<name>.tsx`. Keep the `REQUIRED_DATABASES` export on
+  **one line** (deploy strips it with a regex). Keep every query fully qualified with
+  `"metalytics"."<schema>"."<table>"`, and interpolate only through `num(...)` / `q(...)`.
+  `tests/test_dives.py` runs every query against the fixture warehouse and checks the Dive's
+  label logic against `sleeper_score`. A new mart column the Dive uses needs the column to exist
+  first. Merging deploys via `deploy-dives`; `metalytics deploy-dives --dry-run` previews it.
+  The authoritative runtime contract comes from MotherDuck's `get_dive_guide` (MCP), which
+  cloud sessions don't have. Follow `motherduckdb/agent-skills` (`motherduck-create-dive`)
+  and say when a Dive change hasn't been seen rendering.
 - **A ban lands:** add rows to `seeds/banlist.csv` (card, date, source). Check
   `int_archetype_status` to see what died, and revisit the archetype rules: players of a dead deck
   move somewhere, and that often creates or renames archetypes.
