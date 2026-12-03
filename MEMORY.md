@@ -7,7 +7,7 @@ _Last updated: 2026-12-01_
 
 ## State
 - Pipeline live with two sources (TopDeck API + MTGODecklistCache), daily ingest 09:17 UTC,
-  MotherDuck, `check` gate. PRs #1–#19; decisions D01–D22. See
+  MotherDuck, `check` gate. PRs #1–#20; decisions D01–D23. See
   `memory/checkpoint-2026-12-01-sleeper-redesign.md` for this session's detail.
 - Marts: field = paper-only (D17), event- and week-capped shares (D19); matchups pooled; ev_top6
   with 95% bands and is_sleeper needing LB > 50% (D18).
@@ -21,10 +21,12 @@ _Last updated: 2026-12-01_
 ## Open threads
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
    The owner tracks A/B tier manually.
-2. **Phases 1–3 done** (D20–D22): ban modelling, 365-day history and `meta_share_monthly`,
-   `sleeper_label`, and empirical-Bayes matchup shrinkage (k ≈ 42). **Next: Phase 4**, MotherDuck
-   Dives with the label thresholds and windows as dashboard filters (owner request). Check the
-   current Dives docs first.
+2. **Phases 1–4 done** (D20–D23). Phase 4: Dive "Modern Sleeper Finder" in `dives/sleeper-finder/`,
+   `metalytics deploy-dives`, and the `deploy-dives` workflow on merge. **Verify the first real
+   deploy and render** (the owner opens it in MotherDuck). It hasn't been previewed: no MotherDuck
+   access from cloud sessions, and esbuild via npx was blocked. Ideas: a TSX syntax check in CI
+   (needs the owner's OK to pull esbuild from npm), and window/field filters (would need marts per
+   window).
    **Findings as of 2026-12-03:** no deck earns a label. Watchlist: **Living End** (2.2%, faded from
    4.6% in Jun, EV vs top 6 52.3%, LB 49.3) and **Eldrazi Tron** (1.8%, faded from 5.5% in Apr,
    51.7%, LB 48.8). Izzet Affinity is the strongest (55%, LB 53) but B-tier at 6%. The owner
