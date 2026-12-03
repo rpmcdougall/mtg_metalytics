@@ -272,3 +272,22 @@ Guard with count(*).
   safeguards are that every Dive query runs in tests against the fixture warehouse, interpolation
   is limited to `num()`/`q()`, and CI dry-runs the deploy. The first real deploy and render are
   checked from the workflow log and by the owner opening the Dive.
+
+### D24: Move the models to dbt Core; docs as a CI artifact
+**Status:** accepted (owner, 2026-12-03); step A (dbt project, verified parity) done. Supersedes D02.
+- **dbt-duckdb** (dbt-core 1.12.8, dbt-duckdb 1.11.1) runs alongside the DuckDB 1.5.6 pin (D10).
+  The project file, a checked-in `profiles.yml` (targets `local` and `motherduck`, no secrets),
+  `models/sources.yml`, seed column types, and a `generate_schema_name` macro keep the relation
+  names (`staging.*`, `intermediate.*`, `marts.*`, `seeds.*`) that the CLI, checks, report and
+  Dives use.
+- **Parity verified before switching:** dbt and the runner built identical relations: 23 of 23 on
+  the fixtures (apart from ~1e-16 float noise from threaded summation in the replicator) and 23 of
+  23 on 12 months of real data (34k decks) at 9 decimal places.
+- **Owner's choices:** a *full* move. The pytest suite moves to dbt invocations and the regex
+  runner is deleted (step B), accepting slower tests. Docs (`dbt docs generate`) ship as a
+  **CI artifact, not a public site**, because GitHub Pages can't do real auth and everything on
+  it would mirror the public repo anyway. Cloudflare Pages + Access with a private repo is the
+  path if a protected site is wanted later.
+- Steps: **A** project + CI `dbt build` on fixtures; **B** tests, CLI and workflows on dbt, with
+  the runner removed and the var defaults owned by `dbt_project.yml`; **C** `schema.yml` docs,
+  dbt tests, and the docs artifact.
