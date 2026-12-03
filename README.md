@@ -144,9 +144,17 @@ Run `metalytics build --var field_platform=mtgo` for the online view.
   Var(p̂) = ((W + D/4)/n − p̂²)/n per matchup (match scores 1 / ½ / 0). Mirrors and
   fallback pairs add no variance, since they're assumptions (see coverage). The bounds are
   `ev_top6 ∓ confidence_z·SE` (default 1.96, about 95%). Shares are treated as fixed.
-- **`is_sleeper`**: outside the top N, `ev_top6 ≥ sleeper_min_ev` (0.52, an edge big enough to
-  matter), **`ev_top6_lb > sleeper_min_lb` (0.50, distinguishable from a coin flip)**, and
-  `coverage_top6 ≥ sleeper_min_coverage` (0.5). The report shows `EV top-N (95% CI)` and ranks
+- **`ev_proj_top6`** (+ `_lb`): the same EV against the top N of the *projected* meta.
+- **`sleeper_label`** (D21). The target is lower-tier decks; the A/B tiers are tracked by hand.
+  A deck is *positioned* if it's outside the top N, has `coverage_top6 ≥ 0.5`, and, against the
+  current **or** projected top N, has EV ≥ 52% with a lower bound > 50%. Then the first match wins:
+  - **faded & positioned**: peak reliable monthly share ≥ 5% in the last 12 months
+    (`meta_share_monthly`), < 2% now
+  - **rising**: share < 5%, recent share (last 28 days) ≥ 1.5× the prior share
+  - **rare & strong**: share < 3%
+
+  `is_sleeper` = has a label. Every threshold is a var (`rare_max_share`, `faded_peak_min`,
+  `faded_now_max`, `rising_max_share`, `rising_min_growth`, `rising_recent_days`). The report shows `EV top-N (95% CI)` and ranks
   by the lower bound.
 
 ## Scheduled ingest

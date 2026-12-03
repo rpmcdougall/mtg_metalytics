@@ -221,7 +221,7 @@ caveat). Living End (2.1%) and Eldrazi Tron (1.8%) are close but still uncertain
 12-month backfill), Phase 3 (shrinkage), Phase 4 (MotherDuck Dives).
 
 ### D21: Sleeper labels: rare & strong, faded & positioned, rising (Phase 2)
-**Status:** accepted (owner, 2026-12-03); 2a (history) built, 2b (labels) next
+**Status:** accepted (owner, 2026-12-03); built (PRs #17, #18)
 The owner's target is lower-tier decks: rare now, or faded from popularity, and well positioned
 as the meta shifts. A and B tiers they track by hand.
 - **2a, history:** weights cover `history_window_days` (365) with `in_field_window` for the
@@ -234,4 +234,6 @@ as the meta shifts. A and B tiers they track by hand.
     positioned
   - rising: share < 5%, recent share at least 1.5× the prior share, positioned
   - "positioned" = lower bound vs the current or projected top N > 50% (D18 band)
+- `is_sleeper` now means "has a label". "Rising" never fires when the field has no prior-period
+  data, so every deck doesn't look "new".
 *Later:* the owner wants these thresholds and windows as dashboard filters (Phase 4, Dives).
