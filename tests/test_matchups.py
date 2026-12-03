@@ -1,7 +1,6 @@
 import pytest
 
-from mtg_metalytics import runner
-from tests.conftest import FIXTURE_VARS, rows
+from tests.conftest import FIXTURE_VARS, dbt_run, rows
 from tests.reference import wilson_lower_bound
 
 
@@ -57,7 +56,7 @@ def test_wilson_lower_bound_matches_reference(con, wins, losses, draws):
         con,
         [("A", "B", "W")] * wins + [("A", "B", "L")] * losses + [("A", "B", "D")] * draws,
     )
-    runner.run(con, FIXTURE_VARS, select=["matchup_matrix"])
+    dbt_run(con, FIXTURE_VARS, select=["matchup_matrix"])
     r = rows(con, "from marts.matchup_matrix where archetype = 'A'")[0]
     n = wins + losses + draws
     p = (wins + 0.5 * draws) / n
@@ -82,7 +81,7 @@ def test_matrix_window_excludes_old_matches(con):
             (timestamp '2026-06-01', 'A', 'B', 'L'), (timestamp '2026-06-01', 'B', 'A', 'W')
         ) t(start_at, archetype, opponent_archetype, result)
     """)
-    runner.run(con, {**FIXTURE_VARS, "matchup_window_days": 60}, select=["matchup_matrix"])
+    dbt_run(con, {**FIXTURE_VARS, "matchup_window_days": 60}, select=["matchup_matrix"])
     r = rows(con, "from marts.matchup_matrix where archetype = 'A'")[0]
     assert (r["wins"], r["losses"]) == (1, 0)
 
@@ -101,6 +100,6 @@ def test_default_matchup_window_is_longer_than_field(con):
     from mtg_metalytics.config import DEFAULT_VARS
 
     assert DEFAULT_VARS["matchup_window_days"] > DEFAULT_VARS["field_window_days"]
-    runner.run(con, {**FIXTURE_VARS, "matchup_window_days": 180}, select=["matchup_matrix"])
+    dbt_run(con, {**FIXTURE_VARS, "matchup_window_days": 180}, select=["matchup_matrix"])
     r = rows(con, "from marts.matchup_matrix where archetype = 'A'")[0]
     assert (r["wins"], r["losses"]) == (1, 1)

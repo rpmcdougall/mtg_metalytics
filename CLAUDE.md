@@ -24,14 +24,15 @@ keep CI green, and keep CLI output readable in a narrow terminal.
 | Current state, open threads, next steps | [MEMORY.md](MEMORY.md) (history in `memory/`) |
 | Conventions and guard rails | this file |
 | Archetype definitions | [seeds/archetype_rules.csv](seeds/archetype_rules.csv) |
-| Model var defaults | `DEFAULT_VARS` in [src/mtg_metalytics/config.py](src/mtg_metalytics/config.py) |
+| Model var defaults | `vars:` in [dbt_project.yml](dbt_project.yml) (read into `config.DEFAULT_VARS`) |
 | Vendored skills | [.claude/skills/README.md](.claude/skills/README.md) |
 
 Link to these; don't restate them in new docs.
 
 ## Commands
 - `uv sync` installs deps. Use `uv add <pkg>` / `uv add --dev <pkg>`, never pip.
-- `uv run pytest -q` runs the tests, which must pass offline (about 2 seconds).
+- `uv run pytest -q` runs the tests, which must pass offline (about 45 s: dbt runs in-process per
+  test, on parallel workers via `-n auto`; use `-n0` to debug one test serially).
 - `uv run ruff check . && uv run ruff format .` lints and formats (line length 100). CI runs
   `ruff format --check`.
 - Run the pipeline without an API key:
@@ -78,12 +79,12 @@ seat (or divide by 2).
   orchestration and presentation only.
 
 ## SQL conventions
-- One `SELECT` per file, with no DDL and no trailing semicolon. The runner wraps it in
-  `create or replace table`.
-- Use dbt syntax only: `{{ ref('m') }}`, `{{ source('raw','tournaments') }}`,
-  `{{ var('name', default) }}`. No other Jinja (`{% %}`, macros, `config()`): the runner is
-  regex-based and won't render them.
-- A new var gets a default both in `config.DEFAULT_VARS` and in the `var()` call.
+- **dbt Core** (D24). One `SELECT` per model file, with no DDL and no trailing semicolon; every
+  model is a table (`dbt_project.yml`). Use `{{ ref() }}`, `{{ source() }}` and
+  `{{ var('name', default) }}`. Jinja and macros (`macros/`) are allowed, but keep the SQL
+  readable: prefer plain SQL, and reach for a macro only for logic repeated in 3+ models.
+- A new var gets its default in the `vars:` block of `dbt_project.yml` (commented), plus the same
+  default in the `var()` call.
 - Start each file with a header comment stating grain and logic, and comment any non-obvious
   formula. Use lower-case keywords and CTEs, not nested subqueries.
 - **DuckDB 1.5 binds `->>` looser than comparisons and `IS [NOT] NULL`.** Always parenthesise:
@@ -95,21 +96,15 @@ seat (or divide by 2).
 - Cast integer aggregates that feed the CLI or app to `bigint` (DuckDB `sum` returns `hugeint`).
 
 ## Using the dbt skills here
-The vendored skills in `.claude/skills/` assume real dbt. This repo uses a dbt-shaped runner (D02),
-so translate their commands:
-
-| Skill says | Do this here |
-|---|---|
-| `dbt build --select m` / `dbt run` | `uv run metalytics build --select m` (build parents first if they changed) |
-| `dbt compile` | no equivalent: build it, or `runner.render()` in a REPL |
-| `dbt show --select m` / `--inline` | `uv run python -c "import duckdb; print(duckdb.connect('<db>').sql('from marts.m limit 10'))"` |
-| `dbt test` / schema.yml tests | pytest: synthetic input tables plus a Python reference (see Testing) |
-| `dbt ls --select m+` | `grep -rn "ref('m')" models/` |
-| `sources.yml`, `schema.yml`, macros, `config(materialized=...)` | not supported yet: propose moving to dbt (new decision entry) instead |
-| prod-target guard (`dbt-model-enhancement`) | local runs use the local DuckDB file; never set `MOTHERDUCK_TOKEN` in a dev shell or test |
-
-Their workflow advice (read before you write, verify output, three failures means reassess,
-check downstream before refactoring) applies as-is.
+The vendored skills in `.claude/skills/` target dbt, and this repo **is** dbt Core now (D24), so
+their commands apply directly. Add `--profiles-dir . --project-dir .` (or set
+`DBT_PROFILES_DIR=.`) and run them through `uv run`:
+`uv run dbt build --select m+`, `uv run dbt show --select m`, `uv run dbt ls --select m+`.
+- **Targets:** `local` (the default; `METALYTICS_DB_PATH`, default `./data/metalytics.duckdb`) and
+  `motherduck`. Never run `--target motherduck` from a dev shell or a test; production runs only
+  from the workflows. That's the prod guard `dbt-model-enhancement` asks for.
+- **Tests stay in pytest** (synthetic inputs plus a Python reference); see Testing. `schema.yml`
+  tests (not_null / unique / accepted_values) are for data contracts, not the math.
 
 ## Recipes
 - **Add or fix an archetype:** edit the seed rows. All rows for one archetype share one
@@ -119,7 +114,7 @@ check downstream before refactoring) applies as-is.
   archetype you're changing. Add a case to `tests/test_archetypes.py::test_classification` or a
   synthetic test. Put `UNSURE:` in `notes` if it's a guess.
 - **Add a model:** write `models/<layer>/<name>.sql` with a header comment. Add a test that builds
-  it from synthetic inputs via `runner.run(con, vars, select=[...])`. Update the README table and
+  it from synthetic inputs via `dbt_run(con, vars, select=[...])` (tests/conftest.py). Update the README table and
   diagram if it's a mart.
 - **Change a Dive:** edit `dives/<name>/<name>.tsx`. Keep the `REQUIRED_DATABASES` export on
   **one line** (deploy strips it with a regex). Keep every query fully qualified with
@@ -185,7 +180,8 @@ check downstream before refactoring) applies as-is.
 ## Testing expectations
 - Synthetic-table pattern: create the upstream tables a model reads (`staging.*`,
   `intermediate.*`, `marts.*`) with a handful of rows, run
-  `runner.run(con, vars, select=["model"])`, and compare against a Python reference.
+  `dbt_run(con, vars, select=["model"])` (dbt in-process against the test's DuckDB file; seeds in
+  `select` are seeded), and compare against a Python reference.
 - `tests/fixtures/decklistcache/` mirrors the cache layout. It covers a Melee event with a draw,
   a bye and top cut, an MTGO Challenge (bracket only), an MTGO League (decks only), a Legacy file
   (must be skipped) and an out-of-window file. Tests that need git build a local repo from it.

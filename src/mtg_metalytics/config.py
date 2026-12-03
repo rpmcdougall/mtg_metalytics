@@ -6,6 +6,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import yaml
 from dotenv import load_dotenv
 
 # Repo root = two levels above src/mtg_metalytics/
@@ -17,38 +18,11 @@ TOPDECK_URL = "https://topdeck.gg/api/v2/tournaments"
 GAME = "Magic: The Gathering"
 FORMAT = "Modern"
 
-# Model variables, referenced in SQL as {{ var('name', default) }}.
-# Defaults live here so the CLI, tests and SQL agree. Override with `--var key=value`.
-DEFAULT_VARS: dict[str, float | int] = {
-    "min_matches": 10,  # matchups with fewer matches are treated as 50%
-    "top_n": 6,  # size of the "top decks" field for ev_top6
-    "replicator_rounds": 3,  # iterations of replicator dynamics for projected share
-    # lookbacks, anchored on the latest tournament (D20): the field is what people play now;
-    # matchups change slowly and rare decks need games, so they get a longer window
-    "field_window_days": 60,
-    "history_window_days": 365,  # monthly shares / peak detection for "faded" decks (D21)
-    "min_month_decks": 100,  # a month needs this many public decks to count for peaks (D21)
-    # sleeper labels (D21; owner-approved thresholds)
-    "rare_max_share": 0.03,
-    "faded_peak_min": 0.05,
-    "faded_now_max": 0.02,
-    "rising_max_share": 0.05,
-    "rising_min_growth": 1.5,
-    "rising_recent_days": 28,
-    "post_ban_field": 1,  # 1 = drop archetypes killed by seeds/banlist.csv from the field (D20)
-    "matchup_window_days": 180,
-    "sleeper_min_ev": 0.52,  # ev_top6 threshold for the is_sleeper flag
-    "sleeper_min_coverage": 0.5,  # min share of the top-N field backed by real data
-    "sleeper_min_lb": 0.5,  # is_sleeper also needs ev_top6's lower bound above this (D18)
-    "confidence_z": 1.96,  # z for ev_top6_lb / ev_top6_ub (1.96 ~ 95%)
-    # matchup shrinkage toward 50% (D22): -1 = empirical Bayes, 0 = off, > 0 = fixed pseudo-matches
-    "shrinkage_k": -1,
-    "shrinkage_k_fallback": 40,
-    "include_leagues": 0,  # 1 = count MTGO League (5-0 only) decks in meta share / field
-    "field_platform": "paper",  # field for share/top-N/EV: paper | mtgo | all (D17)
-    "field_event_cap": 128,  # an event counts for at most this many decks in field shares (D19)
-    "field_week_cap": 300,  # a week counts for at most this many (event-capped) decks (D19)
-}
+# Model variable defaults live in dbt_project.yml (`vars:`), the single source of truth (D24).
+DBT_PROJECT_FILE = PROJECT_ROOT / "dbt_project.yml"
+DEFAULT_VARS: dict[str, float | int | str] = dict(
+    yaml.safe_load(DBT_PROJECT_FILE.read_text()).get("vars") or {}
+)
 
 
 @dataclass(frozen=True)

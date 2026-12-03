@@ -2,9 +2,8 @@
 
 import pytest
 
-from mtg_metalytics import runner
 from mtg_metalytics.config import DEFAULT_VARS
-from tests.conftest import create_matchup_matrix, rows
+from tests.conftest import create_matchup_matrix, dbt_run, rows
 
 MODELS = [
     "archetype_rules",
@@ -47,7 +46,7 @@ def field(con):
 
 
 def _sleeper(con, **overrides):
-    runner.run(con, {**VARS, **overrides}, select=MODELS)
+    dbt_run(con, {**VARS, **overrides}, select=MODELS)
     return {r["archetype"]: r for r in rows(con, "from marts.sleeper_score")}
 
 

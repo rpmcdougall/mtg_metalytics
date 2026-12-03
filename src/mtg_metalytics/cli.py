@@ -11,7 +11,7 @@ from typing import Annotated
 
 import typer
 
-from mtg_metalytics import checks, db, decklistcache, dives, ingest, report, runner, shape
+from mtg_metalytics import build, checks, db, decklistcache, dives, ingest, report, shape
 from mtg_metalytics.config import DEFAULT_VARS, load_settings
 
 app = typer.Typer(
@@ -25,8 +25,18 @@ def _parse_vars(pairs: list[str] | None) -> dict[str, object]:
         key, _, value = pair.partition("=")
         if not value:
             raise typer.BadParameter(f"--var expects key=value, got {pair!r}")
-        out[key.strip()] = value.strip()
+        out[key.strip()] = _coerce(value.strip())
     return out
+
+
+def _coerce(value: str) -> object:
+    """'1' -> 1, '0.03' -> 0.03, 'paper' -> 'paper' (dbt --vars keep their types)."""
+    for cast in (int, float):
+        try:
+            return cast(value)
+        except ValueError:
+            pass
+    return value
 
 
 @app.callback()
@@ -103,9 +113,12 @@ def build_cmd(
     select: Annotated[list[str] | None, typer.Option(help="Only build these models")] = None,
     var: Annotated[list[str] | None, typer.Option(help="Override a model var: key=value")] = None,
 ) -> None:
-    """Load seeds and run all SQL models (staging -> intermediate -> marts)."""
-    con = db.connect(load_settings())
-    for rel in runner.run(con, _parse_vars(var), select):
+    """Seed and run the dbt models (staging -> intermediate -> marts), D24."""
+    settings = load_settings()
+    con = db.connect(settings)  # creates raw schemas / MotherDuck database before dbt runs
+    target = "motherduck" if settings.uses_motherduck else "local"
+    built = build.build(_parse_vars(var), select, target=target, db_path=settings.local_db_path)
+    for rel in built:
         rows = con.execute(f"select count(*) from {rel}").fetchone()[0]
         typer.echo(f"built {rel:<40} {rows:>8} rows")
 

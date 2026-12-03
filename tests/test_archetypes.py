@@ -1,7 +1,7 @@
 import csv
 
 from mtg_metalytics.config import SEEDS_DIR
-from tests.conftest import rows
+from tests.conftest import dbt_run, rows
 
 REQUIRED_ARCHETYPES = {
     "Eldrazi Bloodchief Combo",
@@ -84,10 +84,9 @@ def test_partial_rule_match_is_not_enough(con):
         "'topdeck' as source, 'topdeck.gg' as site, 'paper' as platform, 'paper' as event_type, "
         "timestamp '2026-11-01' as start_at, date '2026-10-26' as start_week"
     )
-    from mtg_metalytics import runner
     from tests.conftest import FIXTURE_VARS
 
-    runner.run(con, FIXTURE_VARS, select=["banlist", "int_deck_archetypes"])
+    dbt_run(con, FIXTURE_VARS, select=["banlist", "int_deck_archetypes"])
     got = dict(
         con.execute("select player_key, archetype from intermediate.int_deck_archetypes").fetchall()
     )
@@ -96,7 +95,6 @@ def test_partial_rule_match_is_not_enough(con):
 
 def _classify(con, rules, decks):
     """rules: (archetype, variant, card, min_copies, priority); decks: {player: {card: copies}}"""
-    from mtg_metalytics import runner
     from tests.conftest import FIXTURE_VARS
 
     def q(x):
@@ -127,7 +125,7 @@ def _classify(con, rules, decks):
         " 'x' as source, 'x' as site, 'paper' as platform, 'paper' as event_type,"
         " timestamp '2026-11-01' as start_at, date '2026-10-26' as start_week"
     )
-    runner.run(con, FIXTURE_VARS, select=["banlist", "int_deck_archetypes"])
+    dbt_run(con, FIXTURE_VARS, select=["banlist", "int_deck_archetypes"])
     return {
         r[0]: (r[1], r[2])
         for r in con.execute(
@@ -185,10 +183,9 @@ def test_priority_beats_variant_order(con):
 
 
 def test_real_banlist_status(con):
-    from mtg_metalytics import runner
     from tests.conftest import FIXTURE_VARS
 
-    runner.run(con, FIXTURE_VARS, select=["archetype_rules", "banlist", "int_archetype_status"])
+    dbt_run(con, FIXTURE_VARS, select=["archetype_rules", "banlist", "int_archetype_status"])
     st = {
         r[0]: (r[1], r[2])
         for r in con.execute(
@@ -204,7 +201,6 @@ def test_real_banlist_status(con):
 
 
 def test_archetype_survives_if_any_variant_is_legal(con):
-    from mtg_metalytics import runner
     from tests.conftest import FIXTURE_VARS
 
     con.execute("create schema if not exists seeds")
@@ -216,7 +212,7 @@ def test_archetype_survives_if_any_variant_is_legal(con):
             ('OnlyBanned', 'a', 'Forest', 4, 20, ''))
         t(archetype, variant, card_name, min_copies, priority, notes)
     """)
-    runner.run(con, FIXTURE_VARS, select=["banlist", "int_archetype_status"])
+    dbt_run(con, FIXTURE_VARS, select=["banlist", "int_archetype_status"])
     got = dict(
         con.execute("select archetype, is_dead from intermediate.int_archetype_status").fetchall()
     )

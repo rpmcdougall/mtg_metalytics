@@ -3,8 +3,7 @@ from datetime import date
 import pytest
 
 from mtg_metalytics import decklistcache as dc
-from mtg_metalytics import runner
-from tests.conftest import FIXTURE_VARS, FIXTURES, rows
+from tests.conftest import FIXTURE_VARS, FIXTURES, dbt_run, rows
 
 MODELS = [
     "stg_decklistcache__tournaments",
@@ -21,7 +20,7 @@ LEAGUE = "mtgo.com_limited_data/2026/11/16/modern-league-2026-11-1611337"
 def staged(con):
     files = list(dc.iter_files(FIXTURES / "decklistcache", date(2026, 1, 1), date(2026, 12, 31)))
     dc.land(con, files)
-    runner.run(con, FIXTURE_VARS, select=MODELS)
+    dbt_run(con, FIXTURE_VARS, select=MODELS)
     return con
 
 

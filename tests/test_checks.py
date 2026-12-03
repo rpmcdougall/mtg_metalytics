@@ -1,7 +1,7 @@
 import json
 
-from mtg_metalytics import checks, ingest, runner
-from tests.conftest import FIXTURE_VARS, TOURNAMENTS_JSON
+from mtg_metalytics import checks, ingest
+from tests.conftest import FIXTURE_VARS, TOURNAMENTS_JSON, dbt_run
 
 
 def _by_name(results):
@@ -23,7 +23,7 @@ def test_wrong_field_names_fail_loudly(con):
         t["players"] = t.pop("standings")
         t["matches"] = t.pop("rounds")
     ingest.land_raw(con, data)
-    runner.run(con, FIXTURE_VARS)  # builds "successfully"...
+    dbt_run(con, FIXTURE_VARS)  # builds "successfully"...
     results = checks.run_checks(con)  # ...but the checks catch it
     assert checks.has_errors(results)
     failed = {r.name for r in results if not r.passed and r.severity == "error"}
@@ -42,13 +42,13 @@ def test_missing_deckobj_is_an_error(con):
         for s in t["standings"]:
             s.pop("deckObj", None)
     ingest.land_raw(con, data)
-    runner.run(con, FIXTURE_VARS)
+    dbt_run(con, FIXTURE_VARS)
     failed = {r.name for r in checks.run_checks(con) if not r.passed}
     assert "topdeck: public decklist share" in failed
 
 
 def test_empty_raw_skips_everything(con):
-    runner.run(con, FIXTURE_VARS)
+    dbt_run(con, FIXTURE_VARS)
     results = checks.run_checks(con)
     assert not checks.has_errors(results)
     assert all(r.value is None for r in results)
@@ -88,7 +88,7 @@ def test_broken_cache_rounds_fail(con):
         p["Pairings"] = p.pop("Rounds")  # simulate an upstream schema change
         files.append(dc.CacheFile(f.tournament_id, f.source, f.event_date, p))
     dc.land(con, files)
-    runner.run(con, FIXTURE_VARS)
+    dbt_run(con, FIXTURE_VARS)
     failed = {r.name for r in checks.run_checks(con) if not r.passed and r.severity == "error"}
     assert "decklistcache: match rows" in failed
     assert not any(n.startswith("topdeck:") for n in failed)  # TopDeck is empty -> skipped

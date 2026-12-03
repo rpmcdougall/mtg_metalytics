@@ -14,6 +14,7 @@ dependencies = [
     "python-dotenv>=1.0",
     "dbt-duckdb>=1.11.1",
     "dbt-core>=1.12.8",
+    "pyyaml>=6.0.4",
 ]
 
 [project.scripts]
@@ -22,6 +23,7 @@ metalytics = "mtg_metalytics.cli:app"
 [dependency-groups]
 dev = [
     "pytest>=8.0",
+    "pytest-xdist>=3.8.0",
     "ruff>=0.6",
 ]
 
@@ -41,3 +43,6 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# dbt runs in-process per test (D24); parallel workers keep the suite under a minute.
+# Use -n0 to debug a single test serially.
+addopts = "-n auto"

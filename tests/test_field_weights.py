@@ -1,7 +1,7 @@
 import pytest
 
-from mtg_metalytics import runner
 from mtg_metalytics.config import DEFAULT_VARS
+from tests.conftest import dbt_run
 from tests.reference import field_weights, weighted_shares
 
 # (week, event, archetype, n decks). Week 1 has one giant event that is almost all "B" (like the
@@ -39,7 +39,7 @@ def weighted(con):
     con.execute(
         "create table intermediate.int_tournaments as select timestamp '2026-10-19' as start_at"
     )
-    runner.run(con, VARS, select=["int_deck_weights", "meta_share_by_platform"])
+    dbt_run(con, VARS, select=["int_deck_weights", "meta_share_by_platform"])
     return con
 
 
