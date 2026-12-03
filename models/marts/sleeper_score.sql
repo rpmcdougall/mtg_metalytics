@@ -25,10 +25,19 @@
 --                   Mirrors (exactly 0.5) and fallback pairs (< min_matches, assumed 0.5) add no
 --                   variance: the fallback is an assumption, flagged by coverage_top6, not an estimate.
 -- ev_top6_lb / _ub = ev_top6 -/+ confidence_z * ev_top6_se (default z = 1.96, ~95%)
--- is_sleeper      = outside the top N
---                   and ev_top6 >= sleeper_min_ev          (the edge is big enough to matter)
---                   and ev_top6_lb > sleeper_min_lb         (and distinguishable from a coin flip)
---                   and coverage_top6 >= sleeper_min_coverage
+-- ev_proj_top6    = the same EV, against the top N of the PROJECTED meta (after replicator_rounds),
+--                   with its own band: "how does it do if the meta moves the way the numbers say"
+-- share_recent / share_prior = weighted share in the last rising_recent_days vs the rest of the
+--                   field window; share_growth = recent / prior
+-- peak_share / peak_month   = highest reliable monthly share in the last 12 months
+--                   (meta_share_monthly, D21)
+-- sleeper_label (D21; the owner's target is lower-tier decks, not the A/B tiers):
+--   positioned = outside the top N, coverage_top6 >= sleeper_min_coverage, and against the current
+--                OR projected top N: EV >= sleeper_min_ev and lower bound > sleeper_min_lb
+--   'faded & positioned'  positioned, peak_share >= faded_peak_min, share < faded_now_max
+--   'rising'              positioned, share < rising_max_share, share_growth >= rising_min_growth
+--   'rare & strong'       positioned, share < rare_max_share
+--   (first match wins, in that order). is_sleeper = sleeper_label is not null.
 with recursive params as (
     select
         {{ var('min_matches', 10) }}::integer          as min_matches,
@@ -37,7 +46,26 @@ with recursive params as (
         {{ var('sleeper_min_ev', 0.52) }}::double      as sleeper_min_ev,
         {{ var('sleeper_min_coverage', 0.5) }}::double as sleeper_min_coverage,
         {{ var('sleeper_min_lb', 0.5) }}::double       as sleeper_min_lb,
-        {{ var('confidence_z', 1.96) }}::double        as confidence_z
+        {{ var('confidence_z', 1.96) }}::double        as confidence_z,
+        {{ var('rare_max_share', 0.03) }}::double      as rare_max_share,
+        {{ var('faded_peak_min', 0.05) }}::double      as faded_peak_min,
+        {{ var('faded_now_max', 0.02) }}::double       as faded_now_max,
+        {{ var('rising_max_share', 0.05) }}::double    as rising_max_share,
+        {{ var('rising_min_growth', 1.5) }}::double    as rising_min_growth
+),
+
+recency as (
+    select max(start_at) - to_days({{ var('rising_recent_days', 28) }}) as recent_start
+    from {{ ref('int_tournaments') }}
+),
+
+history as (
+    -- peak monthly share on the same platform, reliable months only (D21)
+    select archetype, max(share) as peak_share, arg_max(month, share) as peak_month
+    from {{ ref('meta_share_monthly') }}
+    where platform = '{{ var('field_platform', 'paper') }}'
+      and is_reliable
+    group by archetype
 ),
 
 field as (
@@ -49,8 +77,11 @@ field as (
         w.archetype,
         count(*)                                as decks,
         sum(w.weight)                           as weighted_decks,
+        coalesce(sum(w.weight) filter (where w.start_at >= rc.recent_start), 0) as weighted_recent,
+        coalesce(sum(w.weight) filter (where w.start_at < rc.recent_start), 0)  as weighted_prior,
         avg(w.has_banned_card::int)             as banned_card_pct
     from {{ ref('int_deck_weights') }} as w
+    cross join recency as rc
     left join {{ ref('int_archetype_status') }} as s using (archetype)
     where w.scope = '{{ var('field_platform', 'paper') }}'
       and w.in_field_window
@@ -64,6 +95,8 @@ ranked as (
         decks,
         weighted_decks / sum(weighted_decks) over () as share,
         decks / sum(decks) over ()                   as share_unweighted,
+        weighted_recent / nullif(sum(weighted_recent) over (), 0) as share_recent,
+        weighted_prior / nullif(sum(weighted_prior) over (), 0)   as share_prior,
         banned_card_pct,
         archetype <> 'Unknown'
             and row_number() over (
@@ -136,38 +169,114 @@ replicator(step, archetype, share) as (
 ),
 
 projected as (
-    select archetype, share as projected_share
+    select
+        archetype,
+        share as projected_share,
+        archetype <> 'Unknown'
+            and row_number() over (
+                partition by archetype = 'Unknown' order by share desc, archetype
+            ) <= (select top_n from params) as is_proj_top_n
     from replicator
     where step = (select replicator_rounds from params)
+),
+
+ev_proj as (
+    -- same EV and SE as ev_top6, but weighted by the projected top N's projected shares
+    select
+        p.archetype,
+        sum(o.projected_share * p.wr) filter (where o.is_proj_top_n)
+            / nullif(sum(o.projected_share) filter (where o.is_proj_top_n), 0)    as ev_proj_top6,
+        sqrt(
+            sum(o.projected_share * o.projected_share * p.wr_var) filter (where o.is_proj_top_n)
+            / nullif(sum(o.projected_share) filter (where o.is_proj_top_n), 0) ^ 2
+        )                                                                         as ev_proj_top6_se
+    from pairs as p
+    join projected as o on o.archetype = p.opponent
+    group by p.archetype
+),
+
+scored as (
+    select
+        r.*,
+        e.ev_field,
+        e.ev_top6,
+        e.ev_top6_se,
+        e.ev_top6 - p.confidence_z * e.ev_top6_se                  as ev_top6_lb,
+        e.ev_top6 + p.confidence_z * e.ev_top6_se                  as ev_top6_ub,
+        ep.ev_proj_top6,
+        ep.ev_proj_top6 - p.confidence_z * ep.ev_proj_top6_se      as ev_proj_top6_lb,
+        e.coverage,
+        e.coverage_top6,
+        e.matches_observed,
+        pr.projected_share,
+        h.peak_share,
+        h.peak_month,
+        not r.is_top_n
+            and r.archetype <> 'Unknown'
+            and coalesce(e.coverage_top6, 0) >= p.sleeper_min_coverage
+            and (
+                (e.ev_top6 >= p.sleeper_min_ev
+                    and e.ev_top6 - p.confidence_z * e.ev_top6_se > p.sleeper_min_lb)
+                or (ep.ev_proj_top6 >= p.sleeper_min_ev
+                    and ep.ev_proj_top6 - p.confidence_z * ep.ev_proj_top6_se > p.sleeper_min_lb)
+            )                                                       as is_positioned
+    from ranked as r
+    join ev as e using (archetype)
+    join ev_proj as ep using (archetype)
+    join projected as pr using (archetype)
+    left join history as h using (archetype)
+    cross join params as p
+),
+
+labelled as (
+    select
+        s.*,
+        case
+            when not s.is_positioned then null
+            when coalesce(s.peak_share, 0) >= p.faded_peak_min and s.share < p.faded_now_max
+                then 'faded & positioned'
+            -- share_prior is null when the field has no prior-period data at all: no trend then
+            when s.share < p.rising_max_share
+                and s.share_prior is not null
+                and (s.share_recent / nullif(s.share_prior, 0) >= p.rising_min_growth
+                     or (s.share_prior = 0 and s.share_recent > 0))
+                then 'rising'
+            when s.share < p.rare_max_share
+                then 'rare & strong'
+        end as sleeper_label
+    from scored as s
+    cross join params as p
 )
 
 select
-    r.archetype,
-    r.decks,
-    r.share,
-    r.share_unweighted,                                  -- plain deck count share (D19)
-    r.banned_card_pct,       -- share of its decks that ran a now-banned card: results may flatter it
-    e.ev_field,
-    e.ev_top6,
-    e.ev_top6_se,
-    e.ev_top6 - p.confidence_z * e.ev_top6_se            as ev_top6_lb,
-    e.ev_top6 + p.confidence_z * e.ev_top6_se            as ev_top6_ub,
-    pr.projected_share,
-    pr.projected_share - r.share                         as share_delta,
-    e.coverage,
-    e.coverage_top6,
-    e.matches_observed,
-    r.is_top_n,
-    e.ev_top6 - 0.5                                      as sleeper_score,
-    not r.is_top_n
-        and r.archetype <> 'Unknown'
-        and e.ev_top6 >= p.sleeper_min_ev
-        and e.ev_top6 - p.confidence_z * e.ev_top6_se > p.sleeper_min_lb
-        and coalesce(e.coverage_top6, 0) >= p.sleeper_min_coverage as is_sleeper,
+    archetype,
+    decks,
+    share,
+    share_unweighted,                                    -- plain deck count share (D19)
+    banned_card_pct,         -- share of its decks that ran a now-banned card: results may flatter it
+    ev_field,
+    ev_top6,
+    ev_top6_se,
+    ev_top6_lb,
+    ev_top6_ub,
+    projected_share,
+    projected_share - share                              as share_delta,
+    coverage,
+    coverage_top6,
+    matches_observed,
+    is_top_n,
+    ev_top6 - 0.5                                        as sleeper_score,
+    sleeper_label is not null                            as is_sleeper,
     '{{ var('field_platform', 'paper') }}'               as field_platform, -- which field (D17)
-    {{ var('post_ban_field', 1) }} = 1                     as post_ban_field  -- dead archetypes removed (D20)
-from ranked as r
-join ev as e using (archetype)
-join projected as pr using (archetype)
-cross join params as p
-order by is_sleeper desc, sleeper_score desc, r.share desc
+    {{ var('post_ban_field', 1) }} = 1                     as post_ban_field, -- dead archetypes removed (D20)
+    -- D21 additions
+    sleeper_label,
+    ev_proj_top6,
+    ev_proj_top6_lb,
+    share_recent,
+    share_prior,
+    share_recent / nullif(share_prior, 0)                as share_growth,
+    peak_share,
+    peak_month
+from labelled
+order by is_sleeper desc, sleeper_score desc, share desc

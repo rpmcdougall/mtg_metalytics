@@ -6,7 +6,14 @@ from mtg_metalytics import runner
 from mtg_metalytics.config import DEFAULT_VARS
 from tests.conftest import rows
 
-MODELS = ["archetype_rules", "banlist", "int_archetype_status", "int_deck_weights", "sleeper_score"]
+MODELS = [
+    "archetype_rules",
+    "banlist",
+    "int_archetype_status",
+    "int_deck_weights",
+    "meta_share_monthly",
+    "sleeper_score",
+]
 # archetype: (decks, decks that ran a now-banned card)
 FIELD = {
     "Eldrazi Bloodchief Combo": (30, 30),  # dead: its rule requires Basking Broodscale

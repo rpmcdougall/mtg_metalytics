@@ -7,7 +7,7 @@ from tests.reference import effective_wr, ev, ev_se, replicator
 
 # A toy meta + Unknown. "Sleeper" is rare but crushes the two big decks with plenty of data;
 # "Lucky" looks even better (7-3 twice) but on only 10 matches each, so its band is wide.
-DECKS = {"Big A": 40, "Big B": 30, "Mid C": 15, "Sleeper": 5, "Lucky": 5, "Unknown": 10}
+DECKS = {"Big A": 40, "Big B": 30, "Mid C": 15, "Sleeper": 2, "Lucky": 2, "Unknown": 10}
 # (archetype, opponent): (wins, losses, draws) from the first seat; the other seat is mirrored
 MATCHUPS = {
     ("Big A", "Big B"): (100, 80, 20),
@@ -35,6 +35,7 @@ SLEEPER_MODELS = [
     "banlist",
     "int_archetype_status",
     "int_deck_weights",
+    "meta_share_monthly",
     "sleeper_score",
 ]
 
@@ -137,9 +138,13 @@ def test_fixture_end_to_end(built):
     assert got["Izzet Prowess"]["ev_top6"] >= 0.52
     assert got["Izzet Prowess"]["ev_top6_lb"] <= 0.5
     assert not any(r["is_sleeper"] for r in got.values())
-    runner.run(built, {**FIXTURE_VARS, "confidence_z": 0}, select=["sleeper_score"])
+    runner.run(
+        built, {**FIXTURE_VARS, "confidence_z": 0, "rare_max_share": 1}, select=["sleeper_score"]
+    )
     got = {r["archetype"]: r for r in rows(built, "from marts.sleeper_score")}
-    assert got["Izzet Prowess"]["is_sleeper"]  # point estimates only (z = 0)
+    # point estimates only (z = 0); the tiny fixture has no "rare" decks, so the share cap is lifted
+    assert got["Izzet Prowess"]["is_sleeper"]
+    assert got["Izzet Prowess"]["sleeper_label"] == "rare & strong"
 
 
 def test_meta_share_sums_to_one_per_week(built):
@@ -151,9 +156,11 @@ def test_meta_share_sums_to_one_per_week(built):
 def test_markdown_report_has_attribution(built):
     from mtg_metalytics.report import sleeper_markdown
 
-    runner.run(built, {**FIXTURE_VARS, "confidence_z": 0}, select=["sleeper_score"])
+    runner.run(
+        built, {**FIXTURE_VARS, "confidence_z": 0, "rare_max_share": 1}, select=["sleeper_score"]
+    )
     md = sleeper_markdown(built)
-    assert "| Izzet Prowess |" in md and "**SLEEPER**" in md
+    assert "| Izzet Prowess |" in md and "**RARE & STRONG**" in md
     assert "Data provided by TopDeck.gg" in md
     assert "(field: paper;" in md
     assert "EV top-N (95% CI)" in md
