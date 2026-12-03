@@ -1,0 +1,8 @@
+{
+  "id": "",
+  "title": "Modern Sleeper Finder",
+  "description": "Lower-tier Modern archetypes that are rare now, faded, or rising, and well positioned against the top decks. Label thresholds are live filters. Data provided by TopDeck.gg; Melee.gg and MTGO via MTGODecklistCache.",
+  "requiredResources": [
+    { "url": "md:metalytics", "alias": "metalytics" }
+  ]
+}
