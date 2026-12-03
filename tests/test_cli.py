@@ -38,3 +38,12 @@ def test_missing_topdeck_key_skips_in_all_mode(tmp_path, monkeypatch):
     # ...but asking for TopDeck explicitly is an error
     result = CliRunner().invoke(cli.app, ["ingest", "--source", "topdeck"])
     assert result.exit_code != 0
+
+
+def test_load_fixture_accepts_cache_dir(tmp_path, monkeypatch):
+    from tests.conftest import FIXTURES
+
+    monkeypatch.setattr(cli, "load_settings", lambda: _settings(tmp_path))
+    result = CliRunner().invoke(cli.app, ["load-fixture", str(FIXTURES / "decklistcache")])
+    assert result.exit_code == 0, result.output
+    assert "Landed 4 Modern cache tournaments" in result.output  # the Legacy file is skipped

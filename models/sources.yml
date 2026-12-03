@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw API payloads, landed by Python ingest (src/mtg_metalytics/ingest.py, decklistcache.py).
+    schema: raw
+    tables:
+      - name: tournaments
+        description: One row per TopDeck tournament (TID), untouched JSON payload, upserted.
+      - name: cache_tournaments
+        description: One row per MTGODecklistCache file (Modern only), untouched JSON payload.

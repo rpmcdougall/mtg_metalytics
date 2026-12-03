@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import logging
+from datetime import date
 from enum import StrEnum
+from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -86,9 +88,14 @@ def ingest_cmd(
 
 @app.command("load-fixture")
 def load_fixture_cmd(path: str) -> None:
-    """Land a saved API response JSON file (offline dev)."""
+    """Land offline data: a TopDeck JSON file, or a directory laid out like the decklist cache."""
     con = db.connect(load_settings())
-    typer.echo(f"Landed {ingest.load_fixture(con, path)} tournaments from {path}")
+    if Path(path).is_dir():
+        files = list(decklistcache.iter_files(Path(path), date.min, date.max))
+        n = decklistcache.land(con, files)
+        typer.echo(f"Landed {n} Modern cache tournaments from {path}")
+    else:
+        typer.echo(f"Landed {ingest.load_fixture(con, path)} tournaments from {path}")
 
 
 @app.command("build")
