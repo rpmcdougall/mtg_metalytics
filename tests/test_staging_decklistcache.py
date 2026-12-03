@@ -7,6 +7,8 @@ from tests.conftest import FIXTURE_VARS, FIXTURES, dbt_run, rows
 
 MODELS = [
     "stg_decklistcache__tournaments",
+    "stg_decklistcache__ambiguous_players",
+    "stg_decklistcache__decks",
     "stg_decklistcache__standings",
     "stg_decklistcache__decklists",
     "stg_decklistcache__matches",
@@ -88,3 +90,113 @@ def test_results_mirror(staged):
         "from staging.stg_decklistcache__matches"
     ).fetchone()
     assert w == l_
+
+
+# --- identity and duplicate listings (D24 step C; found by dbt tests on 12 months of data) ----
+
+PAPER_DUP = "melee.gg/2026/11/21/modern-dup-2026-11-21"
+LEAGUE_DUP = "mtgo.com_limited_data/2026/11/22/modern-league-2026-11-2299"
+
+
+def _deck(player, card="Ragavan, Nimble Pilferer", n=4):
+    return {
+        "Player": player,
+        "Result": "5-0",
+        "Mainboard": [{"Count": n, "CardName": card}],
+        "Sideboard": [],
+    }
+
+
+def _standing(player, rank):
+    return {"Player": player, "Rank": rank, "Wins": 1, "Losses": 1, "Draws": 0}
+
+
+@pytest.fixture
+def dup_staged(con):
+    paper = {
+        "Tournament": {"Date": "2026-11-21", "Name": "Modern Dup", "Formats": "Modern"},
+        # two different people both published as "Twin"
+        "Standings": [_standing(p, i) for i, p in enumerate(["Ana", "Ben", "Twin", "Twin"], 1)],
+        "Decks": [_deck("Ana"), _deck("Ben"), _deck("Twin"), _deck("Twin")],
+        "Rounds": [
+            {
+                "RoundName": "Round 1",
+                "Matches": [
+                    {"Player1": "Ana", "Player2": "Ben", "Result": "1-1-1"},
+                    {"Player1": "Ben", "Player2": "Ana", "Result": "1-1-1"},  # draw, listed twice
+                    {"Player1": "Twin", "Player2": "Twin", "Result": "2-0-0"},
+                ],
+            },
+            {
+                "RoundName": "Round 2",
+                "Matches": [
+                    {"Player1": "Ana", "Player2": "Ben", "Result": "0-0-0"},  # unreported half
+                    {"Player1": "Ben", "Player2": "Ana", "Result": "0-2-0"},
+                    {"Player1": "Ana", "Player2": "Twin", "Result": "2-0-0"},
+                ],
+            },
+        ],
+    }
+    league = {
+        "Tournament": {"Date": "2026-11-22", "Name": "Modern League", "Formats": "Modern"},
+        "Standings": [],
+        "Rounds": [],
+        # the same player went 5-0 twice with different decks
+        "Decks": [_deck("kay", "Ragavan, Nimble Pilferer"), _deck("kay", "Thoughtseize", 3)],
+    }
+    dc.land(
+        con,
+        [
+            dc.CacheFile(PAPER_DUP, "melee.gg", date(2026, 11, 21), paper),
+            dc.CacheFile(LEAGUE_DUP, "mtgo.com_limited_data", date(2026, 11, 22), league),
+        ],
+    )
+    dbt_run(con, FIXTURE_VARS, select=MODELS)
+    return con
+
+
+def test_repeat_league_runs_are_separate_decks(dup_staged):
+    s = rows(
+        dup_staged,
+        "from staging.stg_decklistcache__standings where tournament_id = ?",
+        [LEAGUE_DUP],
+    )
+    assert sorted(r["player_key"] for r in s) == ["kay", "kay #2"]
+    assert all(r["player_name"] == "kay" and r["has_decklist"] for r in s)
+    d = rows(
+        dup_staged,
+        "from staging.stg_decklistcache__decklists where tournament_id = ?",
+        [LEAGUE_DUP],
+    )
+    assert {(r["player_key"], r["card_key"], r["copies"]) for r in d} == {
+        ("kay", "ragavan, nimble pilferer", 4),
+        ("kay #2", "thoughtseize", 3),
+    }
+
+
+def test_ambiguous_names_are_dropped_everywhere(dup_staged):
+    q = "from staging.{} where tournament_id = ? and {} = 'Twin'"
+    for model, col in [
+        ("stg_decklistcache__standings", "player_key"),
+        ("stg_decklistcache__decklists", "player_key"),
+        ("stg_decklistcache__matches", "player_key"),
+        ("stg_decklistcache__matches", "opponent_key"),
+    ]:
+        assert not rows(dup_staged, q.format(model, col), [PAPER_DUP]), model
+    amb = rows(dup_staged, "from staging.stg_decklistcache__ambiguous_players")
+    assert [(r["tournament_id"], r["player_name"]) for r in amb] == [(PAPER_DUP, "Twin")]
+
+
+def test_pairings_listed_twice_count_once(dup_staged):
+    m = rows(
+        dup_staged, "from staging.stg_decklistcache__matches where tournament_id = ?", [PAPER_DUP]
+    )
+    got = sorted((r["round_label"], r["player_key"], r["result"]) for r in m)
+    # R1: one draw (not two); R2: Ana won 2-0 (Ben-Ana '0-2-0'), the '0-0-0' listing dropped;
+    # Twin's games gone
+    assert got == [
+        ("Round 1", "Ana", "D"),
+        ("Round 1", "Ben", "D"),
+        ("Round 2", "Ana", "W"),
+        ("Round 2", "Ben", "L"),
+    ]
