@@ -9,7 +9,7 @@ from typing import Annotated
 
 import typer
 
-from mtg_metalytics import checks, db, decklistcache, ingest, report, runner, shape
+from mtg_metalytics import checks, db, decklistcache, dives, ingest, report, runner, shape
 from mtg_metalytics.config import DEFAULT_VARS, load_settings
 
 app = typer.Typer(
@@ -130,6 +130,38 @@ def inspect_raw_cmd(
             rows = con.execute(sql, [limit]).fetchall()
             typer.echo(f"== {src.value}")
             typer.echo(shape.describe(json.loads(r[0]) for r in rows))
+
+
+@app.command("deploy-dives")
+def deploy_dives_cmd(
+    dive: Annotated[list[str] | None, typer.Option(help="Only these dive folders")] = None,
+    preview_branch: Annotated[
+        str | None, typer.Option(help="Deploy as '<title>:<branch> (Preview)'")
+    ] = None,
+    dry_run: Annotated[bool, typer.Option(help="Print the SQL, change nothing")] = False,
+) -> None:
+    """Create or update the MotherDuck Dives in dives/ (needs MOTHERDUCK_TOKEN)."""
+    settings = load_settings()
+    if not settings.uses_motherduck and not dry_run:
+        raise typer.BadParameter(
+            "Dives live in MotherDuck: set MOTHERDUCK_TOKEN (or use --dry-run)"
+        )
+    found = dives.discover()
+    if dive:
+        unknown = set(dive) - {d.name for d in found}
+        if unknown:
+            raise typer.BadParameter(f"Unknown dive folder(s): {sorted(unknown)}")
+        found = [d for d in found if d.name in dive]
+    con = db.connect(settings) if settings.uses_motherduck else None
+    for d in found:
+        result = dives.deploy(con, d, preview_branch=preview_branch, dry_run=dry_run)
+        if dry_run:
+            checked = "" if con is not None else " (existing Dives not checked: no MotherDuck)"
+            typer.echo(f"[dry run] would {result['action']} {result['title']!r}{checked}")
+            for stmt in result["sql"]:
+                typer.echo(f"  {stmt[:160]}{'...' if len(stmt) > 160 else ''}")
+        else:
+            typer.echo(f"{result['action']}d {result['title']!r}: {result['url']}")
 
 
 @app.command("report")
