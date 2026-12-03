@@ -22,9 +22,10 @@ _Last updated: 2026-12-01_
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
    The owner tracks A/B tier manually.
 2. **Phases 1–4 done** (D20–D23). Phase 4: Dive "Modern Sleeper Finder" in `dives/sleeper-finder/`,
-   `metalytics deploy-dives`, and the `deploy-dives` workflow on merge. **Verify the first real
-   deploy and render** (the owner opens it in MotherDuck). It hasn't been previewed: no MotherDuck
-   access from cloud sessions, and esbuild via npx was blocked. Ideas: a TSX syntax check in CI
+   `metalytics deploy-dives`, and the `deploy-dives` workflow on merge. Deployed 2026-12-03
+   (https://app.motherduck.com/dives/f5bc2d40-0431-480b-8035-7b6ae0400842) and **the owner confirmed
+   it renders well**. Cloud sessions still can't preview Dives (no MotherDuck access; esbuild via
+   npx was blocked). Ideas: a TSX syntax check in CI
    (needs the owner's OK to pull esbuild from npm), and window/field filters (would need marts per
    window).
    **Findings as of 2026-12-03:** no deck earns a label. Watchlist: **Living End** (2.2%, faded from
