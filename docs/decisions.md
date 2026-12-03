@@ -256,7 +256,7 @@ but unproven: the limit is the number of games, not the method.
 Guard with count(*).
 
 ### D23: MotherDuck Dives as code, with label thresholds as live filters (Phase 4)
-**Status:** accepted (owner, 2026-12-03); first Dive built
+**Status:** accepted (owner, 2026-12-03); first Dive deployed, and the owner confirmed it renders
 - Layout follows MotherDuck's `blessed-dives-example`: `dives/<name>/<name>.tsx` plus
   `dive_metadata.json`. `metalytics deploy-dives` is a Python port of its deploy script:
   `MD_LIST_DIVES` to match by exact title, then `MD_CREATE_DIVE` or
