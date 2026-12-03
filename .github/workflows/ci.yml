@@ -15,3 +15,5 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pytest -q
+      # Dive deploy plan, offline (no token in CI): catches broken metadata / discovery
+      - run: uv run metalytics deploy-dives --dry-run
