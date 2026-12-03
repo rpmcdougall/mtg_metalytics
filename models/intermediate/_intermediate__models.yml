@@ -154,6 +154,13 @@ models:
         description: True when every variant requires a banned card.
       - name: banned_cards
         description: The banned cards its rules require, if any.
+      - name: name_status
+        description: "`confirmed` or `likely` (D25), from seeds/archetype_rules.name_status."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [confirmed, likely]
 
   - name: int_deck_weights
     description: |

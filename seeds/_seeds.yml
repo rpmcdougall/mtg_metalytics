@@ -28,6 +28,16 @@ seeds:
       - name: priority
         description: Lower wins when several archetypes match; one value per archetype.
         data_tests: [not_null]
+      - name: name_status
+        description: >
+          `confirmed` (the owner has confirmed the archetype name) or `likely` (inferred from card
+          profiles, not yet confirmed; D25). One value per archetype. Surfaces as
+          sleeper_score.name_status.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [confirmed, likely]
       - name: notes
         description: Evidence, or `UNSURE:` for guesses.
 

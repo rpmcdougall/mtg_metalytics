@@ -25,6 +25,9 @@ models:
 seeds:
   metalytics:
     +schema: seeds
+    # Seeds are tiny: always recreate them, so a seed that gains a column (D25 name_status)
+    # loads instead of failing against the existing table's columns.
+    +full_refresh: true
     archetype_rules:
       +column_types:
         archetype: varchar
@@ -32,6 +35,7 @@ seeds:
         card_name: varchar
         min_copies: integer
         priority: integer
+        name_status: varchar
         notes: varchar
     banlist:
       +column_types:
