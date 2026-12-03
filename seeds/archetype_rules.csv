@@ -27,12 +27,12 @@ Izzet Affinity,d,Mox Opal,3,80,"UNSURE: likely name (owner 2026-12-03, from card
 Izzet Affinity,d,"Emry, Lurker of the Loch",3,80,
 Eldrazi Tron,a,Thought-Knot Seer,3,90,Confirmed 2026-12
 Eldrazi Tron,a,Urza's Tower,3,90,
+Colorless Tron,a,Urza's Tower,3,92,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): Tron + Expedition Map + Ugin + Karn + Ugin's Labyrinth, no Thought-Knot Seer (~170 decks); half run Chalice / Trinisphere. Checked after Eldrazi Tron (Thought-Knot Seer 3+) but before Eldrazi Ramp and Colorless Eldrazi: Mycospawn or Thought-Knot builds with Tron lands are Tron decks (owner 2026-12-03)"
+Colorless Tron,a,Expedition Map,3,92,
 Eldrazi Ramp,a,Sowing Mycospawn,3,95,"UNSURE name (owner: plausible, unconfirmed 2026-12-01): Mycospawn + Kozilek's Command + Ugin/Emrakul without Broodscale (~240 decks). Must stay after Eldrazi Bloodchief Combo"
 Eldrazi Ramp,a,Kozilek's Command,2,95,
 Colorless Eldrazi,a,Eldrazi Temple,3,100,"UNSURE name (owner: plausible, unconfirmed 2026-12-01): Temple + Thought-Knot Seer without Tron lands (was wrongly labelled Eldrazi Bloodchief Combo)"
 Colorless Eldrazi,a,Thought-Knot Seer,2,100,
-Colorless Tron,a,Urza's Tower,3,101,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): Tron + Expedition Map + Ugin + Karn + Ugin's Labyrinth, no Thought-Knot Seer (~170 decks); half run Chalice / Trinisphere. Checked after Eldrazi Tron, Eldrazi Ramp and Colorless Eldrazi so Mycospawn or Thought-Knot builds with Tron lands keep those labels"
-Colorless Tron,a,Expedition Map,3,101,
 Izzet Breach,a,Through the Breach,2,102,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): Eldrazi Temple + Kozilek's Command + Through the Breach into Emrakul, red splash (~95 decks)"
 Izzet Breach,a,Eldrazi Temple,3,102,
 4c Omnath,a,"Omnath, Locus of Creation",2,105,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): Omnath + Leyline Binding + Solitude + Quantum Riddler + Birthing Ritual + Elesh Norn (~180 decks). Must stay before Oculus Ritual and Domain Aggro"

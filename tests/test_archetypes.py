@@ -261,9 +261,11 @@ def test_real_seed_2026_12_03_additions(con):
             # Omnath lists also run Birthing Ritual (and sometimes Oculus): Omnath wins
             "omnath": {**omnath, **oculus, "Solitude": 4},
             "tron": {**tron, **temple},
-            # Mycospawn or Thought-Knot builds with Tron lands keep their older labels
+            # Mycospawn or Thought-Knot builds with Tron lands are Tron (owner 2026-12-03),
+            # unless they run 3+ Thought-Knot Seer (Eldrazi Tron)
             "ramp_with_tron": {**tron, **temple, "Sowing Mycospawn": 4},
             "eldrazi_with_tron": {**tron, "Eldrazi Temple": 4, "Thought-Knot Seer": 2},
+            "eldrazi_tron": {**tron, "Eldrazi Temple": 4, "Thought-Knot Seer": 4},
             "breach": {**temple, "Through the Breach": 3},
             "emry": {"Mox Opal": 4, "Emry, Lurker of the Loch": 4},
             "kappa": {"Mox Opal": 4, "Kappa Cannoneer": 3, "Emry, Lurker of the Loch": 4},
@@ -281,8 +283,9 @@ def test_real_seed_2026_12_03_additions(con):
         "oculus": ("Oculus Ritual", "a"),
         "omnath": ("4c Omnath", "a"),
         "tron": ("Colorless Tron", "a"),
-        "ramp_with_tron": ("Eldrazi Ramp", "a"),
-        "eldrazi_with_tron": ("Colorless Eldrazi", "a"),
+        "ramp_with_tron": ("Colorless Tron", "a"),
+        "eldrazi_with_tron": ("Colorless Tron", "a"),
+        "eldrazi_tron": ("Eldrazi Tron", "a"),
         "breach": ("Izzet Breach", "a"),
         "emry": ("Izzet Affinity", "d"),
         "kappa": ("Izzet Affinity", "b"),
