@@ -7,7 +7,7 @@ _Last updated: 2026-12-01_
 
 ## State
 - Pipeline live with two sources (TopDeck API + MTGODecklistCache), daily ingest 09:17 UTC,
-  MotherDuck, `check` gate. PRs #1–#22; decisions D01–D24. See
+  MotherDuck, `check` gate. PRs #1–#23; decisions D01–D24. See
   `memory/checkpoint-2026-12-01-sleeper-redesign.md` for this session's detail.
 - Marts: field = paper-only (D17), event- and week-capped shares (D19); matchups pooled; ev_top6
   with 95% bands and is_sleeper needing LB > 50% (D18).
@@ -19,11 +19,12 @@ _Last updated: 2026-12-01_
 - Claude tooling: global instructions imported, 8 AltimateAI dbt skills vendored.
 
 ## Open threads
-0. **In progress: dbt Core migration (D24).** Step A (PR #22) adds the dbt project, with parity
-   verified on fixtures and on 12 months of real data. **Next, step B:** a full move of tests, CLI
-   and workflows to dbt; delete `runner.py`; `DEFAULT_VARS` read from `dbt_project.yml`. Then
-   **step C:** `schema.yml` docs, dbt tests, and the docs CI artifact (owner chose an artifact,
-   not public Pages, 2026-12-03).
+0. **In progress: dbt Core migration (D24).** Steps A+B done (PRs #22, #23): models, seeds, CLI
+   and tests all run on dbt; runner deleted; `DEFAULT_VARS` comes from `dbt_project.yml`; tests use
+   `dbt_run()` and `-n auto` (~45 s). **Next, step C:** `schema.yml` docs (vendored
+   `documenting-dbt-models` skill), dbt data tests, and a `dbt docs generate` **CI artifact**
+   (owner: no public Pages; Cloudflare Pages + Access + private repo if a protected site is
+   wanted later).
    **Paused: the archetype rules review with the owner.** My proposals are in the 2026-12-03
    chat: drop Affinity a/c and Hammer a, add Affinity "Emry" (~440 Unknown), add Izzet Murktide
    (rising), and decide on names for Bowmasters+Sheoldred, Bolt+Swiftspear,
