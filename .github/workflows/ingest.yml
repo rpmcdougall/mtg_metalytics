@@ -74,6 +74,14 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: uv run metalytics check
 
+      # dbt data tests (schema YAML): grain, enums, ranges, share sums. They print counts of
+      # failing rows only, never the rows, so the public log stays aggregate-only (D13).
+      - name: dbt data tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: >
+          uv run dbt test --profiles-dir . --project-dir .
+          --target ${{ env.MOTHERDUCK_TOKEN != '' && 'motherduck' || 'local' }}
+
       - name: Fail the run if an ingest step failed
         if: ${{ !cancelled() && (steps.ingest_topdeck.outcome == 'failure' || steps.ingest_cache.outcome == 'failure') }}
         run: |

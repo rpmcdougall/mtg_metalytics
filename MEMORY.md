@@ -3,11 +3,11 @@
 Current state and next steps. Keep under 200 lines; move stale items to `memory/history.md`.
 Rules live in `CLAUDE.md`, rationale in `docs/decisions.md`.
 
-_Last updated: 2026-12-01_
+_Last updated: 2026-12-03_
 
 ## State
 - Pipeline live with two sources (TopDeck API + MTGODecklistCache), daily ingest 09:17 UTC,
-  MotherDuck, `check` gate. PRs #1–#23; decisions D01–D24. See
+  MotherDuck, `check` gate. PRs #1–#24; decisions D01–D24. See
   `memory/checkpoint-2026-12-01-sleeper-redesign.md` for this session's detail.
 - Marts: field = paper-only (D17), event- and week-capped shares (D19); matchups pooled; ev_top6
   with 95% bands and is_sleeper needing LB > 50% (D18).
@@ -19,12 +19,12 @@ _Last updated: 2026-12-01_
 - Claude tooling: global instructions imported, 8 AltimateAI dbt skills vendored.
 
 ## Open threads
-0. **In progress: dbt Core migration (D24).** Steps A+B done (PRs #22, #23): models, seeds, CLI
-   and tests all run on dbt; runner deleted; `DEFAULT_VARS` comes from `dbt_project.yml`; tests use
-   `dbt_run()` and `-n auto` (~45 s). **Next, step C:** `schema.yml` docs (vendored
-   `documenting-dbt-models` skill), dbt data tests, and a `dbt docs generate` **CI artifact**
-   (owner: no public Pages; Cloudflare Pages + Access + private repo if a protected site is
-   wanted later).
+0. **dbt Core migration done (D24, PRs #22–#24).** Models, seeds, CLI and tests run on dbt; every
+   column documented in `models/**/_*__models.yml` with data tests; CI uploads a `dbt-docs`
+   artifact (`static_index.html`, fixture data); `ingest` runs `dbt test` on the warehouse after
+   building. Step C's real-data tests found and fixed cache staging bugs (draws double-counted,
+   League repeat runs merged, shared names); see D24 step C notes. First `ingest` run with
+   `dbt test` on MotherDuck not yet seen: check its log.
    **Paused: the archetype rules review with the owner.** My proposals are in the 2026-12-03
    chat: drop Affinity a/c and Hammer a, add Affinity "Emry" (~440 Unknown), add Izzet Murktide
    (rising), and decide on names for Bowmasters+Sheoldred, Bolt+Swiftspear,
@@ -39,7 +39,7 @@ _Last updated: 2026-12-01_
    npx was blocked). Ideas: a TSX syntax check in CI
    (needs the owner's OK to pull esbuild from npm), and window/field filters (would need marts per
    window).
-   **Findings as of 2026-12-03:** no deck earns a label. Watchlist: **Living End** (2.2%, faded from
+   **Findings as of 2026-12-03 (before the draw fix, which moved EV by ≤1.3 pp):** no deck earns a label. Watchlist: **Living End** (2.2%, faded from
    4.6% in Jun, EV vs top 6 52.3%, LB 49.3) and **Eldrazi Tron** (1.8%, faded from 5.5% in Apr,
    51.7%, LB 48.8). Izzet Affinity is the strongest (55%, LB 53) but B-tier at 6%. The owner
    declined a "watch" label for now (2026-12-03).
