@@ -51,7 +51,15 @@ with recursive params as (
         {{ var('faded_peak_min', 0.05) }}::double      as faded_peak_min,
         {{ var('faded_now_max', 0.02) }}::double       as faded_now_max,
         {{ var('rising_max_share', 0.05) }}::double    as rising_max_share,
-        {{ var('rising_min_growth', 1.5) }}::double    as rising_min_growth
+        {{ var('rising_min_growth', 1.5) }}::double    as rising_min_growth,
+        -- shrinkage strength actually used by matchup_matrix (D22); 0 = off
+        coalesce(
+            (select any_value(prior_k) from {{ ref('matchup_matrix') }}),
+            case
+                when {{ var('shrinkage_k', -1) }} >= 0 then {{ var('shrinkage_k', -1) }}::double
+                else {{ var('shrinkage_k_fallback', 40) }}::double
+            end
+        )                                              as prior_k
 ),
 
 recency as (
@@ -115,10 +123,22 @@ pairs as (
         a.archetype = b.archetype                   as is_mirror,
         coalesce(mm.matches, 0)                     as matches,
         coalesce(mm.matches, 0) >= p.min_matches    as is_observed,
-        case when coalesce(mm.matches, 0) >= p.min_matches then mm.win_rate else 0.5 end as wr,
-        -- sampling variance of the observed win rate (0 for mirrors and fallback pairs)
+        -- win rate used for EV. With shrinkage (D22, prior_k > 0) every pair uses its shrunk rate,
+        -- and a pair with no games at all is the prior: 50% with variance 1 / (4 (k + 1)).
+        -- Without it (prior_k = 0): raw rate if >= min_matches, else 0.5 (D07).
+        -- Mirrors are exactly 0.5 either way.
         case
-            when coalesce(mm.matches, 0) >= p.min_matches and a.archetype <> b.archetype
+            when a.archetype = b.archetype then 0.5
+            when 'Unknown' in (a.archetype, b.archetype) then 0.5   -- by definition (D07)
+            when p.prior_k > 0 then coalesce(mm.win_rate_shrunk, 0.5)
+            when coalesce(mm.matches, 0) >= p.min_matches then mm.win_rate
+            else 0.5
+        end                                         as wr,
+        case
+            when a.archetype = b.archetype then 0
+            when 'Unknown' in (a.archetype, b.archetype) then 0
+            when p.prior_k > 0 then coalesce(mm.win_rate_shrunk_var, 1 / (4 * (p.prior_k + 1)))
+            when coalesce(mm.matches, 0) >= p.min_matches
                 then greatest(
                     (mm.wins + 0.25 * mm.draws) / mm.matches - mm.win_rate * mm.win_rate, 0
                 ) / mm.matches

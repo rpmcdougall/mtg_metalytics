@@ -4,7 +4,7 @@ import pytest
 
 from mtg_metalytics import runner
 from mtg_metalytics.config import DEFAULT_VARS
-from tests.conftest import rows
+from tests.conftest import create_matchup_matrix, rows
 
 MODELS = [
     "archetype_rules",
@@ -42,10 +42,7 @@ def field(con):
     con.execute(
         "create table intermediate.int_tournaments as select timestamp '2026-11-29' as start_at"
     )
-    con.execute(
-        "create table marts.matchup_matrix (archetype varchar, opponent_archetype varchar,"
-        " wins int, losses int, draws int, matches int, win_rate double)"
-    )
+    create_matchup_matrix(con, {})
     return con
 
 

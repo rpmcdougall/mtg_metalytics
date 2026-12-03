@@ -2,7 +2,7 @@ import pytest
 
 from mtg_metalytics import runner
 from mtg_metalytics.config import DEFAULT_VARS
-from tests.conftest import FIXTURE_VARS, rows
+from tests.conftest import FIXTURE_VARS, create_matchup_matrix, rows
 from tests.reference import effective_wr, ev, ev_se, replicator
 
 # A toy meta + Unknown. "Sleeper" is rare but crushes the two big decks with plenty of data;
@@ -29,7 +29,13 @@ def _counts():
     return full
 
 
-VARS = {**DEFAULT_VARS, "min_matches": 10, "top_n": 2, "replicator_rounds": 3}
+VARS = {
+    **DEFAULT_VARS,
+    "min_matches": 10,
+    "top_n": 2,
+    "replicator_rounds": 3,
+    "shrinkage_k": 0,  # these tests pin the D07/D18 math; shrinkage is tested in test_shrinkage
+}
 SLEEPER_MODELS = [
     "archetype_rules",
     "banlist",
@@ -61,14 +67,7 @@ def sleeper(con):
         "t(tournament_id, player_key, archetype, start_at, start_week, event_type, platform,"
         " has_banned_card)"
     )
-    mm_rows = ", ".join(
-        f"('{a}', '{b}', {w}, {l_}, {d}, {w + l_ + d}, {(w + 0.5 * d) / (w + l_ + d)})"
-        for (a, b), (w, l_, d) in _counts().items()
-    )
-    con.execute(
-        f"create table marts.matchup_matrix as select * from (values {mm_rows}) "
-        "t(archetype, opponent_archetype, wins, losses, draws, matches, win_rate)"
-    )
+    create_matchup_matrix(con, _counts())
     runner.run(con, VARS, select=SLEEPER_MODELS)
     return {r["archetype"]: r for r in rows(con, "from marts.sleeper_score")}
 

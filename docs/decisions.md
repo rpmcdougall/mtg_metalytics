@@ -237,3 +237,20 @@ as the meta shifts. A and B tiers they track by hand.
 - `is_sleeper` now means "has a label". "Rising" never fires when the field has no prior-period
   data, so every deck doesn't look "new".
 *Later:* the owner wants these thresholds and windows as dashboard filters (Phase 4, Dives).
+
+### D22: Empirical-Bayes shrinkage of matchups (Phase 3)
+**Status:** accepted (owner, 2026-12-03)
+Rare decks have thin matchups. The hard "under 10 matches → 50% with zero variance" rule
+(D07/D18) was both noisy above the cutoff and overconfident below it.
+- `matchup_matrix.win_rate_shrunk` = posterior mean of a Beta(k/2, k/2) prior plus W/L/D (draws
+  count as half), with the posterior variance in `win_rate_shrunk_var`.
+- `k` by method of moments around 0.5: observed spread minus sampling noise over pairs with 10+
+  matches, so the true spread τ² gives k = 0.25/τ² − 1, clamped to 2–500, fallback 40. On the
+  2026 data k ≈ 42, so true matchups vary by about ±7.6 points.
+- `sleeper_score` uses shrunk rates for every pair. A pair with no games is the prior, 50% with
+  variance 1/(4(k+1)). Mirrors and Unknown stay exactly 0.5. `shrinkage_k=0` reproduces D18.
+*Effect:* well-sampled decks barely change. No-data rows lose their fake certainty (Boros Ponza's
+lower bound went from 50.0 to 43.0). Living End (LB 49.3) and Eldrazi Tron (48.8) stay promising
+but unproven: the limit is the number of games, not the method.
+*Pitfall found:* DuckDB `greatest()` ignores NULLs, so an empty aggregate silently became k = 500.
+Guard with count(*).

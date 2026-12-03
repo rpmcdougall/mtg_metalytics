@@ -7,7 +7,7 @@ _Last updated: 2026-12-01_
 
 ## State
 - Pipeline live with two sources (TopDeck API + MTGODecklistCache), daily ingest 09:17 UTC,
-  MotherDuck, `check` gate. PRs #1–#18; decisions D01–D21. See
+  MotherDuck, `check` gate. PRs #1–#19; decisions D01–D22. See
   `memory/checkpoint-2026-12-01-sleeper-redesign.md` for this session's detail.
 - Marts: field = paper-only (D17), event- and week-capped shares (D19); matchups pooled; ev_top6
   with 95% bands and is_sleeper needing LB > 50% (D18).
@@ -21,11 +21,14 @@ _Last updated: 2026-12-01_
 ## Open threads
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
    The owner tracks A/B tier manually.
-2. **Phase 2 done** (D21, PRs #17–#18): 365-day history, `meta_share_monthly`, `sleeper_label`
-   (faded & positioned / rising / rare & strong), projected-meta EV, report labels.
-   **Next: Phase 3**, Bayesian shrinkage of matchups (rare decks), then **Phase 4**, MotherDuck
+2. **Phases 1–3 done** (D20–D22): ban modelling, 365-day history and `meta_share_monthly`,
+   `sleeper_label`, and empirical-Bayes matchup shrinkage (k ≈ 42). **Next: Phase 4**, MotherDuck
    Dives with the label thresholds and windows as dashboard filters (owner request). Check the
-   first real "faded" results after the 365-day backfill, and the monthly Unknown check.
+   current Dives docs first.
+   **Findings as of 2026-12-03:** no deck earns a label. Watchlist: **Living End** (2.2%, faded from
+   4.6% in Jun, EV vs top 6 52.3%, LB 49.3) and **Eldrazi Tron** (1.8%, faded from 5.5% in Apr,
+   51.7%, LB 48.8). Izzet Affinity is the strongest (55%, LB 53) but B-tier at 6%. The owner
+   declined a "watch" label for now (2026-12-03).
 3. Archetype names: "Dimir Frog" confirmed; Colorless Eldrazi, Eldrazi Ramp, Izzet Affinity b/c,
    Azorius vs Jeskai Control, Boros vs Gruul Ponza are plausible but unconfirmed. Post-ban, the
    Eldrazi rules may need revisiting (where do former Bloodchief players go?).

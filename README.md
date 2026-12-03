@@ -130,6 +130,10 @@ Run `metalytics build --var field_platform=mtgo` for the online view.
 
 - **Win rate:** `(wins + 0.5·draws) / matches`, along with a Wilson 95% lower bound.
   The matchup matrix leaves out mirrors and `Unknown`.
+- **Shrinkage** (D22). Every matchup is pulled toward 50% by `k` pseudo-matches (a Beta(k/2, k/2)
+  prior), with `k` estimated from the data by default (empirical Bayes; about 42 on 2026 data).
+  Thin matchups move a lot and well-sampled ones barely move. A pair with no games is the prior
+  (50% ± its spread), not a certain 50%. `shrinkage_k=0` turns it off; then the next point applies.
 - **Effective win rate `wr(a,b)`:** the observed win rate when the pair has at least
   `min_matches` matches (default 10). Otherwise it's 0.5. Mirrors and `Unknown` are always 0.5.
 - **`ev_field`** = Σ_b share_b · wr(a,b). `Unknown` counts as part of the field.
