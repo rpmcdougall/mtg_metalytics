@@ -1,5 +1,8 @@
 # dbt profile, checked in: it holds no secrets. MotherDuck reads MOTHERDUCK_TOKEN from the
 # environment; the local target writes METALYTICS_DB_PATH (default ./data/metalytics.duckdb).
+flags:
+  send_anonymous_usage_stats: false
+
 metalytics:
   target: local
   outputs:
