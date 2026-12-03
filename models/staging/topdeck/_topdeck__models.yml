@@ -1,0 +1,118 @@
+version: 2
+
+models:
+  - name: stg_topdeck__tournaments
+    description: |
+      One row per TopDeck tournament (latest landed payload). Field names confirmed against real
+      payloads (D04) except `eventData` keys.
+    columns:
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+        data_tests: [unique, not_null]
+      - name: tournament_name
+        description: Event name as published.
+      - name: start_at
+        description: Start time (from `startDate`, unix seconds).
+        data_tests: [not_null]
+      - name: start_week
+        description: "{{ doc('start_week') }}"
+      - name: swiss_rounds
+        description: Number of Swiss rounds (`swissNum`).
+      - name: top_cut
+        description: Size of the top cut (`topCut`); 0 when none.
+      - name: player_count
+        description: Players in the standings array.
+      - name: city
+        description: Venue city (`eventData`; key unconfirmed, TODO(api)).
+      - name: state
+        description: Venue state/region (`eventData`; key unconfirmed, TODO(api)).
+      - name: ingested_at
+        description: When this payload version was landed in raw.
+
+  - name: stg_topdeck__standings
+    description: |
+      One row per player per tournament, in final standings order. Player name/id come back only
+      because ingest requests them via `columns` (D04).
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [tournament_id, player_key]
+    columns:
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+      - name: player_key
+        description: "{{ doc('player_key') }}"
+        data_tests: [not_null]
+      - name: player_id
+        description: TopDeck user id (null for guests).
+      - name: player_name
+        description: "{{ doc('player_name') }}"
+      - name: standing
+        description: Final placing (1 = winner), from the array order.
+      - name: wins
+        description: Match wins.
+      - name: losses
+        description: Match losses.
+      - name: draws
+        description: Match draws.
+      - name: decklist_raw
+        description: Decklist URL/text; present exactly when `deck_obj` is.
+      - name: deck_obj
+        description: Structured decklist JSON (`Mainboard` / `Sideboard` maps); null for private lists.
+      - name: has_decklist
+        description: True when a structured mainboard is public (about 5-11% on TopDeck, D14).
+
+  - name: stg_topdeck__decklists
+    description: One row per card per board (main/side) per public TopDeck deck.
+    columns:
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+      - name: player_key
+        description: "{{ doc('player_key') }}"
+      - name: board
+        description: "`main` or `side`."
+        data_tests:
+          - accepted_values:
+              arguments: {values: [main, side]}
+      - name: card_name
+        description: Card name as listed.
+      - name: card_key
+        description: "{{ doc('card_key') }}"
+      - name: copies
+        description: Copies of the card in this board.
+        data_tests:
+          - between:
+              arguments: {min_value: 1, max_value: 99}
+
+  - name: stg_topdeck__matches
+    description: |
+      One row per player per completed two-player match (mirrored: each match appears twice).
+      Byes and unfinished tables are dropped.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [tournament_id, round_label, player_key, opponent_key]
+    columns:
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+      - name: round_label
+        description: Round as published (`1`, `2`, ... or a top-cut label such as `Top 8`).
+      - name: round_number
+        description: Swiss round number; null for top-cut rounds.
+      - name: is_top_cut
+        description: "{{ doc('is_top_cut') }}"
+      - name: table_number
+        description: Table number.
+      - name: player_key
+        description: "{{ doc('player_key') }}"
+      - name: player_name
+        description: "{{ doc('player_name') }}"
+      - name: opponent_key
+        description: Opponent's player key.
+      - name: opponent_name
+        description: Opponent's display name (personal data, D13).
+      - name: result
+        description: "{{ doc('result') }}"
+        data_tests:
+          - accepted_values:
+              arguments: {values: [W, L, D]}

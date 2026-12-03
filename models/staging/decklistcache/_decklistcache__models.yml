@@ -1,0 +1,170 @@
+version: 2
+
+models:
+  - name: stg_decklistcache__tournaments
+    description: |
+      One row per Modern tournament from MTGODecklistCache (Jiliac fork, D15): Melee.gg, MTGO,
+      GetPaird, CardsRealm. Personal use only; only aggregates are published.
+    columns:
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+        data_tests: [unique, not_null]
+      - name: source
+        description: Cache folder (e.g. `melee.gg`, `mtgo.com_limited_data`).
+      - name: platform
+        description: "{{ doc('platform') }}"
+        data_tests:
+          - accepted_values:
+              arguments: {values: [paper, mtgo]}
+      - name: event_type
+        description: "{{ doc('event_type') }}"
+        data_tests:
+          - accepted_values:
+              arguments: {values: [paper, league, challenge, preliminary, qualifier, showcase, other]}
+      - name: tournament_name
+        description: Event name as published.
+      - name: tournament_uri
+        description: Link to the event on its site.
+      - name: start_at
+        description: Event date (from `Tournament.Date`, else the folder date).
+        data_tests: [not_null]
+      - name: start_week
+        description: "{{ doc('start_week') }}"
+      - name: player_count
+        description: Players (the larger of standings and published decks).
+      - name: ingested_at
+        description: When this file version was landed in raw.
+
+  - name: stg_decklistcache__standings
+    description: |
+      One row per player per tournament: everyone in `Standings` plus anyone with a published deck
+      (MTGO Leagues have decks but no standings).
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [tournament_id, player_key]
+    columns:
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+      - name: player_key
+        description: "{{ doc('player_key') }}"
+        data_tests: [not_null]
+      - name: player_id
+        description: Always null (the cache has display names only).
+      - name: player_name
+        description: "{{ doc('player_name') }}"
+      - name: standing
+        description: Final rank; null for League decks.
+      - name: wins
+        description: Match wins (from standings).
+      - name: losses
+        description: Match losses.
+      - name: draws
+        description: Match draws.
+      - name: result_label
+        description: The deck's published placing, e.g. `1st Place` or `5-0`.
+      - name: has_decklist
+        description: True when a non-empty mainboard was published.
+
+  - name: stg_decklistcache__decklists
+    description: One row per card per board (main/side) per published cache deck.
+    columns:
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+      - name: player_key
+        description: "{{ doc('player_key') }}"
+      - name: board
+        description: "`main` or `side`."
+        data_tests:
+          - accepted_values:
+              arguments: {values: [main, side]}
+      - name: card_name
+        description: Card name (`CardName`).
+      - name: card_key
+        description: "{{ doc('card_key') }}"
+      - name: copies
+        description: Copies (`Count`).
+        data_tests:
+          - between:
+              arguments: {min_value: 1, max_value: 99}
+              config: {severity: warn}  # real data has the odd typo (a deck with 146 Plains)
+
+  - name: stg_decklistcache__matches
+    description: |
+      One row per player per match (mirrored), parsed from `"W-L-D"` game scores; byes
+      (`Player2: "-"`) and unreported tables (`0-0-0`) dropped, and pairings the file lists twice
+      (once per player, mostly draws) kept once. MTGO files contain the top-8 bracket only.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [tournament_id, round_label, player_key, opponent_key]
+    columns:
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+      - name: round_label
+        description: "`Round N`, `Quarterfinals`, `Semifinals` or `Finals`."
+      - name: round_number
+        description: N for `Round N`; null for the top cut.
+      - name: is_top_cut
+        description: "{{ doc('is_top_cut') }}"
+      - name: player_key
+        description: "{{ doc('player_key') }}"
+      - name: player_name
+        description: "{{ doc('player_name') }}"
+      - name: opponent_key
+        description: Opponent's player key.
+      - name: opponent_name
+        description: Opponent's display name (personal data, D13).
+      - name: result
+        description: "{{ doc('result') }}"
+        data_tests:
+          - accepted_values:
+              arguments: {values: [W, L, D]}
+
+  - name: stg_decklistcache__ambiguous_players
+    description: >
+      Display names that can't be attributed to one person within a tournament: two standings
+      rows, or two decks in an event that has pairings. Downstream staging drops them (D24).
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [tournament_id, player_name]
+    columns:
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+        data_tests: [not_null]
+      - name: player_name
+        description: "{{ doc('player_name') }}"
+        data_tests: [not_null]
+      - name: reason
+        description: Why the name is ambiguous.
+
+  - name: stg_decklistcache__decks
+    description: >
+      One row per published deck. player_key is the display name, or 'name #2', 'name #3' for
+      repeat 5-0 runs by one player in a League (an event without pairings). Ambiguous names are
+      excluded. Standings and decklists take their keys from here.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [tournament_id, player_key]
+    columns:
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+        data_tests: [not_null]
+      - name: deck_idx
+        description: 1-based position of the deck in the file's `Decks` array.
+      - name: player_key
+        description: "{{ doc('player_key') }}"
+        data_tests: [not_null]
+      - name: player_name
+        description: "{{ doc('player_name') }}"
+      - name: result_label
+        description: The deck's `Result` text ('1st Place', '5-0', ...).
+      - name: has_decklist
+        description: True when the mainboard has cards.
+      - name: mainboard
+        description: Raw `Mainboard` JSON array (parsed in stg_decklistcache__decklists).
+      - name: sideboard
+        description: Raw `Sideboard` JSON array.
+

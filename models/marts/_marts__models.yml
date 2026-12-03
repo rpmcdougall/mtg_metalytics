@@ -1,0 +1,186 @@
+version: 2
+
+models:
+  - name: meta_share
+    description: |
+      Archetype share of public decks by tournament week, on the `field_platform` field (default
+      paper, D17). MTGO Leagues excluded unless `include_leagues=1`. Unweighted deck counts.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [start_week, archetype]
+      - sums_to_one:
+          arguments:
+            column_name: share
+            group_by: [start_week]
+    columns:
+      - name: start_week
+        description: "{{ doc('start_week') }}"
+      - name: archetype
+        description: "{{ doc('archetype') }}"
+      - name: decks
+        description: Public decks of this archetype that week.
+      - name: total_decks
+        description: All public decks that week.
+      - name: share
+        description: decks / total_decks.
+
+  - name: matchup_matrix
+    description: |
+      Archetype-vs-archetype results over the last `matchup_window_days` (180, D20). Symmetric
+      (each match counted once per direction), no mirrors, no Unknown, paper and MTGO pooled.
+      Win rates are shrunk toward 50% by empirical Bayes (D22).
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [archetype, opponent_archetype]
+    columns:
+      - name: archetype
+        description: "{{ doc('archetype') }}"
+      - name: opponent_archetype
+        description: The opponent's archetype.
+      - name: wins
+        description: Match wins for `archetype`.
+      - name: losses
+        description: Match losses.
+      - name: draws
+        description: Match draws.
+      - name: matches
+        description: wins + losses + draws.
+      - name: win_rate
+        description: (wins + 0.5 x draws) / matches (D06).
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: win_rate_lb
+        description: Wilson 95% lower bound of win_rate, clamped at 0.
+      - name: prior_k
+        description: Shrinkage strength in pseudo-matches (empirical Bayes by default; 0 = off).
+      - name: win_rate_shrunk
+        description: Posterior mean of a Beta(k/2, k/2) prior updated with W/L/D (draws count half).
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: win_rate_shrunk_var
+        description: Posterior variance of win_rate_shrunk (the D18 sampling variance when k = 0).
+
+  - name: sleeper_score
+    description: |
+      One row per archetype in the current field: how it does against the decks it would face.
+      The field is the post-ban (D20), event- and week-weighted (D19) `field_platform` field (D17)
+      over the last `field_window_days`. EV uses shrunk matchups (D22). Labels (D21) flag
+      lower-tier decks that are rare, faded or rising and positioned against the current or
+      projected top N. Full definitions: README, "The sleeper math".
+    columns:
+      - name: archetype
+        description: "{{ doc('archetype') }}"
+        data_tests: [unique, not_null]
+      - name: decks
+        description: Public decks in the field window (raw count).
+      - name: share
+        description: "{{ doc('share_weighted') }}"
+      - name: share_unweighted
+        description: Plain deck-count share, for comparison.
+      - name: banned_card_pct
+        description: Share of its decks that ran a now-banned card; pre-ban results may flatter it (D20).
+      - name: ev_field
+        description: Expected win rate against the whole field, sum over b of share_b x wr(a, b).
+      - name: ev_top6
+        description: Expected win rate against the top N (renormalised top-N shares).
+      - name: ev_top6_se
+        description: Standard error of ev_top6, sqrt(sum of w_b^2 Var(p_ab)) (D18/D22).
+      - name: ev_top6_lb
+        description: ev_top6 - confidence_z x se.
+      - name: ev_top6_ub
+        description: ev_top6 + confidence_z x se.
+      - name: projected_share
+        description: Share after `replicator_rounds` of replicator dynamics.
+      - name: share_delta
+        description: projected_share - share.
+      - name: coverage
+        description: Share of the opposing field backed by >= min_matches of real data.
+      - name: coverage_top6
+        description: The same, within the top N.
+      - name: matches_observed
+        description: Matches against non-mirror opponents in the matchup window.
+      - name: is_top_n
+        description: Among the top N by weighted share (never Unknown).
+      - name: sleeper_score
+        description: ev_top6 - 0.5.
+      - name: is_sleeper
+        description: Has a sleeper_label.
+      - name: field_platform
+        description: Which field this was computed on (`paper` / `mtgo` / `all`).
+      - name: post_ban_field
+        description: True when archetypes killed by the banlist were removed from the field.
+      - name: sleeper_label
+        description: "`faded & positioned`, `rising`, `rare & strong`, or null (D21)."
+        data_tests:
+          - accepted_values:
+              arguments: {values: ["faded & positioned", "rising", "rare & strong"]}
+      - name: ev_proj_top6
+        description: The same EV against the top N of the projected meta.
+      - name: ev_proj_top6_lb
+        description: Lower bound of ev_proj_top6.
+      - name: share_recent
+        description: Weighted share in the last `rising_recent_days`.
+      - name: share_prior
+        description: Weighted share in the rest of the field window.
+      - name: share_growth
+        description: share_recent / share_prior.
+      - name: peak_share
+        description: Highest reliable monthly share in the last 12 months (meta_share_monthly).
+      - name: peak_month
+        description: Month of peak_share.
+
+  - name: meta_share_by_platform
+    description: |
+      Archetype share in the current field window, side by side for paper, mtgo and all (D17).
+      MTGO lists are top-32 only, so MTGO shares overweight winners.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [platform, archetype]
+      - sums_to_one:
+          arguments:
+            column_name: share
+            group_by: [platform]
+    columns:
+      - name: platform
+        description: "`paper`, `mtgo` or `all`."
+      - name: archetype
+        description: "{{ doc('archetype') }}"
+      - name: decks
+        description: Public decks (raw count).
+      - name: share
+        description: "{{ doc('share_weighted') }}"
+      - name: share_unweighted
+        description: Plain deck-count share.
+
+  - name: meta_share_monthly
+    description: |
+      Weighted archetype share by calendar month over `history_window_days` (365), per platform
+      (D21). History keeps archetypes that a later ban killed: this is what was played.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [platform, month, archetype]
+      - sums_to_one:
+          arguments:
+            column_name: share
+            group_by: [platform, month]
+    columns:
+      - name: platform
+        description: "`paper`, `mtgo` or `all`."
+      - name: month
+        description: First day of the month.
+      - name: archetype
+        description: "{{ doc('archetype') }}"
+      - name: decks
+        description: Public decks (raw count).
+      - name: share
+        description: "{{ doc('share_weighted') }}"
+      - name: month_decks
+        description: All public decks that month on that platform.
+      - name: is_reliable
+        description: month_decks >= `min_month_decks`; only reliable months count for peaks.
