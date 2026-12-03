@@ -5,7 +5,7 @@ from pathlib import Path
 import duckdb
 import pytest
 
-from mtg_metalytics import db, ingest, runner
+from mtg_metalytics import build, db, ingest
 from mtg_metalytics.config import DEFAULT_VARS
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -15,19 +15,34 @@ TOURNAMENTS_JSON = FIXTURES / "topdeck_tournaments.json"
 FIXTURE_VARS = {**DEFAULT_VARS, "min_matches": 1, "top_n": 2, "shrinkage_k": 0}
 
 
+# connection -> its database file, so dbt_run can point dbt at the same file (D24)
+_DB_PATHS: dict[int, Path] = {}
+
+
 @pytest.fixture
-def con() -> duckdb.DuckDBPyConnection:
-    c = duckdb.connect(":memory:")
+def con(tmp_path) -> duckdb.DuckDBPyConnection:
+    """A fresh DuckDB *file* per test: dbt-duckdb opens the same file in-process, so this
+    connection sees what dbt builds."""
+    path = tmp_path / "test.duckdb"
+    c = duckdb.connect(str(path))
     db.init_schemas(c)
+    _DB_PATHS[id(c)] = path
     yield c
+    _DB_PATHS.pop(id(c), None)
     c.close()
+
+
+def dbt_run(c: duckdb.DuckDBPyConnection, variables: dict, select: list[str] | None = None):
+    """Build seeds/models with dbt into the test's database (all of them if select is None).
+    Same shape as the old regex runner's run(), so tests read the same."""
+    return build.build(variables, select, target="local", db_path=_DB_PATHS[id(c)])
 
 
 @pytest.fixture
 def built(con: duckdb.DuckDBPyConnection) -> duckdb.DuckDBPyConnection:
     """Fixture JSON landed in raw and the whole DAG built."""
     ingest.load_fixture(con, str(TOURNAMENTS_JSON))
-    runner.run(con, FIXTURE_VARS)
+    dbt_run(con, FIXTURE_VARS)
     return con
 
 
@@ -49,7 +64,7 @@ def built_all(con: duckdb.DuckDBPyConnection) -> duckdb.DuckDBPyConnection:
         FIXTURES / "decklistcache", date(2026, 1, 1), date(2026, 12, 31)
     )
     decklistcache.land(con, list(files))
-    runner.run(con, FIXTURE_VARS)
+    dbt_run(con, FIXTURE_VARS)
     return con
 
 

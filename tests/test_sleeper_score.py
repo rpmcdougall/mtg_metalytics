@@ -1,8 +1,7 @@
 import pytest
 
-from mtg_metalytics import runner
 from mtg_metalytics.config import DEFAULT_VARS
-from tests.conftest import FIXTURE_VARS, create_matchup_matrix, rows
+from tests.conftest import FIXTURE_VARS, create_matchup_matrix, dbt_run, rows
 from tests.reference import effective_wr, ev, ev_se, replicator
 
 # A toy meta + Unknown. "Sleeper" is rare but crushes the two big decks with plenty of data;
@@ -68,7 +67,7 @@ def sleeper(con):
         " has_banned_card)"
     )
     create_matchup_matrix(con, _counts())
-    runner.run(con, VARS, select=SLEEPER_MODELS)
+    dbt_run(con, VARS, select=SLEEPER_MODELS)
     return {r["archetype"]: r for r in rows(con, "from marts.sleeper_score")}
 
 
@@ -103,7 +102,7 @@ def test_thin_matchups_fall_back_to_half(sleeper):
 
 def test_min_matches_var_is_respected(con, sleeper):
     # raising min_matches past every sample -> everything is a coin flip
-    runner.run(con, {**VARS, "min_matches": 10_000}, select=SLEEPER_MODELS)
+    dbt_run(con, {**VARS, "min_matches": 10_000}, select=SLEEPER_MODELS)
     for r in rows(con, "from marts.sleeper_score"):
         assert r["ev_field"] == pytest.approx(0.5)
         assert r["coverage"] == pytest.approx(0.0)
@@ -137,7 +136,7 @@ def test_fixture_end_to_end(built):
     assert got["Izzet Prowess"]["ev_top6"] >= 0.52
     assert got["Izzet Prowess"]["ev_top6_lb"] <= 0.5
     assert not any(r["is_sleeper"] for r in got.values())
-    runner.run(
+    dbt_run(
         built, {**FIXTURE_VARS, "confidence_z": 0, "rare_max_share": 1}, select=["sleeper_score"]
     )
     got = {r["archetype"]: r for r in rows(built, "from marts.sleeper_score")}
@@ -155,7 +154,7 @@ def test_meta_share_sums_to_one_per_week(built):
 def test_markdown_report_has_attribution(built):
     from mtg_metalytics.report import sleeper_markdown
 
-    runner.run(
+    dbt_run(
         built, {**FIXTURE_VARS, "confidence_z": 0, "rare_max_share": 1}, select=["sleeper_score"]
     )
     md = sleeper_markdown(built)
@@ -163,7 +162,7 @@ def test_markdown_report_has_attribution(built):
     assert "Data provided by TopDeck.gg" in md
     assert "(field: paper;" in md
     assert "EV top-N (95% CI)" in md
-    runner.run(built, FIXTURE_VARS, select=["sleeper_score"])  # default z -> bands rendered
+    dbt_run(built, FIXTURE_VARS, select=["sleeper_score"])  # default z -> bands rendered
     assert "% (" in sleeper_markdown(built)
 
 
@@ -204,7 +203,7 @@ def test_lucky_point_estimate_is_not_enough(sleeper):
 
 
 def test_confidence_z_var(con, sleeper):
-    runner.run(con, {**VARS, "confidence_z": 1.0}, select=SLEEPER_MODELS)
+    dbt_run(con, {**VARS, "confidence_z": 1.0}, select=SLEEPER_MODELS)
     narrow = {r["archetype"]: r for r in rows(con, "from marts.sleeper_score")}
     assert narrow["Lucky"]["ev_top6_lb"] > sleeper["Lucky"]["ev_top6_lb"]
     assert narrow["Lucky"]["is_sleeper"]  # with ~68% bands Lucky clears 50%

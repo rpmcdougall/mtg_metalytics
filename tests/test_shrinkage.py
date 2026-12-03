@@ -2,9 +2,8 @@
 
 import pytest
 
-from mtg_metalytics import runner
 from mtg_metalytics.config import DEFAULT_VARS
-from tests.conftest import FIXTURE_VARS, create_matchup_matrix, rows
+from tests.conftest import FIXTURE_VARS, create_matchup_matrix, dbt_run, rows
 from tests.reference import empirical_k, ev, shrink
 
 # (archetype, opponent): (wins, losses, draws) from the first seat; mirrored below
@@ -40,7 +39,7 @@ def _load_matches(con, pairs):
 
 
 def _matrix(con, **vars_):
-    runner.run(con, {**FIXTURE_VARS, "shrinkage_k": -1, **vars_}, select=["matchup_matrix"])
+    dbt_run(con, {**FIXTURE_VARS, "shrinkage_k": -1, **vars_}, select=["matchup_matrix"])
     return {
         (r["archetype"], r["opponent_archetype"]): r for r in rows(con, "from marts.matchup_matrix")
     }
@@ -124,7 +123,7 @@ COUNTS = _mirrored(
 
 def _sleeper(con, k):
     create_matchup_matrix(con, COUNTS, k=k)
-    runner.run(con, {**DEFAULT_VARS, "top_n": 2, "shrinkage_k": k}, select=SLEEPER_MODELS)
+    dbt_run(con, {**DEFAULT_VARS, "top_n": 2, "shrinkage_k": k}, select=SLEEPER_MODELS)
     return {r["archetype"]: r for r in rows(con, "from marts.sleeper_score")}
 
 

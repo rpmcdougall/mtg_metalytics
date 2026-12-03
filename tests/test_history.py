@@ -4,9 +4,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from mtg_metalytics import runner
 from mtg_metalytics.config import DEFAULT_VARS
-from tests.conftest import create_matchup_matrix, rows
+from tests.conftest import create_matchup_matrix, dbt_run, rows
 from tests.reference import field_weights, weighted_shares
 
 # (date, event, archetype, decks): "Faded" was big in June, is rare in November.
@@ -46,7 +45,7 @@ def hist(con):
     con.execute(
         "create table intermediate.int_tournaments as select timestamp '2026-11-21' as start_at"
     )
-    runner.run(con, VARS, select=["int_deck_weights", "meta_share_monthly"])
+    dbt_run(con, VARS, select=["int_deck_weights", "meta_share_monthly"])
     return con
 
 
@@ -85,7 +84,7 @@ def test_month_reliability(hist):
         ).fetchall()
     }
     assert rel == {"2026-06-01": True, "2026-11-01": True}
-    runner.run(hist, {**VARS, "min_month_decks": 145}, select=["meta_share_monthly"])
+    dbt_run(hist, {**VARS, "min_month_decks": 145}, select=["meta_share_monthly"])
     rel = dict(
         hist.execute(
             "select distinct month::varchar, is_reliable from marts.meta_share_monthly"
@@ -97,7 +96,7 @@ def test_month_reliability(hist):
 
 def test_sleeper_field_ignores_history(hist):
     create_matchup_matrix(hist, {})
-    runner.run(
+    dbt_run(
         hist,
         VARS,
         select=["archetype_rules", "banlist", "int_archetype_status", "sleeper_score"],

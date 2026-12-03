@@ -1,7 +1,6 @@
 import pytest
 
-from mtg_metalytics import runner
-from tests.conftest import FIXTURE_VARS, rows
+from tests.conftest import FIXTURE_VARS, dbt_run, rows
 
 
 def test_tournaments_from_both_sources(built_all):
@@ -62,15 +61,15 @@ ALL = {**FIXTURE_VARS, "field_platform": "all"}
 
 def test_leagues_excluded_from_meta_share_by_default(built_all):
     # league is dated 2026-11-16 (a Monday, so its own week); it has the only decks that week
-    runner.run(built_all, ALL, select=["meta_share"])
+    dbt_run(built_all, ALL, select=["meta_share"])
     assert _week_decks(built_all, "2026-11-16") == {}
-    runner.run(built_all, {**ALL, "include_leagues": 1}, select=["meta_share"])
+    dbt_run(built_all, {**ALL, "include_leagues": 1}, select=["meta_share"])
     assert _week_decks(built_all, "2026-11-16") == {"Boros Energy": 1, "Eldrazi Tron": 1}
 
 
 @pytest.mark.parametrize("include", [0, 1])
 def test_leagues_toggle_in_sleeper_field(built_all, include):
-    runner.run(
+    dbt_run(
         built_all,
         {**ALL, "include_leagues": include},
         select=["int_deck_weights", "meta_share_monthly", "sleeper_score"],
@@ -94,7 +93,7 @@ def _field_decks(con, platform):
 
 @pytest.mark.parametrize("platform", ["paper", "mtgo", "all"])
 def test_field_platform_controls_sleeper_field(built_all, platform):
-    runner.run(built_all, {**FIXTURE_VARS, "field_platform": platform}, select=["sleeper_score"])
+    dbt_run(built_all, {**FIXTURE_VARS, "field_platform": platform}, select=["sleeper_score"])
     total, fp = built_all.execute(
         "select sum(decks), any_value(field_platform) from marts.sleeper_score"
     ).fetchone()
@@ -121,7 +120,7 @@ def _week_decks_paper_only(con):
 
 def test_matchups_stay_pooled_regardless_of_field(built_all):
     before = built_all.execute("select sum(matches) from marts.matchup_matrix").fetchone()[0]
-    runner.run(built_all, {**FIXTURE_VARS, "field_platform": "mtgo"}, select=["matchup_matrix"])
+    dbt_run(built_all, {**FIXTURE_VARS, "field_platform": "mtgo"}, select=["matchup_matrix"])
     after = built_all.execute("select sum(matches) from marts.matchup_matrix").fetchone()[0]
     assert before == after
 
