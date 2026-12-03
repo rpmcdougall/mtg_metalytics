@@ -1,0 +1,226 @@
+version: 2
+
+models:
+  - name: int_tournaments
+    description: All Modern tournaments, one row each, across sources (union).
+    columns:
+      - name: source
+        description: "{{ doc('source_system') }}"
+        data_tests:
+          - accepted_values:
+              arguments: {values: [topdeck, decklistcache]}
+      - name: site
+        description: "{{ doc('site') }}"
+      - name: platform
+        description: "{{ doc('platform') }}"
+        data_tests:
+          - accepted_values:
+              arguments: {values: [paper, mtgo]}
+      - name: event_type
+        description: "{{ doc('event_type') }}"
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+        data_tests: [unique, not_null]
+      - name: tournament_name
+        description: Event name.
+      - name: start_at
+        description: Event start; every window is anchored on max(start_at), never now().
+      - name: start_week
+        description: "{{ doc('start_week') }}"
+      - name: player_count
+        description: Players in the event.
+      - name: ingested_at
+        description: When the raw payload was landed.
+
+  - name: int_standings
+    description: One row per player per tournament, across sources.
+    columns:
+      - name: source
+        description: "{{ doc('source_system') }}"
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+      - name: player_key
+        description: "{{ doc('player_key') }}"
+      - name: player_name
+        description: "{{ doc('player_name') }}"
+      - name: standing
+        description: Final placing.
+      - name: wins
+        description: Match wins.
+      - name: losses
+        description: Match losses.
+      - name: draws
+        description: Match draws.
+      - name: has_decklist
+        description: True when the player's list is public.
+
+  - name: int_decklists
+    description: One row per card per board per public deck, across sources.
+    columns:
+      - name: source
+        description: "{{ doc('source_system') }}"
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+      - name: player_key
+        description: "{{ doc('player_key') }}"
+      - name: board
+        description: "`main` or `side`."
+      - name: card_name
+        description: Card name as listed.
+      - name: card_key
+        description: "{{ doc('card_key') }}"
+      - name: copies
+        description: Copies in this board.
+
+  - name: int_matches
+    description: One row per player per match (mirrored), across sources.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [tournament_id, round_label, player_key, opponent_key]
+    columns:
+      - name: source
+        description: "{{ doc('source_system') }}"
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+      - name: round_label
+        description: Round as published.
+      - name: round_number
+        description: Swiss round number; null for the top cut.
+      - name: is_top_cut
+        description: "{{ doc('is_top_cut') }}"
+      - name: player_key
+        description: "{{ doc('player_key') }}"
+      - name: player_name
+        description: "{{ doc('player_name') }}"
+      - name: opponent_key
+        description: Opponent's player key.
+      - name: opponent_name
+        description: Opponent's display name (personal data, D13).
+      - name: result
+        description: "{{ doc('result') }}"
+
+  - name: int_deck_archetypes
+    description: |
+      One row per public deck with its archetype (D05/D16): a rule variant matches when every
+      requirement (card with >= min_copies in the mainboard) holds; the lowest priority wins;
+      no match gives `Unknown`. Players without a public list are excluded.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [tournament_id, player_key]
+    columns:
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+      - name: player_key
+        description: "{{ doc('player_key') }}"
+      - name: player_name
+        description: "{{ doc('player_name') }}"
+      - name: standing
+        description: Final placing.
+      - name: source
+        description: "{{ doc('source_system') }}"
+      - name: site
+        description: "{{ doc('site') }}"
+      - name: platform
+        description: "{{ doc('platform') }}"
+      - name: event_type
+        description: "{{ doc('event_type') }}"
+      - name: start_at
+        description: Event start.
+      - name: start_week
+        description: "{{ doc('start_week') }}"
+      - name: archetype
+        description: "{{ doc('archetype') }}"
+        data_tests: [not_null]
+      - name: archetype_variant
+        description: Which rule variant matched (`a`, `b`, ...); null for Unknown.
+      - name: has_banned_card
+        description: The mainboard contains a card in `seeds/banlist.csv` (D20).
+
+  - name: int_archetype_status
+    description: |
+      One row per archetype in the rules seed. `is_dead` when every rule variant requires a
+      banned card, so no legal version of the deck can exist (D20).
+    columns:
+      - name: archetype
+        description: "{{ doc('archetype') }}"
+        data_tests: [unique, not_null]
+      - name: n_variants
+        description: Rule variants defined for the archetype.
+      - name: n_banned_variants
+        description: Variants that require a banned card.
+      - name: is_dead
+        description: True when every variant requires a banned card.
+      - name: banned_cards
+        description: The banned cards its rules require, if any.
+
+  - name: int_deck_weights
+    description: |
+      One row per (field scope, public deck) in the last `history_window_days`, with the deck's
+      weight in shares (D19/D21). Scope is the deck's platform, plus `all`. MTGO Leagues are
+      excluded unless `include_leagues=1`.
+    columns:
+      - name: scope
+        description: "`paper`, `mtgo` or `all`."
+        data_tests:
+          - accepted_values:
+              arguments: {values: [paper, mtgo, all]}
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+      - name: player_key
+        description: "{{ doc('player_key') }}"
+      - name: archetype
+        description: "{{ doc('archetype') }}"
+      - name: platform
+        description: "{{ doc('platform') }}"
+      - name: start_at
+        description: Event start.
+      - name: start_week
+        description: "{{ doc('start_week') }}"
+      - name: has_banned_card
+        description: The mainboard contains a now-banned card.
+      - name: in_field_window
+        description: Inside the last `field_window_days`, i.e. the current field.
+      - name: event_weight
+        description: least(1, field_event_cap / decks in the event).
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: weight
+        description: event_weight scaled so each week totals at most field_week_cap.
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+
+  - name: int_archetype_matches
+    description: |
+      int_matches with both players' archetypes; only matches where both decks are public
+      survive (about 98% on Melee, about 1% on TopDeck).
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [tournament_id, round_label, player_key, opponent_key]
+    columns:
+      - name: tournament_id
+        description: "{{ doc('tournament_id') }}"
+      - name: source
+        description: "{{ doc('source_system') }}"
+      - name: platform
+        description: "{{ doc('platform') }}"
+      - name: start_at
+        description: Event start.
+      - name: round_label
+        description: Round as published.
+      - name: is_top_cut
+        description: "{{ doc('is_top_cut') }}"
+      - name: player_key
+        description: "{{ doc('player_key') }}"
+      - name: archetype
+        description: This seat's archetype.
+      - name: opponent_key
+        description: Opponent's player key.
+      - name: opponent_archetype
+        description: The opponent's archetype.
+      - name: result
+        description: "{{ doc('result') }}"

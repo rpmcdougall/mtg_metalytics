@@ -1,0 +1,43 @@
+version: 2
+
+seeds:
+  - name: archetype_rules
+    description: |
+      Archetype classification rules (D05/D16). Each row is a requirement: >= min_copies of
+      card_name in the mainboard. Rows group into (archetype, variant) rule sets; a deck matches
+      an archetype if every requirement of any one variant holds; the lowest priority wins.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [archetype, variant, card_name]
+    columns:
+      - name: archetype
+        description: Archetype name.
+        data_tests: [not_null]
+      - name: variant
+        description: Rule-set letter; requirements are ANDed within a variant.
+        data_tests: [not_null]
+      - name: card_name
+        description: Required card (front-face matching via card_key).
+        data_tests: [not_null]
+      - name: min_copies
+        description: Minimum mainboard copies.
+        data_tests:
+          - between:
+              arguments: {min_value: 1, max_value: 99}
+      - name: priority
+        description: Lower wins when several archetypes match; one value per archetype.
+        data_tests: [not_null]
+      - name: notes
+        description: Evidence, or `UNSURE:` for guesses.
+
+  - name: banlist
+    description: Banned cards (D20). An archetype whose every rule variant needs one is dead.
+    columns:
+      - name: card_name
+        description: Banned card.
+        data_tests: [unique, not_null]
+      - name: banned_on
+        description: Date of the ban announcement.
+      - name: notes
+        description: Source / context.

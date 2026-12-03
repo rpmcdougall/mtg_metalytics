@@ -25,3 +25,18 @@ jobs:
           uv run metalytics load-fixture tests/fixtures/topdeck_tournaments.json
           uv run metalytics load-fixture tests/fixtures/decklistcache
           uv run dbt build --profiles-dir . --project-dir . --vars '{min_matches: 1, top_n: 2}'
+
+      # dbt docs as a CI artifact, not a public site (D24): built from the made-up fixture data,
+      # so the catalog holds no real player names. Download it from the run's Artifacts and open
+      # static_index.html (a single self-contained file).
+      - name: dbt docs (static)
+        env:
+          METALYTICS_DB_PATH: ${{ runner.temp }}/ci.duckdb
+        run: uv run dbt docs generate --static --profiles-dir . --project-dir .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dbt-docs
+          path: target/static_index.html
+          retention-days: 30
+

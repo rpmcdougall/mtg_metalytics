@@ -50,9 +50,10 @@ Link to these; don't restate them in new docs.
 | `raw.tournaments` | 1 row / TopDeck TID | untouched `payload` JSON, upserted |
 | `raw.cache_tournaments` | 1 row / cache file path | Modern files only; `tournament_id` = `'<site>/<YYYY>/<MM>/<DD>/<slug>'` |
 | `staging.stg_<source>__tournaments` | 1 / tournament | `<source>` = `topdeck` or `decklistcache`; same shapes |
-| `staging.stg_<source>__standings` | 1 / player / tournament | `player_key` = TopDeck id (else name), or the display name in the cache |
+| `staging.stg_<source>__standings` | 1 / player / tournament | `player_key` = TopDeck id (else name), or the display name in the cache (repeat League runs `name #2`; names shared by two people dropped) |
 | `staging.stg_<source>__decklists` | 1 / card / board / deck | `card_key` = lower-cased front face |
-| `staging.stg_<source>__matches` | 1 / player / match | **each match appears twice**, once per seat; byes and unfinished tables dropped |
+| `staging.stg_<source>__matches` | 1 / player / match | **each match appears twice**, once per seat; byes and unfinished tables dropped. The cache lists most draws twice in the file; staging keeps one |
+| `staging.stg_decklistcache__decks` / `__ambiguous_players` | 1 / deck; 1 / ambiguous name / event | resolve cache player keys for standings, decklists and matches |
 | `intermediate.int_tournaments` / `int_standings` / `int_decklists` / `int_matches` | as above | `union all` of the sources; `source` (ingest system), `site`, `platform` paper/mtgo, `event_type` |
 | `intermediate.int_deck_archetypes` | 1 / public deck | no-decklist players excluded; no rule match → `Unknown` |
 | `intermediate.int_archetype_status` | 1 / archetype in the rules seed | `is_dead` when every rule variant needs a card in `seeds/banlist.csv` (D20) |
@@ -103,8 +104,10 @@ their commands apply directly. Add `--profiles-dir . --project-dir .` (or set
 - **Targets:** `local` (the default; `METALYTICS_DB_PATH`, default `./data/metalytics.duckdb`) and
   `motherduck`. Never run `--target motherduck` from a dev shell or a test; production runs only
   from the workflows. That's the prod guard `dbt-model-enhancement` asks for.
-- **Tests stay in pytest** (synthetic inputs plus a Python reference); see Testing. `schema.yml`
-  tests (not_null / unique / accepted_values) are for data contracts, not the math.
+- **Tests stay in pytest** (synthetic inputs plus a Python reference); see Testing. Data tests in
+  `models/**/_*__models.yml` (unique, accepted_values, `unique_combination`, `between`,
+  `sums_to_one` from `macros/generic_tests.sql`) are for data contracts, not the math. A new
+  model or column gets a description there, and a grain test if it has a key.
 
 ## Recipes
 - **Add or fix an archetype:** edit the seed rows. All rows for one archetype share one

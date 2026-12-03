@@ -89,6 +89,15 @@ schema (`macros/generate_schema_name.sql`). Model variable defaults live in the 
   or MotherDuck when `MOTHERDUCK_TOKEN` is set.
 - Plain dbt also works:
   `uv run dbt build --profiles-dir . --project-dir . [--target motherduck] [--vars '{k: v}']`.
+- Every model and column is documented in `models/**/_*__models.yml` (shared text in
+  `models/docs.md`). Those files also hold the **data tests**: key and grain uniqueness, enums,
+  ranges and share sums, with the custom generic tests in `macros/generic_tests.sql`. CI runs them
+  on the fixtures, and `ingest` runs `dbt test` on the warehouse after each build. The formula
+  tests stay in pytest.
+- **Docs:** each CI run uploads a `dbt-docs` artifact. Download it from the run page and open
+  `static_index.html` (one self-contained file, built from fixture data). Locally:
+  `uv run dbt docs generate --static --profiles-dir . --project-dir .`, then open
+  `target/static_index.html`. It isn't a public site (D24).
 
 ## Archetype classification
 

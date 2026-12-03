@@ -274,7 +274,7 @@ Guard with count(*).
   checked from the workflow log and by the owner opening the Dive.
 
 ### D24: Move the models to dbt Core; docs as a CI artifact
-**Status:** accepted (owner, 2026-12-03); steps A and B done (PRs #22, #23). Supersedes D02.
+**Status:** accepted (owner, 2026-12-03); done (PRs #22, #23, #24). Supersedes D02.
 - **dbt-duckdb** (dbt-core 1.12.8, dbt-duckdb 1.11.1) runs alongside the DuckDB 1.5.6 pin (D10).
   The project file, a checked-in `profiles.yml` (targets `local` and `motherduck`, no secrets),
   `models/sources.yml`, seed column types, and a `generate_schema_name` macro keep the relation
@@ -298,3 +298,17 @@ open DuckDB file. The tests' `con` fixture is now a temp **file** and `dbt_run()
 `runner.run()`. All 134 tests pass unchanged in substance. The suite takes ~2.5 min serially and
 ~45 s with pytest-xdist (`-n auto`). `DEFAULT_VARS` is read from `dbt_project.yml`, with the
 values verified identical. The regex runner is deleted.
+
+*Step C notes:* every model and column is documented in YAML, and the YAML carries the data tests;
+custom generic tests replace dbt-utils. CI uploads `dbt docs generate --static` from the fixture
+DB as the `dbt-docs` artifact, and `ingest` runs `dbt test` on the warehouse; it prints failing
+counts, never rows. On 12 months of real data, the grain tests found three decklist-cache bugs,
+fixed in staging. These are bug fixes, not metric changes:
+1. Melee lists most **drawn** pairings twice (once per player), plus a few as `0-2-0` + `0-0-0`.
+   Draws were double-counted: paper draw share fell from 5.9% to 3.0%. Staging now keeps one
+   listing per pairing per round and drops `0-0-0` (unreported) tables, as TopDeck staging does.
+2. An MTGO League with the same player 5-0 twice merged the two decks; repeat runs are now
+   `name #2`, ... (389 decks a year).
+3. One display name used by two people in an event (3 a year) can't be attributed and is dropped.
+Impact: EV moved by at most 1.3 pp and one matchup by 6.5 pp; no sleeper label changed. A
+`copies > 99` test stays a warning (a real deck lists 146 Plains).
