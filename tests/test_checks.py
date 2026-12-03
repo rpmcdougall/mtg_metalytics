@@ -92,3 +92,9 @@ def test_broken_cache_rounds_fail(con):
     failed = {r.name for r in checks.run_checks(con) if not r.passed and r.severity == "error"}
     assert "decklistcache: match rows" in failed
     assert not any(n.startswith("topdeck:") for n in failed)  # TopDeck is empty -> skipped
+
+
+def test_monthly_unknown_check_runs(built_all):
+    res = {r.name: r for r in checks.run_checks(built_all)}
+    r = res["all: worst monthly Unknown share (reliable months)"]
+    assert r.value is not None and r.passed  # fixture months are below min_month_decks -> 0
