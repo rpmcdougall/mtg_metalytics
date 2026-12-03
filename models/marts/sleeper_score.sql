@@ -297,6 +297,10 @@ select
     share_prior,
     share_recent / nullif(share_prior, 0)                as share_growth,
     peak_share,
-    peak_month
+    peak_month,
+    -- D25: 'likely' = archetype name inferred from card profiles, not yet confirmed by the owner;
+    -- NULL for Unknown
+    s.name_status
 from labelled
+left join {{ ref('int_archetype_status') }} as s using (archetype)
 order by is_sleeper desc, sleeper_score desc, share desc

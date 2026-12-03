@@ -132,6 +132,14 @@ models:
         description: Highest reliable monthly share in the last 12 months (meta_share_monthly).
       - name: peak_month
         description: Month of peak_share.
+      - name: name_status
+        description: >
+          `confirmed`, or `likely` when the archetype name was inferred from card profiles and the
+          owner hasn't confirmed it (D25). NULL for Unknown.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [confirmed, likely]
 
   - name: meta_share_by_platform
     description: |

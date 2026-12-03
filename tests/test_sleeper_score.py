@@ -174,6 +174,32 @@ def _shares():
     return {a: n / total for a, n in DECKS.items()}
 
 
+def test_name_status_flows_to_mart_and_report(built):
+    """D25: sleeper_score.name_status comes from the seed via int_archetype_status; the report
+    marks likely names with '?'."""
+    from mtg_metalytics.report import LIKELY_NOTE, sleeper_markdown
+
+    got = dict(built.execute("select archetype, name_status from marts.sleeper_score").fetchall())
+    status = dict(
+        built.execute(
+            "select archetype, name_status from intermediate.int_archetype_status"
+        ).fetchall()
+    )
+    assert got["Unknown"] is None
+    assert {a: s for a, s in got.items() if a != "Unknown"} == {
+        a: status[a] for a in got if a != "Unknown"
+    }
+    assert set(got.values()) == {"confirmed", None}  # fixture archetypes are all confirmed
+    built.execute(
+        "update intermediate.int_archetype_status set name_status = 'likely'"
+        " where archetype = 'Izzet Prowess'"
+    )
+    dbt_run(built, {**FIXTURE_VARS, "rare_max_share": 1}, select=["sleeper_score"])
+    md = sleeper_markdown(built)
+    assert "| Izzet Prowess? |" in md and "| Boros Energy |" in md
+    assert LIKELY_NOTE in md
+
+
 def test_ev_top6_se_matches_reference(sleeper):
     for a in DECKS:
         expected = ev_se(a, _shares(), _counts(), 10, TOP)
