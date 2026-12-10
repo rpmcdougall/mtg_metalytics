@@ -19,6 +19,7 @@ Severity = Literal["error", "warn"]
 
 TOPDECK = "raw.tournaments"
 CACHE = "raw.cache_tournaments"
+EXT = "raw.ext_report"
 
 
 @dataclass(frozen=True)
@@ -201,6 +202,27 @@ CHECKS: list[Check] = [
         ">= 0.99",
         "card colour seed stale or names don't match: run `metalytics refresh-card-colors` (D27)",
     ),
+    # External reports (D29)
+    Check(
+        "reports: report decks missing from seeds/deck_alias.csv",
+        "warn",
+        EXT,
+        "select count(distinct s.source || '/' || s.source_deck)"
+        " from staging.stg_ext__deck_stats s"
+        " left join seeds.deck_alias a on a.source = s.source and a.source_deck = s.source_deck"
+        " where s.metric = 'share' and s.deck_level = 'deck' and a.source_deck is null",
+        "== 0",
+        "a report named a new deck: add it to seeds/deck_alias.csv (`metalytics check` lists it)",
+    ),
+    Check(
+        "reports: deck rows parsed from the newest report",
+        "warn",
+        EXT,
+        "select count(*) from staging.stg_ext__deck_stats where metric = 'share' and report_id ="
+        " (select report_id from staging.stg_ext__reports order by published_at desc limit 1)",
+        "> 0",
+        "the newest post has no stats lines: the report layout may have changed (reports.py)",
+    ),
     Check(
         "all: matchup pairs with data",
         "warn",
@@ -234,7 +256,9 @@ def _ok(value: float, rule: str) -> bool:
 
 
 def run_checks(con: duckdb.DuckDBPyConnection) -> list[CheckResult]:
-    counts = {t: con.execute(f"select count(*) from {t}").fetchone()[0] for t in (TOPDECK, CACHE)}
+    counts = {
+        t: con.execute(f"select count(*) from {t}").fetchone()[0] for t in (TOPDECK, CACHE, EXT)
+    }
     counts["any"] = counts[TOPDECK] + counts[CACHE]
     results = []
     for c in CHECKS:
@@ -251,6 +275,25 @@ def run_checks(con: duckdb.DuckDBPyConnection) -> list[CheckResult]:
         except duckdb.Error as e:
             results.append(CheckResult(c.name, "error", None, c.rule, False, f"query failed: {e}"))
     return results
+
+
+def unmapped_report_decks(con: duckdb.DuckDBPyConnection) -> list[str]:
+    """'source/deck' names that external reports use but seeds/deck_alias.csv doesn't list.
+    Deck names only (no player data), so safe for the public log."""
+    try:
+        return [
+            r[0]
+            for r in con.execute(
+                "select distinct s.source || '/' || s.source_deck"
+                " from staging.stg_ext__deck_stats s"
+                " left join seeds.deck_alias a"
+                "   on a.source = s.source and a.source_deck = s.source_deck"
+                " where s.metric = 'share' and s.deck_level = 'deck' and a.source_deck is null"
+                " order by 1"
+            ).fetchall()
+        ]
+    except duckdb.Error:
+        return []  # models not built yet
 
 
 def format_results(results: list[CheckResult]) -> str:
