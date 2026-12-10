@@ -7,7 +7,8 @@ meta that still post strong win rates against the most-played decks.
 > required wherever this data or anything derived from it is shown). Paper events from
 > [Melee.gg](https://melee.gg) and online events from [MTGO](https://www.mtgo.com/decklists), via the
 > community [MTGODecklistCache](https://github.com/Jiliac/MTGODecklistCache) (Jiliac fork).
-> Card colours from [Scryfall](https://scryfall.com) bulk data.
+> Card colours from [Scryfall](https://scryfall.com) bulk data. Weekly MTGO share comparison against
+> [Karol Małota's MTGO Modern Breakdown](https://tribalflamesinyourface.substack.com) (numbers only).
 > Personal, non-commercial use: only aggregates are published (D15).
 
 ## Quick start
@@ -70,6 +71,11 @@ flowchart LR
     PTS --> MP[meta_power]
     MP --> MT[meta_tiers]
     INT_A --> AC
+    KAROL["Karol's weekly breakdown<br/>Substack RSS"] -->|reports.py<br/>robots.txt, conditional GET| RAW_E[(raw.ext_*)]
+    RAW_E --> STG_E["stg_ext__*"]
+    STG_E --> EXT[ext_share_comparison]
+    ALIAS[/seeds/deck_alias.csv/] --> EXT
+    PTS --> EXT
 ```
 
 | Layer | Schema | What it holds |
@@ -78,7 +84,7 @@ flowchart LR
 | seeds | `seeds` | `archetype_rules`, `banlist` and `card_colors` (Scryfall, D27) from `seeds/*.csv` |
 | staging | `staging` | one set per source, same shapes: `stg_<source>__tournaments`, `__standings`, `__decklists` (one row per card per deck per board), `__matches` (one row per player per match) |
 | intermediate | `intermediate` | `int_tournaments` / `int_standings` / `int_decklists` / `int_matches` (sources unioned; `source`, `site`, `platform` paper/mtgo, `event_type`), `int_deck_archetypes`, `int_archetype_matches`, `int_card_colors` (D27), `int_deck_points` (D28) |
-| marts | `marts` | `meta_share`, `matchup_matrix` (sources pooled), `sleeper_score`, `meta_share_by_platform` (paper vs MTGO vs all), `meta_share_monthly` (12-month history, D21), `sideboard_cards` and `sideboard_matchup_lift` (D26), `archetype_colors` (D27), `meta_power` and `meta_tiers` (D28) |
+| marts | `marts` | `meta_share`, `matchup_matrix` (sources pooled), `sleeper_score`, `meta_share_by_platform` (paper vs MTGO vs all), `meta_share_monthly` (12-month history, D21), `sideboard_cards` and `sideboard_matchup_lift` (D26), `archetype_colors` (D27), `meta_power` and `meta_tiers` (D28), `ext_share_comparison` (D29) |
 
 **Source coverage (measured Nov 2026):** TopDeck shows about 5–11% of decklists publicly, so
 only about 1% of its matches have both decks known. Melee events in the cache have essentially
@@ -172,6 +178,20 @@ the decimal is below .20), give `start` and `step`. Tier 3 runs from start to st
 for the next step, and tier 1 above that. Paper scores the Top 8 only, unlike Quiet Speculation,
 because our paper sources list every deck. `meta_tiers` averages the MTGO and paper population and power
 tiers into `composite_tier`, a missing tier counting as 4.
+
+## External reports (D29)
+
+`uv run metalytics reports` reads Karol Małota's weekly *MTGO Modern Breakdown* from its Substack RSS
+feed (one request, honouring robots.txt, with a conditional GET; an unchanged post is skipped) and
+stores only numbers: each deck's share of Challenge Top 32 lists, week-over-week change, event
+presence, Top 8s, trophies and pilots, its "Card changes" play rates and its "On the Radar" list.
+`daily-ingest` runs it before the build.
+
+`ext_share_comparison` puts the report's share next to ours for the same ISO week (our MTGO
+Challenge decks with standing 32 or better), mapped through `seeds/deck_alias.csv`, and flags gaps
+over `ext_gap_flag_pts` (2 points). A flag usually means our rules group a deck differently: in
+November, Karol's *Blink* is 2-4% where our Esper Blink is 7-12%, because we also count Goryo's
+Blink lists. `metalytics check` lists report decks the alias seed doesn't know yet.
 
 ## The sleeper math
 
