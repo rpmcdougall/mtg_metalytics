@@ -7,7 +7,7 @@
 -- name_status (D25): 'confirmed' or 'likely' (name inferred, not yet confirmed by the owner);
 -- the seed holds one value per archetype, so any 'likely' row makes the archetype likely.
 with banned as (
-    select distinct lower(trim(split_part(card_name, ' // ', 1))) as card_key
+    select distinct {{ card_key('card_name') }} as card_key
     from {{ ref('banlist') }}
 ),
 
@@ -21,7 +21,7 @@ variants as (
                                                                         as banned_cards
     from {{ ref('archetype_rules') }} as r
     left join banned as b
-      on b.card_key = lower(trim(split_part(r.card_name, ' // ', 1)))
+      on b.card_key = {{ card_key('r.card_name') }}
     group by r.archetype, r.variant
 )
 

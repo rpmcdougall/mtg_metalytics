@@ -358,7 +358,9 @@ a deck's colours, which D26 left out.
   offline. `metalytics refresh-card-colors` rewrites it. It needs api.scryfall.com and
   data.scryfall.io, which the `mtg_metalytics` cloud environment allows. A `check` warning fires
   when fewer than 99% of decklist cards have a colour (99.94% on 12 months of real data; the
-  misses are cards Scryfall doesn't list and single-slash split names like `wear/tear`).
+  misses are cards Scryfall doesn't list). Some sources spell split cards `Wear/Tear`; the
+  `card_key` macro (`macros/card_key.sql`) maps both spellings to the front face, except for real
+  names with a slash (`Summon: Choco/Mog`, `SP//dr, Piloted by Peni`), which a test keeps listed.
 - **Python stores Scryfall's fields as they are** (colours, cost, type line); SQL
   (`int_card_colors`) decides what a cost needs. Phyrexian and two-brid symbols need nothing.
   Hybrid symbols go to a separate `hybrid_colors`, of which a deck needs one. Counting them as
