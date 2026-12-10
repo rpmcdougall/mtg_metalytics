@@ -4,12 +4,14 @@
 // sample sizes are set by the pipeline (metalytics build --var ...), not here. Archetypes the
 // banlist killed (D20) are hidden as picks and opponents; the marts keep them as history.
 // The lift view is CORRELATION, NOT CAUSE (see D26): it lists candidates to test, not proof.
-// Data provided by TopDeck.gg; Melee.gg & MTGO via MTGODecklistCache.
+// Colour filter (D27): toggles start from marts.archetype_colors; "In your colours" lists
+// field-wide sideboard cards whose int_card_colors needs fit the chosen colours.
+// Data provided by TopDeck.gg; Melee.gg & MTGO via MTGODecklistCache; card colours from Scryfall.
 //
 // Contract notes (MotherDuck agent-skills, 2026-11): default export, useSQLQuery from
 // @motherduck/react-sql-query, lucide-react, static Tailwind, inline-style theme.
 // Every query is fully qualified and is also executed by tests/test_dives.py against the fixture
-// warehouse; keep interpolations to q(current) and q(opponent) so that test can render them.
+// warehouse; keep interpolations to q(current), q(opponent) and q(chosen) so it can render them.
 import { useState } from "react";
 import { useDiveState, useSQLQuery } from "@motherduck/react-sql-query";
 import { Moon, Sun } from "lucide-react";
@@ -23,6 +25,15 @@ const THEMES = {
 type Theme = typeof THEMES.light;
 
 const ALL = "All decks";
+const AUTO = "auto"; // colour toggles follow the archetype until the viewer changes one
+const COLORS: { c: string; name: string; fill: string; ink: string }[] = [
+  { c: "W", name: "white", fill: "#f4ecc8", ink: "#3d3a2a" },
+  { c: "U", name: "blue", fill: "#a9d3f2", ink: "#0b3552" },
+  { c: "B", name: "black", fill: "#4b4548", ink: "#f4f1f2" },
+  { c: "R", name: "red", fill: "#f2a58e", ink: "#5a1505" },
+  { c: "G", name: "green", fill: "#9fd4a8", ink: "#0f3d18" },
+];
+const onlyWUBRG = (s: unknown): string => COLORS.map((x) => x.c).filter((c) => String(s ?? "").includes(c)).join("");
 const N = (v: unknown): number => (v == null ? 0 : Number(v));
 const q = (s: string): string => `'${String(s).replace(/'/g, "''")}'`; // SQL string literal
 const pct = (v: unknown, d = 0): string => (v == null ? "–" : `${(100 * N(v)).toFixed(d)}%`);
@@ -64,6 +75,25 @@ function Picker({ theme, label, value, options, onChange }: {
   );
 }
 
+function Pips({ cast, hybrid }: { cast: unknown; hybrid: unknown }) {
+  const need = onlyWUBRG(cast);
+  const either = onlyWUBRG(hybrid);
+  if (!need && !either) return <span className="text-xs opacity-70">any</span>;
+  const pip = (c: string, key: string) => {
+    const col = COLORS.find((x) => x.c === c)!;
+    return (
+      <span key={key} className="inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-semibold"
+        style={{ background: col.fill, color: col.ink }} title={col.name}>{c}</span>
+    );
+  };
+  return (
+    <span className="inline-flex items-center gap-0.5">
+      {need.split("").map((c) => pip(c, `n${c}`))}
+      {either && <span className="inline-flex items-center gap-0.5" title="hybrid: either colour">({either.split("").map((c) => pip(c, `h${c}`))})</span>}
+    </span>
+  );
+}
+
 function RateBar({ theme, value }: { theme: Theme; value: unknown }) {
   return (
     <div className="flex items-center gap-2">
@@ -87,6 +117,7 @@ export default function SideboardFinder() {
   const theme = dark ? THEMES.dark : THEMES.light;
   const [archetype, setArchetype] = useDiveState<string>("archetype", "");
   const [opponentPick, setOpponent] = useDiveState<string>("opponent", "");
+  const [colorsPick, setColors] = useDiveState<string>("colors", AUTO);
 
   const archetypes = useSQLQuery(`
     SELECT c.archetype, max(c.decks) AS decks, any_value(s.name_status) AS name_status
@@ -99,13 +130,42 @@ export default function SideboardFinder() {
   const archetypeRows = rowsOf(archetypes);
   const current = archetype || String(archetypeRows[0]?.archetype ?? ALL);
   const isAll = current === ALL;
+  const pickArchetype = (a: string) => { setArchetype(a); setColors(AUTO); };
+
+  const archetypeColors = useSQLQuery(`
+    SELECT colors, decks
+    FROM "metalytics"."marts"."archetype_colors"
+    WHERE archetype = ${q(current)}
+  `);
+  const ownColors = onlyWUBRG(rowsOf(archetypeColors)[0]?.colors);
+  const chosen = colorsPick === AUTO ? ownColors : onlyWUBRG(colorsPick);
+  const toggle = (c: string) =>
+    setColors(onlyWUBRG(chosen.includes(c) ? chosen.replace(c, "") : chosen + c) || "none");
 
   const cards = useSQLQuery(`
-    SELECT card_name, decks, decks_with_card, play_rate, avg_copies, play_rate_recent, play_rate_change
-    FROM "metalytics"."marts"."sideboard_cards"
-    WHERE archetype = ${q(current)}
-    ORDER BY play_rate DESC, card_name
+    SELECT s.card_name, s.decks, s.decks_with_card, s.play_rate, s.avg_copies, s.play_rate_recent,
+      s.play_rate_change, c.cast_colors, c.hybrid_colors
+    FROM "metalytics"."marts"."sideboard_cards" AS s
+    LEFT JOIN "metalytics"."intermediate"."int_card_colors" AS c USING (card_key)
+    WHERE s.archetype = ${q(current)}
+    ORDER BY s.play_rate DESC, s.card_name
     LIMIT 40
+  `);
+
+  // Field-wide sideboard cards a deck in the chosen colours can cast (D27). translate() deletes
+  // the chosen letters: strict needs must vanish entirely; a hybrid card needs one letter to.
+  const fits = useSQLQuery(`
+    SELECT a.card_name, a.play_rate, a.play_rate_change, c.cast_colors, c.hybrid_colors,
+      mine.play_rate AS my_play_rate
+    FROM "metalytics"."marts"."sideboard_cards" AS a
+    JOIN "metalytics"."intermediate"."int_card_colors" AS c USING (card_key)
+    LEFT JOIN "metalytics"."marts"."sideboard_cards" AS mine
+      ON mine.archetype = ${q(current)} AND mine.card_key = a.card_key
+    WHERE a.archetype = 'All decks'
+      AND translate(c.cast_colors, ${q(chosen)}, '') = ''
+      AND (c.hybrid_colors = '' OR translate(c.hybrid_colors, ${q(chosen)}, '') <> c.hybrid_colors)
+    ORDER BY a.play_rate DESC, a.card_name
+    LIMIT 30
   `);
 
   const opponents = useSQLQuery(`
@@ -167,7 +227,7 @@ export default function SideboardFinder() {
 
       <section aria-label="Choose an archetype" className="mt-6 max-w-md">
         <SectionState query={archetypes} theme={theme} height={64} empty="No sideboard data yet.">
-          <Picker theme={theme} label="Your archetype" value={current} options={archetypeOptions} onChange={setArchetype} />
+          <Picker theme={theme} label="Your archetype" value={current} options={archetypeOptions} onChange={pickArchetype} />
           <p className="mt-1 text-xs" style={{ color: theme.muted }}>A ? marks a likely archetype name, not yet confirmed.</p>
         </SectionState>
       </section>
@@ -182,6 +242,7 @@ export default function SideboardFinder() {
               <thead>
                 <tr style={{ color: theme.muted }}>
                   <th className="py-1 text-left font-normal">Card</th>
+                  <th className="py-1 text-left font-normal">Needs</th>
                   <th className="py-1 text-left font-normal">Play rate</th>
                   <th className="py-1 text-right font-normal">Copies</th>
                   <th className="py-1 pl-3 text-left font-normal">Last 28 days</th>
@@ -191,6 +252,7 @@ export default function SideboardFinder() {
                 {cardRows.map((r) => (
                   <tr key={r.card_name} className="border-t" style={{ borderColor: theme.grid }}>
                     <td className="py-1 pr-2">{r.card_name}</td>
+                    <td className="py-1 pr-2"><Pips cast={r.cast_colors} hybrid={r.hybrid_colors} /></td>
                     <td className="py-1"><RateBar theme={theme} value={r.play_rate} /></td>
                     <td className="py-1 text-right tabular-nums">{N(r.avg_copies).toFixed(1)}</td>
                     <td className="py-1 pl-3"><Trend theme={theme} change={r.play_rate_change} /></td>
@@ -200,6 +262,63 @@ export default function SideboardFinder() {
             </table>
           </div>
         </SectionState>
+      </section>
+
+      <section aria-label="In your colours" className="mt-8">
+        <h2 className="mb-2 text-sm font-semibold">In your colours: what the whole field boards</h2>
+        <div role="group" aria-label="Colours" className="flex flex-wrap items-center gap-2">
+          {COLORS.map((x) => {
+            const on = chosen.includes(x.c);
+            return (
+              <button
+                key={x.c} onClick={() => toggle(x.c)} aria-pressed={on} aria-label={`${x.name}${on ? " (on)" : ""}`}
+                className="h-11 w-11 rounded-full border-2 text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                style={{ background: on ? x.fill : theme.control, color: on ? x.ink : theme.muted, borderColor: on ? x.ink : theme.border }}
+              >
+                {x.c}
+              </button>
+            );
+          })}
+          {colorsPick !== AUTO && !isAll && (
+            <button onClick={() => setColors(AUTO)} className="h-11 rounded border px-3 text-sm" style={{ background: theme.control, color: theme.text, borderColor: theme.border }}>
+              Reset to {current}'s colours
+            </button>
+          )}
+        </div>
+        <p className="mt-1 text-xs" style={{ color: theme.muted }}>
+          {isAll ? "Pick colours." : `${current} plays ${ownColors || "colourless"} (colours at least half its lists need).`}{" "}
+          Colourless and Phyrexian-mana cards always fit; hybrid cards need one of their colours.
+        </p>
+        <div className="mt-3">
+          <SectionState query={fits} theme={theme} height={240} empty="No sideboard cards fit these colours.">
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr style={{ color: theme.muted }}>
+                    <th className="py-1 text-left font-normal">Card</th>
+                    <th className="py-1 text-left font-normal">Needs</th>
+                    <th className="py-1 text-left font-normal">Field play rate</th>
+                    {!isAll && <th className="py-1 pl-3 text-right font-normal">{current} boards it</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {rowsOf(fits).map((r) => (
+                    <tr key={r.card_name} className="border-t" style={{ borderColor: theme.grid }}>
+                      <td className="py-1 pr-2">{r.card_name}</td>
+                      <td className="py-1 pr-2"><Pips cast={r.cast_colors} hybrid={r.hybrid_colors} /></td>
+                      <td className="py-1"><RateBar theme={theme} value={r.play_rate} /></td>
+                      {!isAll && (
+                        <td className="py-1 pl-3 text-right tabular-nums" style={{ color: r.my_play_rate == null ? theme.good : theme.text }}>
+                          {r.my_play_rate == null ? "no: candidate" : pct(r.my_play_rate)}
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </SectionState>
+        </div>
       </section>
 
       {!isAll && (
@@ -278,7 +397,7 @@ export default function SideboardFinder() {
       </section>
 
       <footer className="mt-10 text-xs" style={{ color: theme.muted }}>
-        Data provided by TopDeck.gg (https://topdeck.gg); Melee.gg &amp; MTGO via MTGODecklistCache (https://github.com/Jiliac/MTGODecklistCache).
+        Data provided by TopDeck.gg (https://topdeck.gg); Melee.gg &amp; MTGO via MTGODecklistCache (https://github.com/Jiliac/MTGODecklistCache); card colours from Scryfall (https://scryfall.com).
       </footer>
     </div>
   );

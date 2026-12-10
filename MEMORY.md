@@ -7,7 +7,7 @@ _Last updated: 2026-12-10_
 
 ## State
 - Pipeline live with two sources (TopDeck API + MTGODecklistCache), daily ingest 09:17 UTC,
-  MotherDuck, `check` gate. PRs #1–#32; decisions D01–D27. See
+  MotherDuck, `check` gate. PRs #1–#33; decisions D01–D27. See
   `memory/checkpoint-2026-12-01-sleeper-redesign.md` for this session's detail.
 - Marts: field = paper-only (D17), event- and week-capped shares (D19); matchups pooled; ev_top6
   with 95% bands and is_sleeper needing LB > 50% (D18).
@@ -43,8 +43,9 @@ _Last updated: 2026-12-10_
 0c. **Card colours (D27, PR #32):** `seeds/card_colors.csv` from Scryfall (refresh with
    `metalytics refresh-card-colors`; needs the `mtg_metalytics` cloud environment, which allows
    api.scryfall.com + data.scryfall.io), `int_card_colors` (cast_colors strict, hybrid_colors need
-   one), `marts.archetype_colors`. **Next:** Dive colour filter (default = archetype's colours;
-   "in your colours" field-wide cards), in a PR after an ingest has built #32 (D25 order).
+   one), `marts.archetype_colors`. Dive colour filter (toggles default to the archetype's
+   colours; "In your colours" field-wide cards, unplayed ones flagged as candidates): PR #33,
+   merged after the 2026-12-10 manual ingest built #32. Not yet seen rendering by Claude.
    Known gap: single-slash split names (`wear/tear`) aren't normalised in staging card_key.
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
    The owner tracks A/B tier manually.
