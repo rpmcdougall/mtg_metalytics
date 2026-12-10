@@ -184,6 +184,14 @@ CHECKS: list[Check] = [
         "no sideboard cards parsed - check the 'side' board in staging decklists (D26)",
     ),
     Check(
+        "all: scoring results in meta_power",
+        "warn",
+        "any",
+        "select count(*) from marts.meta_power",
+        "> 0",
+        "no deck earned finish points - check standings and event_type in staging (D28)",
+    ),
+    Check(
         "all: decklist cards with a Scryfall colour",
         "warn",
         "any",
