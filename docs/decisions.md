@@ -330,3 +330,21 @@ Impact: EV moved by at most 1.3 pp and one matchup by 6.5 pp; no sleeper label c
   every run costs nothing.
 - Confirming a name means flipping its rows to `confirmed` and dropping `UNSURE:` from its notes.
 
+### D26: Sideboard marts: play rates and with/without matchup lift
+**Status:** accepted (owner, 2026-12-10). The owner wanted sideboard answer candidates, chosen by
+selecting an archetype; scope "profile + matchup lift", shown in a new Dive.
+- **Play rates** (`sideboard_cards`): unweighted share of an archetype's public decks that board
+  a card. The window is 90 days (sideboards move faster than matchups) and covers all platforms,
+  MTGO Leagues included: where you play doesn't change what you board. No event or week caps:
+  this describes what lists contain, not who is in the field.
+- **Lift** (`sideboard_matchup_lift`): within one archetype against one opponent, the mean match
+  score with the card in the sideboard minus without it. It uses the matchup window (180 days)
+  because it needs games. The SE uses the D18 per-match variance. It's **correlational**: no
+  per-game sideboarding data exists, and pilot, era and the rest of the 75 confound it. On 12
+  months of real data, 5.3% of 3,698 rows have `lift_lb > 0`, against ~2.5% expected by chance,
+  so there's signal, but roughly half the positives are noise. Shrinking lifts or correcting for
+  multiple comparisons are possible follow-ups.
+- **Colours are out of scope:** the cache has no card colour data. Filtering "cards in my colours
+  across archetypes" needs a Scryfall-derived seed, which would be a new source.
+- New mart tables only; no existing column changes.
+
