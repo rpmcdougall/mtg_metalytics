@@ -55,6 +55,8 @@ jobs:
 
       # Karol's weekly MTGO breakdown (D29). One conditional feed request a day; an unchanged
       # post is skipped. Numbers only land in the warehouse; nothing from the post is printed.
+      # Substack answers 403 to GitHub's runners (first run, 2026-12-10), so a failure here only
+      # warns: it must not turn the whole ingest red every day.
       - name: External meta reports
         id: reports
         continue-on-error: true
@@ -89,8 +91,12 @@ jobs:
           uv run dbt test --profiles-dir . --project-dir .
           --target ${{ env.MOTHERDUCK_TOKEN != '' && 'motherduck' || 'local' }}
 
-      - name: Fail the run if an ingest or reports step failed
-        if: ${{ !cancelled() && (steps.ingest_topdeck.outcome == 'failure' || steps.ingest_cache.outcome == 'failure' || steps.reports.outcome == 'failure') }}
+      - name: Warn if external reports failed
+        if: ${{ !cancelled() && steps.reports.outcome == 'failure' }}
+        run: echo "::warning::metalytics reports failed (D29; Substack has blocked GitHub runners with 403)"
+
+      - name: Fail the run if an ingest step failed
+        if: ${{ !cancelled() && (steps.ingest_topdeck.outcome == 'failure' || steps.ingest_cache.outcome == 'failure') }}
         run: |
           echo "topdeck: ${{ steps.ingest_topdeck.outcome }}, decklistcache: ${{ steps.ingest_cache.outcome }}, reports: ${{ steps.reports.outcome }}"
           exit 1
