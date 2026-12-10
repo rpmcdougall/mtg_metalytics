@@ -349,8 +349,9 @@ models:
         description: avg_points - baseline. High on low population is the finish-based sleeper signal.
       - name: pop_tier
         description: >
-          1/2/3 from the mean m and sample SD s of the archetypes at or above the period's mean
-          population: 1 > m + 2s, 2 > m + s, 3 >= m; NULL = untiered (always for Unknown).
+          1/2/3 from the rounded mean (start) and sample SD (step) of population over all named
+          archetypes: 3 = start..start+step, 2 = the next step, 1 = from start+2*step+2;
+          NULL = untiered (always for Unknown). Quiet Speculation's method (D28).
       - name: power_tier
         description: The same tiering on power.
       - name: period_population

@@ -164,12 +164,25 @@ def test_meta_power_weeks_partition_the_month(con):
 
 
 def test_sd_tiers_reference():
+    # Quiet Speculation's November 2026 worked examples: mean 12.37 -> 13, SD 23.66 -> 24,
+    # 21.78 -> 22, 43.79 -> 44, 4.81 -> 5, 6.71 -> 7, 9.90 -> 10; below .20 rounds down
+    for x, want in [(12.37, 13), (23.66, 24), (21.78, 22), (43.79, 44), (4.81, 5), (6.71, 7)]:
+        assert ref.qs_round(x) == want
+    assert ref.qs_round(9.90) == 10 and ref.qs_round(12.1) == 12 and ref.qs_round(12.25) == 13
     values = {"a": 40, "b": 20, "c": 12, "d": 10, "e": 5, "f": 3, "g": 1}
-    upper = [40, 20]  # at or above the overall mean of 13
-    m, s = statistics.fmean(upper), statistics.stdev(upper)  # 30, 14.1
-    assert m <= 40 < m + s
-    # "a" is tier 3; "b" is above 13 but below the upper group's mean of 30, so untiered
-    assert ref.sd_tiers(values) == {k: (3 if k == "a" else None) for k in values}
-    spread = {"a": 100, "b": 10, "c": 10, "d": 10, "e": 10, "f": 10}
-    assert ref.sd_tiers(spread)["a"] == 3  # alone above the mean: s = 0, so tier 3
+    assert statistics.fmean(values.values()) == 13  # start 13
+    assert ref.qs_round(statistics.stdev(values.values())) == 14  # 13.52 -> step 14
+    # tier 3: 13..27, tier 2: 28..42, tier 1: 43+
+    assert ref.sd_tiers(values) == {
+        "a": 2,
+        "b": 3,
+        "c": None,
+        "d": None,
+        "e": None,
+        "f": None,
+        "g": None,
+    }
+    # one clear outlier: mean 22.86 -> 23, SD 34.0 -> 34, tier 1 from 23 + 68 + 2 = 93
+    outlier = {"a": 100, **{k: 10 for k in "bcdefg"}}
+    assert ref.sd_tiers(outlier) == {"a": 1, **{k: None for k in "bcdefg"}}
     assert ref.composite_tier([1, None, 3, None]) == pytest.approx(3.0)

@@ -166,9 +166,11 @@ Preliminaries, so MTGO's average is about 1.75 points per scoring result.
 
 `meta_power` gives, per week and per month and per platform: `population` (scoring results),
 `share`, `power` (sum of points), `avg_points`, `baseline` (the period's overall average) and
-`outperform = avg_points - baseline`, plus SD tiers. Tiers use the archetypes at or above the mean
-population (or power): with that group's mean m and sample SD s, tier 1 is above m + 2s, tier 2
-above m + s, tier 3 at least m. `meta_tiers` averages the MTGO and paper population and power
+`outperform = avg_points - baseline`, plus SD tiers in Quiet Speculation's style: the mean and
+sample SD of population (or power) over all named archetypes, rounded to whole numbers (up unless
+the decimal is below .20), give `start` and `step`. Tier 3 runs from start to start + step, tier 2
+for the next step, and tier 1 above that. Paper scores the Top 8 only, unlike Quiet Speculation,
+because our paper sources list every deck. `meta_tiers` averages the MTGO and paper population and power
 tiers into `composite_tier`, a missing tier counting as 4.
 
 ## The sleeper math

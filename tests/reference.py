@@ -166,17 +166,28 @@ def finish_points(
     return 1 if n <= 32 else 2 if n <= 128 else 3 if n <= 512 else 4
 
 
+def qs_round(x: float) -> int:
+    """D28: round up unless the decimal part is below .20 (Quiet Speculation's rule)."""
+    whole = math.floor(x)
+    return whole if x - whole < 0.2 else whole + 1
+
+
 def sd_tiers(values: dict[str, float]) -> dict[str, int | None]:
-    """D28: tier 1/2/3 (None = untiered) from the mean and sample SD of the archetypes at or
-    above the overall mean."""
-    overall = statistics.fmean(values.values())
-    upper = [v for v in values.values() if v >= overall]
-    m = statistics.fmean(upper)
-    s = statistics.stdev(upper) if len(upper) > 1 else 0.0
-    return {
-        k: 1 if v > m + 2 * s else 2 if v > m + s else 3 if v >= m else None
-        for k, v in values.items()
-    }
+    """D28: tiers from the mean and sample SD over all values, as whole-number cut-offs.
+    start = qs_round(mean), step = qs_round(sd): tier 3 is start..start+step, tier 2 the next
+    step (from start+step+1), tier 1 from start+2*step+2; below start is untiered (None)."""
+    vals = list(values.values())
+    start = qs_round(statistics.fmean(vals))
+    step = qs_round(statistics.stdev(vals)) if len(vals) > 1 else 0
+
+    def tier(v):
+        if v >= start + 2 * step + 2:
+            return 1
+        if v >= start + step + 1:
+            return 2
+        return 3 if v >= start else None
+
+    return {k: tier(v) for k, v in values.items()}
 
 
 def composite_tier(tiers: list[int | None]) -> float:

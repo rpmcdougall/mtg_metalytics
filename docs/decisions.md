@@ -385,8 +385,7 @@ with published reports.
   - MTGO Preliminary: 3/4/5 wins = 1/2/3. **The cache has no Preliminaries** (none in 12 months),
     so the rule is ready but scores nothing yet.
   - Paper: only the **Top 8** score, by field size: <=32 = 1, 33-128 = 2, 129-512 = 3, 512+ = 4,
-    Pro Tour = 5 (name contains "Pro Tour"). Scoring every paper deck would swamp MTGO, and
-    finish-based reports score top finishes.
+    Pro Tour = 5 (name contains "Pro Tour"). See below for why this differs from QS.
   - MTGO League 5-0s score 0 and are left out unless `include_leagues = 1` (then 1 point each):
     Wizards picks which 5-0 lists get published.
 - **Metrics** (`meta_power`, per week and per month, per platform, over `history_window_days`):
@@ -394,8 +393,17 @@ with published reports.
   avg_points = power / population, baseline = all power / all population, outperform =
   avg_points - baseline (the finish-based sleeper signal: high avg_points on low population).
   Unknown decks count in totals and baseline but get no tier.
-- **SD tiers:** per (period, platform), take the archetypes whose population is at or above the
-  mean over all archetypes; over that group compute mean m and sample SD s. Tier 1 > m + 2s,
-  tier 2 > m + s, tier 3 >= m, otherwise untiered. Same for power. `meta_tiers` averages the MTGO
-  population, MTGO power, paper population and paper power tiers, counting a missing tier as 4.
+- **SD tiers** (Quiet Speculation's method, checked against its November 2026 article): per
+  (period, platform), the mean and sample SD of population (or power) over **all named
+  archetypes**, each rounded to a whole number (up, unless the decimal is below .20). With
+  start = rounded mean and step = rounded SD: tier 3 is start to start + step, tier 2 the next
+  step, tier 1 from start + 2*step + 2; below start is untiered. QS removes unspecified "outliers"
+  before the statistics; we don't. QS tiers ~120 distinct decks, we ~32 archetypes plus Unknown,
+  so our mean is higher and fewer archetypes make the list.
+- **Paper differs from QS on purpose:** QS gives every *reported* paper deck size-based points,
+  because its sources mostly report only top finishes. Ours list every deck of large events, so
+  scoring all of them would swamp MTGO; we score the paper Top 8 only.
+- **Composite:** `meta_tiers` averages the MTGO population, MTGO power, paper population and paper
+  power tiers, counting a missing tier as 4 (the same as QS's average of the MTGO and paper
+  averages).
 - New tables only; no existing column or metric changes.
