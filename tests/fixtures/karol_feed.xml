@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+<title>Synthetic test feed (layout of Karol's weekly MTGO Modern Breakdown; made-up numbers and text)</title>
+<item>
+<title><![CDATA[MTGO Modern Breakdown: test week 49]]></title>
+<link>https://example.substack.com/p/week-49</link>
+<pubDate>Tue, 08 Dec 2026 13:07:53 GMT</pubDate>
+<content:encoded><![CDATA[<p>Intro text.</p>
+<p><strong>Aggro</strong></p>
+<p><strong>Aggro (archetype) | Aggro | Weekly change: stable</strong> | <strong>Share of Challenge Top 32:</strong> 35% | <strong>Change vs last week:</strong> +0.4 pp, within normal variation | <strong>Event presence:</strong> 12/12 | <strong>Top 8 lists:</strong> 34 | <strong>Trophies:</strong> 4 | <strong>Pilots:</strong> 86</p>
+<p><strong>Pilot moves, week 48 to 49:</strong> stayed 28 | new in Top 32: 20 |</p>
+<p><strong>Energy</strong></p>
+<p><strong>Energy | Aggro | Weekly change: stable</strong> | <strong>Share of Challenge Top 32:</strong> 13% | <strong>Change vs last week:</strong> &#8722;0.5 pp, within normal variation | <strong>Event presence:</strong> 12/12 | <strong>Top 8 lists:</strong> 8 | <strong>Trophies:</strong> 0 | <strong>Pilots:</strong> 30</p>
+<p>Some prose about Energy.</p>
+<p><strong>Card changes, October to November:</strong></p>
+<ul><li><p>· Prismatic Ending (sideboard): up from 12% to 42% of lists.</p></li>
+<li><p>· Blood Moon: down from 59% to 31% of lists.</p></li>
+<li><p>· Grafdigger&#8217;s Cage (main deck): down from 66% to 31% of lists.</p></li></ul>
+<p><strong>Tron</strong></p>
+<p><strong>Tron | Ramp | Weekly change: stable</strong> | <strong>Share of Challenge Top 32:</strong> 6% | <strong>Change vs last week:</strong> +2.1 pp, within normal variation | <strong>Event presence:</strong> 8/12 | <strong>Top 8 lists:</strong> 6 | <strong>Trophies:</strong> 0 | <strong>Pilots:</strong> 15</p>
+<p><strong>Card changes:</strong> none reported</p>
+<p><strong>Mystery Deck</strong></p>
+<p><strong>Mystery Deck | Combo | Weekly change: not tested</strong> | <strong>Share of Challenge Top 32:</strong> 1% | <strong>Change vs last week:</strong> +0.7 pp, not tested | <strong>Event presence:</strong> 4/12 | <strong>Top 8 lists:</strong> 0 | <strong>Trophies:</strong> 0 | <strong>Pilots:</strong> 5</p>
+<p>Some prose.</p>
+<p><strong>Card changes, October to November:</strong></p>
+<ul><li><p>· Stormchaser&#8217;s Talent fell from 34% to 3% of lists between October and November.</p></li></ul>
+<p><strong>Card changes in other decks</strong></p>
+<ul><li><p>· Goryo&#8217;s Vengeance: Clarion Conqueror (sideboard) dropped from 66% to 22% of lists.</p></li>
+<li><p>· Birthing Ritual: two pilots added Break the Ice to their sideboards this week.</p></li></ul>
+<p><em>A chart caption.</em></p>
+<p><strong>On the Radar</strong></p>
+<ul><li><p>· Esper Ketra: 13 lists this week, plus one trophy.</p></li>
+<li><p>· Rogue and unclassified decks are down to 2%, below the 5% level.</p></li></ul>
+<p>Summary prose.</p>]]></content:encoded>
+</item>
+<item>
+<title><![CDATA[A post that is not a breakdown]]></title>
+<link>https://example.substack.com/p/other</link>
+<pubDate>Fri, 04 Dec 2026 10:00:00 GMT</pubDate>
+<content:encoded><![CDATA[<p>Energy | Aggro | Share of Challenge Top 32: 99% | Pilots: 1</p>]]></content:encoded>
+</item>
+<item>
+<title><![CDATA[MTGO Modern Breakdown: an older layout]]></title>
+<link>https://example.substack.com/p/old</link>
+<pubDate>Tue, 06 Oct 2026 21:08:55 GMT</pubDate>
+<content:encoded><![CDATA[<p>Energy is at 12% this week.</p>]]></content:encoded>
+</item>
+</channel>
+</rss>
