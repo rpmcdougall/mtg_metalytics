@@ -7,7 +7,8 @@ meta that still post strong win rates against the most-played decks.
 > required wherever this data or anything derived from it is shown). Paper events from
 > [Melee.gg](https://melee.gg) and online events from [MTGO](https://www.mtgo.com/decklists), via the
 > community [MTGODecklistCache](https://github.com/Jiliac/MTGODecklistCache) (Jiliac fork).
-> Card colours from [Scryfall](https://scryfall.com) bulk data. Weekly MTGO share comparison against
+> Card colours from [Scryfall](https://scryfall.com) bulk data. Archetype rules cross-checked against
+> [MTGOFormatData](https://github.com/Badaro/MTGOFormatData) (MIT). Weekly MTGO share comparison against
 > [Karol Małota's MTGO Modern Breakdown](https://tribalflamesinyourface.substack.com) (numbers only).
 > Personal, non-commercial use: only aggregates are published (D15).
 

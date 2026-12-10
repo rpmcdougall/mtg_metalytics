@@ -437,3 +437,31 @@ shares with a published weekly report, both to sanity-check the pipeline and as 
   Options for the owner: run `metalytics reports` from a home machine or a cloud session against
   MotherDuck, or ask the author for another feed.
 - New tables only; no existing column or metric changes.
+
+### D30: Reconcile archetype rules against MTGOFormatData
+**Status:** accepted (owner asked to "reconcile deck types", 2026-12-10). New names are
+`name_status = likely` until the owner confirms them.
+- **Reference:** [Badaro/MTGOFormatData](https://github.com/Badaro/MTGOFormatData) (MIT; the
+  Modern folder is maintained by Jiliac, 134 archetypes, last commit 2026-11-23), the archetype
+  definitions behind MTGOArchetypeParser. A research script (not committed) re-implemented its
+  condition types (InMainboard, OneOrMore..., DoesNotContain...) and fallbacks, classified our
+  35k decks from the last 180 days, and cross-tabbed its labels against ours.
+- **Findings:** most of our archetypes match one of theirs at 95-100%. Exceptions:
+  - Our **Esper Blink** was a catch-all: 43% Goryo's Vengeance, 40% Blink, 7% Energy.
+  - **Jeskai Energy** lists with Ephemerate + Solitude fell into Esper Blink (Esper Blink's rule
+    had a lower priority number than Boros Energy's).
+  - 3.3k Unknown decks included Neobrand, Samwise, Hollow One, Cosmogoyf Fling, Mill, Merfolk,
+    Phoenix and Indomitable Creativity, all with clean signature cards.
+  - Their Ponza rule (two land-destruction spells) covers about a third of our Azorius Control
+    (Karol's "Prison", built around Erode); left as is.
+  - They have no Moonshadow rule yet (newer deck), so ours stays.
+- **Changes:** Goryo's Vengeance (priority 107) and Boros Energy (moved to 109) now come ahead of
+  Esper Blink (110). Eight archetypes ported from their conditions (priorities 180-194, after
+  every older rule, so a deck an older rule claims keeps its label). Each agrees with their label
+  on 99-100% of the decks it takes.
+- **Effect:** 180-day Unknown 9.5% -> 4.2% (12 months: 4.7%). The Karol comparison (D29) no
+  longer flags any deck: Blink +0.5 / +1.7 pts, Energy -0.1 / +0.5, Goryo +0.1. No sleeper label
+  changes.
+- **Not adopted:** their full rule set as our classifier. Our seed can't express
+  DoesNotContain, and their generic Control / Wizards / Midrange rules depend on it. Revisit if
+  the owner wants their names wholesale.
