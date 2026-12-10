@@ -176,6 +176,14 @@ CHECKS: list[Check] = [
         "rules (tuned on recent lists) miss older months - 'faded' signals there are weak",
     ),
     Check(
+        "all: sideboard card rows",
+        "warn",
+        "any",
+        "select count(*) from marts.sideboard_cards",
+        "> 0",
+        "no sideboard cards parsed - check the 'side' board in staging decklists (D26)",
+    ),
+    Check(
         "all: matchup pairs with data",
         "warn",
         "any",

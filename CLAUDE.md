@@ -62,6 +62,8 @@ Link to these; don't restate them in new docs.
 | `marts.meta_share` | 1 / week / archetype | `field_platform` only (default paper, D17); MTGO Leagues excluded unless `include_leagues=1` |
 | `marts.matchup_matrix` | 1 / (archetype, opponent) directed pair | symmetric; no mirrors, no Unknown; sources pooled; `win_rate_shrunk`/`_var`, `prior_k` (D22) |
 | `marts.sleeper_score` | 1 / archetype | EV, ev_top6 + `_se`/`_lb`/`_ub` (D18), projection, coverage, is_sleeper, `field_platform`, `post_ban_field`, `banned_card_pct` (D20), `sleeper_label`, `ev_proj_top6`, share trend and peak (D21), `name_status` (D25) |
+| `marts.sideboard_cards` | 1 / archetype (or `All decks`) / sideboard card | 90-day play rate, copies, recent vs prior (D26) |
+| `marts.sideboard_matchup_lift` | 1 / archetype / opponent / sideboard card | win rate with vs without the card; **correlational** (D26) |
 | `marts.meta_share_monthly` | 1 / platform / month / archetype | weighted monthly share over 12 months; `is_reliable` (≥ `min_month_decks`); history keeps banned-out decks |
 | `marts.meta_share_by_platform` | 1 / platform / archetype | platform ∈ paper, mtgo, all; window share; shows the MTGO top-32 skew |
 

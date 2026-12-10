@@ -61,6 +61,8 @@ flowchart LR
     INT_A --> SS[sleeper_score]
     MM --> SS
     SS --> CLI["metalytics report<br/>step log + job summary"]
+    INT_A --> SB[sideboard_cards]
+    INT_M --> SBL[sideboard_matchup_lift]
 ```
 
 | Layer | Schema | What it holds |
@@ -69,7 +71,7 @@ flowchart LR
 | seeds | `seeds` | `archetype_rules` from `seeds/archetype_rules.csv` |
 | staging | `staging` | one set per source, same shapes: `stg_<source>__tournaments`, `__standings`, `__decklists` (one row per card per deck per board), `__matches` (one row per player per match) |
 | intermediate | `intermediate` | `int_tournaments` / `int_standings` / `int_decklists` / `int_matches` (sources unioned; `source`, `site`, `platform` paper/mtgo, `event_type`), `int_deck_archetypes`, `int_archetype_matches` |
-| marts | `marts` | `meta_share`, `matchup_matrix` (sources pooled), `sleeper_score`, `meta_share_by_platform` (paper vs MTGO vs all), `meta_share_monthly` (12-month history, D21) |
+| marts | `marts` | `meta_share`, `matchup_matrix` (sources pooled), `sleeper_score`, `meta_share_by_platform` (paper vs MTGO vs all), `meta_share_monthly` (12-month history, D21), `sideboard_cards` and `sideboard_matchup_lift` (D26) |
 
 **Source coverage (measured Nov 2026):** TopDeck shows about 5–11% of decklists publicly, so
 only about 1% of its matches have both decks known. Melee events in the cache have essentially
@@ -116,6 +118,20 @@ schema (`macros/generate_schema_name.sql`). Model variable defaults live in the 
 - `name_status` is `confirmed` or `likely` (D25), with one value per archetype. A likely name was
   inferred from card profiles and hasn't been confirmed. It surfaces as `sleeper_score.name_status`,
   and the report marks those archetypes with `?`.
+
+## Sideboards (D26)
+
+- **`sideboard_cards`**: one row per archetype and sideboard card, over the last 90 days
+  (`sideboard_window_days`) on all platforms. Columns: `play_rate` (share of the archetype's
+  decks boarding the card), `avg_copies`, and `play_rate_recent` (last 28 days) vs
+  `play_rate_prior`. `All decks` rows give the field-wide view.
+- **`sideboard_matchup_lift`**: for an archetype against one opponent, the mean match score
+  when the card was in the sideboard vs when it wasn't (`lift`). `lift_se` is
+  √(Var_with + Var_without), and the bounds are `lift ∓ confidence_z·lift_se`. Each side needs
+  at least 20 matches (`sideboard_min_matches`). **This is correlation, not cause**: a card's
+  lists also differ in pilot, era and the rest of the 75. Matches by one pilot aren't
+  independent, and with thousands of comparisons about half the rows with `lift_lb > 0` are
+  chance. Treat it as a list of candidates to test.
 
 ## The sleeper math
 

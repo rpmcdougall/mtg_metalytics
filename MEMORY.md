@@ -7,7 +7,7 @@ _Last updated: 2026-12-03_
 
 ## State
 - Pipeline live with two sources (TopDeck API + MTGODecklistCache), daily ingest 09:17 UTC,
-  MotherDuck, `check` gate. PRs #1–#28; decisions D01–D25. See
+  MotherDuck, `check` gate. PRs #1–#30; decisions D01–D26. See
   `memory/checkpoint-2026-12-01-sleeper-redesign.md` for this session's detail.
 - Marts: field = paper-only (D17), event- and week-capped shares (D19); matchups pooled; ev_top6
   with 95% bands and is_sleeper needing LB > 50% (D18).
@@ -35,6 +35,12 @@ _Last updated: 2026-12-03_
    PR #27: Tron-land Eldrazi builds -> Colorless Tron (owner). PR #28: D25 `name_status`
    (confirmed/likely) seed column -> `sleeper_score.name_status`; report marks likely with `?`.
    Dive `?` marker for likely names: PR #29 (2026-12-10, after daily ingests built the column).
+0b. **Sideboard finder (D26, 2026-12-10, owner chose "profile + matchup lift" in a new Dive):**
+   PR #30 adds `marts.sideboard_cards` (90-day play rates per archetype + `All decks`) and
+   `marts.sideboard_matchup_lift` (with/without-card win rate vs an opponent; correlational,
+   ~half of lift_lb>0 rows are chance). **Next: the "Sideboard Finder" Dive** (PR after #30 has
+   been built in MotherDuck by an ingest, same deploy-order rule as D25). Later: Scryfall colour
+   seed for cross-archetype colour filtering; shrink lifts.
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
    The owner tracks A/B tier manually.
 2. **Phases 1–4 done** (D20–D23). Phase 4: Dive "Modern Sleeper Finder" in `dives/sleeper-finder/`,
