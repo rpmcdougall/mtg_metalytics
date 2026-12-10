@@ -192,3 +192,85 @@ models:
         description: All public decks that month on that platform.
       - name: is_reliable
         description: month_decks >= `min_month_decks`; only reliable months count for peaks.
+
+  - name: sideboard_cards
+    description: |
+      What each archetype's players board (D26): one row per (archetype, sideboard card) over the
+      last `sideboard_window_days` (90), all platforms. `archetype = 'All decks'` gives
+      field-wide rates (Unknown included). Cards need `sideboard_min_decks` decks.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [archetype, card_key]
+    columns:
+      - name: archetype
+        description: "{{ doc('archetype') }} Or `All decks`."
+        data_tests: [not_null]
+      - name: card_key
+        description: "{{ doc('card_key') }}"
+        data_tests: [not_null]
+      - name: card_name
+        description: Card name as published.
+      - name: decks
+        description: The archetype's public decks in the window.
+      - name: decks_with_card
+        description: Decks with at least one copy in the sideboard.
+      - name: play_rate
+        description: decks_with_card / decks.
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: avg_copies
+        description: Mean sideboard copies among decks that run the card.
+      - name: play_rate_recent
+        description: Play rate over the last `sideboard_recent_days` (28).
+      - name: play_rate_prior
+        description: Play rate over the rest of the window (NULL if that part has no decks).
+      - name: play_rate_change
+        description: play_rate_recent - play_rate_prior; positive = being adopted.
+
+  - name: sideboard_matchup_lift
+    description: |
+      Does an archetype do better against an opponent when a card is in its sideboard? (D26)
+      One row per (archetype, opponent, card) over `matchup_window_days` (180), from the
+      archetype's seat; no mirrors, no Unknown. **Correlation, not cause**: lists that run a card
+      differ in other ways too, and about half the rows with lift_lb > 0 are chance (many
+      comparisons). Rows need `sideboard_min_matches` matches with and without the card.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [archetype, opponent_archetype, card_key]
+    columns:
+      - name: archetype
+        description: "{{ doc('archetype') }}"
+        data_tests: [not_null]
+      - name: opponent_archetype
+        description: The opponent's archetype.
+        data_tests: [not_null]
+      - name: card_key
+        description: "{{ doc('card_key') }}"
+        data_tests: [not_null]
+      - name: card_name
+        description: Card name as published.
+      - name: matches_with
+        description: Matches where the archetype's deck boarded the card.
+      - name: matches_without
+        description: Matches where it didn't.
+      - name: win_rate_with
+        description: Mean match score (1 / 0.5 / 0) with the card.
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: win_rate_without
+        description: Mean match score without the card.
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: lift
+        description: win_rate_with - win_rate_without.
+      - name: lift_se
+        description: sqrt(Var_with + Var_without), per-match score variance / n (D18).
+      - name: lift_lb
+        description: lift - confidence_z * lift_se.
+      - name: lift_ub
+        description: lift + confidence_z * lift_se.

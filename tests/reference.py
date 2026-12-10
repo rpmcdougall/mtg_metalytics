@@ -94,3 +94,17 @@ def empirical_k(pairs, min_n=10, lo=2.0, hi=500.0, fallback=40.0) -> float:
     noise = sum(p * (1 - p) / n for p, n in ps) / len(ps)
     tau2 = max(observed - noise, 1e-6)
     return min(hi, max(lo, 0.25 / tau2 - 1))
+
+
+def mean_score_var(scores: list[float]) -> tuple[float, float]:
+    """(mean, variance of the mean) for match scores 1 / 0.5 / 0 (population variance / n)."""
+    return statistics.fmean(scores), statistics.pvariance(scores) / len(scores)
+
+
+def sideboard_lift(with_card: list[float], without: list[float], z: float = Z):
+    """D26: (lift, se, lb, ub) of the mean match score with vs without a sideboard card."""
+    p1, v1 = mean_score_var(with_card)
+    p0, v0 = mean_score_var(without)
+    se = math.sqrt(v1 + v0)
+    lift = p1 - p0
+    return lift, se, lift - z * se, lift + z * se

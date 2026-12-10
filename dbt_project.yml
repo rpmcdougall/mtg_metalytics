@@ -74,3 +74,8 @@ vars:
   rising_max_share: 0.05
   rising_min_growth: 1.5
   rising_recent_days: 28
+  # sideboards (D26)
+  sideboard_window_days: 90  # play rates: what people board now
+  sideboard_recent_days: 28  # play_rate_recent vs the rest of the window
+  sideboard_min_decks: 5     # a card needs this many decks (in the archetype) to be listed
+  sideboard_min_matches: 20  # lift needs this many matches both with and without the card
