@@ -1,7 +1,10 @@
 """Card colours from Scryfall (D27): the seed writer, int_card_colors and archetype_colors."""
 
+import csv
 import gzip
 import json
+import re
+from pathlib import Path
 
 import httpx
 import pytest
@@ -200,3 +203,47 @@ def test_archetype_colors_match_reference(con):
     assert (row["decks"], row["colors"]) == (4, colors) == (4, "UR")
     for c in "WUBRG":
         assert row[f"share_{c.lower()}"] == pytest.approx(shares[c])
+
+
+# --- card_key normalisation (macros/card_key.sql) ------------------------------------------------
+
+MACRO = Path(__file__).parents[1] / "macros" / "card_key.sql"
+SEED = Path(__file__).parents[1] / "seeds" / "card_colors.csv"
+
+
+def test_single_slash_card_names_are_listed_in_the_macro():
+    """A Scryfall refresh that adds a name with a '/' outside ' // ' must extend SLASH_NAMES, or
+    staging would cut it at the slash as if it were a split card."""
+    listed = set(
+        re.findall(r"'([^']+)'", re.search(r"SLASH_NAMES = \[(.*?)\]", MACRO.read_text())[1])
+    )
+    with SEED.open(encoding="utf-8") as fh:
+        slashed = {
+            r["card_key"] for r in csv.DictReader(fh) if "/" in r["card_name"].replace(" // ", "")
+        }
+    assert slashed == listed
+
+
+def test_card_key_treats_single_slash_as_split(con):
+    """'Wear/Tear' and 'Wear // Tear' share a key; listed slash names keep theirs. Checked through
+    int_archetype_status: a rule card counts as banned only if its key equals the banlist's."""
+    con.execute("create schema if not exists seeds")
+    con.execute(
+        "create or replace table seeds.archetype_rules as select * from (values"
+        " ('Split A', 'a', 'Wear/Tear', 1, 10, 'confirmed', ''),"
+        " ('Split B', 'a', 'Fire // Ice', 1, 10, 'confirmed', ''),"
+        " ('Choco', 'a', 'Summon: Choco/Mog', 1, 10, 'confirmed', ''),"
+        " ('Other', 'a', 'Lightning Bolt', 1, 10, 'confirmed', '')"
+        ") t(archetype, variant, card_name, min_copies, priority, name_status, notes)"
+    )
+    con.execute(
+        "create or replace table seeds.banlist as select * from (values"
+        " ('Wear // Tear', date '2026-01-01', ''), ('Fire/Ice', date '2026-01-01', ''),"
+        " ('Summon: Choco', date '2026-01-01', '')"
+        ") t(card_name, banned_on, notes)"
+    )
+    dbt_run(con, FIXTURE_VARS, select=["int_archetype_status"])
+    dead = {
+        r["archetype"]: r["is_dead"] for r in rows(con, "from intermediate.int_archetype_status")
+    }
+    assert dead == {"Split A": True, "Split B": True, "Choco": False, "Other": False}
