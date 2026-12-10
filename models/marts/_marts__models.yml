@@ -305,3 +305,83 @@ models:
         description: Share of decks whose mainboard needs red.
       - name: share_g
         description: Share of decks whose mainboard needs green.
+
+  - name: meta_power
+    description: |
+      Finish-based meta metrics (D28): one row per (period_grain, period_start, platform,
+      archetype); period_grain week or month, platform mtgo or paper, over
+      `history_window_days`. Only scoring results (int_deck_points.points > 0) count.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [period_grain, period_start, platform, archetype]
+      - sums_to_one:
+          arguments:
+            column_name: share
+            group_by: [period_grain, period_start, platform]
+    columns:
+      - name: period_grain
+        description: week or month.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [week, month]
+      - name: period_start
+        description: First day of the week (Monday) or month.
+      - name: platform
+        description: mtgo or paper.
+      - name: archetype
+        description: "{{ doc('archetype') }}"
+      - name: population
+        description: Scoring results of this archetype in the period.
+      - name: share
+        description: population / all scoring results in the period and platform.
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: power
+        description: Sum of finish points.
+      - name: avg_points
+        description: power / population.
+      - name: baseline
+        description: All power / all population in the period and platform.
+      - name: outperform
+        description: avg_points - baseline. High on low population is the finish-based sleeper signal.
+      - name: pop_tier
+        description: >
+          1/2/3 from the mean m and sample SD s of the archetypes at or above the period's mean
+          population: 1 > m + 2s, 2 > m + s, 3 >= m; NULL = untiered (always for Unknown).
+      - name: power_tier
+        description: The same tiering on power.
+      - name: period_population
+        description: All scoring results in the period and platform.
+
+  - name: meta_tiers
+    description: |
+      Composite tier per named archetype (D28): one row per (period_grain, period_start,
+      archetype). Mean of the MTGO population, MTGO power, paper population and paper power
+      tiers, a missing tier counting as 4. Lower is better.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [period_grain, period_start, archetype]
+    columns:
+      - name: period_grain
+        description: week or month.
+      - name: period_start
+        description: First day of the week or month.
+      - name: archetype
+        description: "{{ doc('archetype') }}"
+      - name: mtgo_pop_tier
+        description: meta_power.pop_tier on MTGO.
+      - name: mtgo_power_tier
+        description: meta_power.power_tier on MTGO.
+      - name: paper_pop_tier
+        description: meta_power.pop_tier on paper.
+      - name: paper_power_tier
+        description: meta_power.power_tier on paper.
+      - name: composite_tier
+        description: Mean of the four tiers, missing = 4 (1.0 best, 4.0 untiered everywhere).
+        data_tests:
+          - between:
+              arguments: {min_value: 1, max_value: 4}
