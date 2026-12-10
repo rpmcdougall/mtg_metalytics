@@ -7,7 +7,7 @@ _Last updated: 2026-12-10_
 
 ## State
 - Pipeline live with two sources (TopDeck API + MTGODecklistCache), daily ingest 09:17 UTC,
-  MotherDuck, `check` gate. PRs #1–#35; decisions D01–D28. See
+  MotherDuck, `check` gate. PRs #1–#36; decisions D01–D29. See
   `memory/checkpoint-2026-12-01-sleeper-redesign.md` for this session's detail.
 - Marts: field = paper-only (D17), event- and week-capped shares (D19); matchups pooled; ev_top6
   with 95% bands and is_sleeper needing LB > 50% (D18).
@@ -54,11 +54,15 @@ _Last updated: 2026-12-10_
    Speculation. Tiers follow QS's article (mean/SD over all named archetypes, whole-number
    cut-offs); paper scores Top 8 only, unlike QS. QS splits decks finer than us (its Esper Blink
    1.4% vs our 8.3%; Weapons Manufacturing, Goryo Blink): the comparison view should flag these.
-   quietspeculation.com is allowed in the `mtg_metalytics` cloud environment. Next steps, in order: ext_report /
-   ext_deck_stat / deck_alias + Karol Substack RSS parser (Actions, Tuesdays) + comparison view;
-   pilots / event presence / WoW change / card changes; MTGOFormatData reference classifier (MIT,
-   134 Modern archetypes, metas.json eras); rules_version stamp; QS parser. Dropped: mtgdecks.net
-   scrape, Haiku pass. Gaps: cache has Challenge top 32 only (no size bonus) and no Prelims.
+   quietspeculation.com and tribalflamesinyourface.substack.com are allowed in the
+   `mtg_metalytics` cloud environment. PR #36 = step 2 (D29): `metalytics reports` lands Karol's
+   weekly breakdown (RSS, numbers only, robots.txt + conditional GET, hash skip) into raw.ext_*;
+   runs in daily-ingest. `seeds/deck_alias.csv` + `marts.ext_share_comparison` (flag |gap| > 2).
+   Nov: most decks within 1-2 pts of Karol; Esper Blink +5..+9 (we include Goryo Blink), Boros
+   Energy -3 (unexplained yet). Only posts from late Oct 2026 have the parseable layout. Next:
+   step 3 pilots / event presence / WoW change / card changes; MTGOFormatData reference
+   classifier (MIT, 134 Modern archetypes, metas.json eras); rules_version stamp; QS parser.
+   Dropped: mtgdecks.net scrape, Haiku pass. Gaps: cache has Challenge top 32 only, no Prelims.
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
    The owner tracks A/B tier manually.
 2. **Phases 1–4 done** (D20–D23). Phase 4: Dive "Modern Sleeper Finder" in `dives/sleeper-finder/`,
