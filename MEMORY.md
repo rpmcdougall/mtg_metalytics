@@ -50,8 +50,11 @@ _Last updated: 2026-12-10_
 0d. **Multi-source plan (2026-12-10).** Owner's Go-app prompt mapped onto this repo (ingest stays
    here; the Go app reads the marts). PR #35 = step 1: D28 finish points (`int_deck_points`),
    `meta_power` (week/month x platform: population, share, power, avg_points, baseline,
-   outperform, SD tiers), `meta_tiers` (composite). **Checkpoint:** Nov MTGO shares within ~1.1 pts
-   of Quiet Speculation; owner to review before merge. Next steps, in order: ext_report /
+   outperform, SD tiers), `meta_tiers` (composite). Nov MTGO shares within ~1.1 pts of Quiet
+   Speculation. Tiers follow QS's article (mean/SD over all named archetypes, whole-number
+   cut-offs); paper scores Top 8 only, unlike QS. QS splits decks finer than us (its Esper Blink
+   1.4% vs our 8.3%; Weapons Manufacturing, Goryo Blink): the comparison view should flag these.
+   quietspeculation.com is allowed in the `mtg_metalytics` cloud environment. Next steps, in order: ext_report /
    ext_deck_stat / deck_alias + Karol Substack RSS parser (Actions, Tuesdays) + comparison view;
    pilots / event presence / WoW change / card changes; MTGOFormatData reference classifier (MIT,
    134 Modern archetypes, metas.json eras); rules_version stamp; QS parser. Dropped: mtgdecks.net
