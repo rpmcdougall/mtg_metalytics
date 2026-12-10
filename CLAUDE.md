@@ -51,7 +51,7 @@ Link to these; don't restate them in new docs.
 | `raw.cache_tournaments` | 1 row / cache file path | Modern files only; `tournament_id` = `'<site>/<YYYY>/<MM>/<DD>/<slug>'` |
 | `staging.stg_<source>__tournaments` | 1 / tournament | `<source>` = `topdeck` or `decklistcache`; same shapes |
 | `staging.stg_<source>__standings` | 1 / player / tournament | `player_key` = TopDeck id (else name), or the display name in the cache (repeat League runs `name #2`; names shared by two people dropped) |
-| `staging.stg_<source>__decklists` | 1 / card / board / deck | `card_key` = lower-cased front face |
+| `staging.stg_<source>__decklists` | 1 / card / board / deck | `card_key` = lower-cased front face via `macros/card_key.sql` (`Wear/Tear` = `Wear // Tear`) |
 | `staging.stg_<source>__matches` | 1 / player / match | **each match appears twice**, once per seat; byes and unfinished tables dropped. The cache lists most draws twice in the file; staging keeps one |
 | `staging.stg_decklistcache__decks` / `__ambiguous_players` | 1 / deck; 1 / ambiguous name / event | resolve cache player keys for standings, decklists and matches |
 | `intermediate.int_tournaments` / `int_standings` / `int_decklists` / `int_matches` | as above | `union all` of the sources; `source` (ingest system), `site`, `platform` paper/mtgo, `event_type` |
