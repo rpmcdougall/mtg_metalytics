@@ -7,7 +7,7 @@ _Last updated: 2026-12-10_
 
 ## State
 - Pipeline live with two sources (TopDeck API + MTGODecklistCache), daily ingest 09:17 UTC,
-  MotherDuck, `check` gate. PRs #1–#36; decisions D01–D29. Latest checkpoint:
+  MotherDuck, `check` gate. PRs #1–#38; decisions D01–D30. Latest checkpoint:
   `memory/checkpoint-2026-12-10-multisource.md`.
 - Marts: field = paper-only (D17), event- and week-capped shares (D19); matchups pooled; ev_top6
   with 95% bands and is_sleeper needing LB > 50% (D18).
@@ -32,10 +32,12 @@ _Last updated: 2026-12-10_
    `metalytics refresh-card-colors`), `meta_power` / `meta_tiers` (D28, QS-style points and
    tiers), `ext_share_comparison` (D29, Karol's weekly breakdown). Dives: Sleeper Finder (owner
    confirmed it renders) and Sideboard Finder with colour filter (not yet seen rendering).
-0c. **Archetype rules:** 11 archetypes added 2026-12-03/10 (Unknown 17.4% -> 9.9% over 12
-   months); new names are `name_status = likely` until the owner confirms. Open QA from D29:
-   our Esper Blink is +5..+9 pts over Karol's Blink (we include Goryo Blink); Boros Energy -3
-   unexplained; Goryo's Vengeance has no rule of ours.
+0c. **Archetype rules:** 11 archetypes added 2026-12-03/10, then D30 (PR #38) reconciled them
+   with MTGOFormatData: Goryo's Vengeance split out of Esper Blink, Jeskai Energy lists moved to
+   Boros Energy, 8 ported archetypes (Neobrand, Samwise, Hollow One, Cosmogoyf Fling, Mill,
+   Merfolk, Izzet Phoenix, Creativity). 180-day Unknown 9.5% -> 4.2%; the Karol comparison flags
+   nothing now. New names are `likely` until the owner confirms. Remaining Unknown: generic
+   Control / Wizards (needs DoesNotContain). Open: is Azorius Control really "Prison" (Erode)?
 0d. **Cloud environment `mtg_metalytics`** allows api.scryfall.com, data.scryfall.io,
    quietspeculation.com and tribalflamesinyourface.substack.com (owner-approved 2026-12-10).
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
