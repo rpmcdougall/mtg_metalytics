@@ -3,18 +3,18 @@
 Current state and next steps. Keep under 200 lines; move stale items to `memory/history.md`.
 Rules live in `CLAUDE.md`, rationale in `docs/decisions.md`.
 
-_Last updated: 2026-12-03_
+_Last updated: 2026-12-10_
 
 ## State
 - Pipeline live with two sources (TopDeck API + MTGODecklistCache), daily ingest 09:17 UTC,
-  MotherDuck, `check` gate. PRs #1–#31; decisions D01–D26. See
+  MotherDuck, `check` gate. PRs #1–#32; decisions D01–D27. See
   `memory/checkpoint-2026-12-01-sleeper-redesign.md` for this session's detail.
 - Marts: field = paper-only (D17), event- and week-capped shares (D19); matchups pooled; ev_top6
   with 95% bands and is_sleeper needing LB > 50% (D18).
 - **Modern ban 2026-11-30: Basking Broodscale + Malevolent Rumble** (owner-reported), now modelled
   (PR #16, D20): `seeds/banlist.csv`, Bloodchief dead and excluded from the post-ban field, and a
   `banned_card_pct` caveat (Amulet 73%). Matchup window 180d, field 60d.
-- Merge autonomy is per session: ask at session start (see CLAUDE.md). Granted for 2026-12-03.
+- Merge autonomy is per session: ask at session start (see CLAUDE.md). Granted for 2026-12-03 and 2026-12-10.
 - The repo is **public** (D13): never log player names or ids.
 - Claude tooling: global instructions imported, 8 AltimateAI dbt skills vendored.
 
@@ -38,10 +38,14 @@ _Last updated: 2026-12-03_
 0b. **Sideboard finder (D26, 2026-12-10, owner chose "profile + matchup lift" in a new Dive):**
    PR #30 adds `marts.sideboard_cards` (90-day play rates per archetype + `All decks`) and
    `marts.sideboard_matchup_lift` (with/without-card win rate vs an opponent; correlational,
-   ~half of lift_lb>0 rows are chance). #30 merged 2026-12-10. Dive "Modern Sideboard Finder"
-   (`dives/sideboard-finder/`) in PR #31: merge only after an ingest has built the #30 marts in
-   MotherDuck (deploy-order rule, D25). Not yet seen rendering. Later: Scryfall colour
-   seed for cross-archetype colour filtering; shrink lifts.
+   ~half of lift_lb>0 rows are chance). Dive "Modern Sideboard Finder" (`dives/sideboard-finder/`)
+   live since PR #31 (2026-12-10); not yet seen rendering by Claude. Later: shrink lifts.
+0c. **Card colours (D27, PR #32):** `seeds/card_colors.csv` from Scryfall (refresh with
+   `metalytics refresh-card-colors`; needs the `mtg_metalytics` cloud environment, which allows
+   api.scryfall.com + data.scryfall.io), `int_card_colors` (cast_colors strict, hybrid_colors need
+   one), `marts.archetype_colors`. **Next:** Dive colour filter (default = archetype's colours;
+   "in your colours" field-wide cards), in a PR after an ingest has built #32 (D25 order).
+   Known gap: single-slash split names (`wear/tear`) aren't normalised in staging card_key.
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
    The owner tracks A/B tier manually.
 2. **Phases 1–4 done** (D20–D23). Phase 4: Dive "Modern Sleeper Finder" in `dives/sleeper-finder/`,

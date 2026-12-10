@@ -51,3 +51,20 @@ seeds:
         description: Date of the ban announcement.
       - name: notes
         description: Source / context.
+
+  - name: card_colors
+    description: |
+      Card colours from Scryfall's Oracle Cards bulk file (D27): Modern legal or banned cards,
+      one row per card_key. Refresh with `metalytics refresh-card-colors` after a set release.
+    columns:
+      - name: card_key
+        description: Lower-cased front-face name, the same normalisation as staging decklists.
+        data_tests: [unique, not_null]
+      - name: card_name
+        description: Scryfall name (both faces for DFC / split cards; double quotes stripped).
+      - name: colors
+        description: Scryfall colours (front face for DFC / MDFC), WUBRG order, '' = colourless.
+      - name: mana_cost
+        description: Scryfall mana cost (front face for DFC / MDFC; both halves for split cards).
+      - name: type_line
+        description: Type line of every face, joined with ' // ' ("Instant // Land").

@@ -11,7 +11,7 @@ from typing import Annotated
 
 import typer
 
-from mtg_metalytics import build, checks, db, decklistcache, dives, ingest, report, shape
+from mtg_metalytics import build, checks, db, decklistcache, dives, ingest, report, scryfall, shape
 from mtg_metalytics.config import DEFAULT_VARS, load_settings
 
 app = typer.Typer(
@@ -106,6 +106,15 @@ def load_fixture_cmd(path: str) -> None:
         typer.echo(f"Landed {n} Modern cache tournaments from {path}")
     else:
         typer.echo(f"Landed {ingest.load_fixture(con, path)} tournaments from {path}")
+
+
+@app.command("refresh-card-colors")
+def refresh_card_colors_cmd(
+    out: Annotated[str, typer.Option(help="Seed file to write")] = "seeds/card_colors.csv",
+) -> None:
+    """Download Scryfall's card data and rewrite the card colour seed (D27). Commit the result."""
+    n = scryfall.write_seed(scryfall.iter_rows(scryfall.download_lines()), Path(out))
+    typer.echo(f"wrote {n} Modern cards to {out}")
 
 
 @app.command("build")

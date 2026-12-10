@@ -184,6 +184,16 @@ CHECKS: list[Check] = [
         "no sideboard cards parsed - check the 'side' board in staging decklists (D26)",
     ),
     Check(
+        "all: decklist cards with a Scryfall colour",
+        "warn",
+        "any",
+        "select coalesce(avg((c.card_key is not null)::int), 1)"
+        " from intermediate.int_decklists l"
+        " left join intermediate.int_card_colors c using (card_key)",
+        ">= 0.99",
+        "card colour seed stale or names don't match: run `metalytics refresh-card-colors` (D27)",
+    ),
+    Check(
         "all: matchup pairs with data",
         "warn",
         "any",

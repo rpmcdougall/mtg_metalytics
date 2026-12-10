@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+import re
 import statistics
 
 Z = 1.96
@@ -108,3 +109,31 @@ def sideboard_lift(with_card: list[float], without: list[float], z: float = Z):
     se = math.sqrt(v1 + v0)
     lift = p1 - p0
     return lift, se, lift - z * se, lift + z * se
+
+
+WUBRG = "WUBRG"
+
+
+def card_cast_colors(mana_cost: str, colors: str) -> tuple[str, str]:
+    """D27: (cast_colors, hybrid_colors) from a Scryfall mana cost.
+    Phyrexian and two-brid symbols need nothing; hybrid symbols go to hybrid_colors;
+    an empty cost falls back to the card's colours."""
+    symbols = re.findall(r"\{([^}]+)\}", mana_cost)
+    paid = [s for s in symbols if "P" not in s and not any(ch.isdigit() for ch in s)]
+    plain = colors if mana_cost == "" else "".join(s for s in paid if "/" not in s)
+    hybrid = "".join(s for s in paid if "/" in s)
+    return "".join(c for c in WUBRG if c in plain), "".join(c for c in WUBRG if c in hybrid)
+
+
+def card_fits(cast_colors: str, hybrid_colors: str, chosen: str) -> bool:
+    """D27: a card fits the chosen colours if all strict needs are covered and, when it has
+    hybrid symbols, one of their colours is chosen."""
+    return set(cast_colors) <= set(chosen) and (
+        not hybrid_colors or bool(set(hybrid_colors) & set(chosen))
+    )
+
+
+def archetype_colors(deck_needs: list[str], min_share: float = 0.5) -> tuple[str, dict]:
+    """D27: (colors, {colour: share}) for an archetype from each deck's strict colour needs."""
+    shares = {c: sum(c in n for n in deck_needs) / len(deck_needs) for c in WUBRG}
+    return "".join(c for c in WUBRG if shares[c] >= min_share), shares
