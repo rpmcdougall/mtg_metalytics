@@ -386,3 +386,44 @@ models:
         data_tests:
           - between:
               arguments: {min_value: 1, max_value: 4}
+
+  - name: ext_share_comparison
+    description: |
+      External report vs our share of MTGO Challenge Top 32 lists, per report and report deck
+      (D29), mapped through seeds/deck_alias.csv. A big gap usually means our archetype rules
+      split or merge a deck differently from the report (clustering QA), sometimes missing events.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [report_id, source_deck]
+    columns:
+      - name: source
+        description: Report source (`karol`).
+      - name: report_id
+        description: Report key (stg_ext__reports).
+      - name: window_start
+        description: Monday of the ISO week compared.
+      - name: window_end
+        description: Sunday of that week.
+      - name: source_deck
+        description: The report's deck name.
+      - name: deck_family
+        description: The report's family (Aggro, Midrange, ...).
+      - name: archetypes
+        description: Our archetype(s) it maps to, joined with ' + '; null when unmapped.
+      - name: match
+        description: "`exact` when every mapping is exact, else `approx`; null when unmapped."
+      - name: is_mapped
+        description: The deck maps to at least one of our archetypes.
+      - name: ext_share
+        description: The report's share, percentage points (whole numbers for Karol).
+      - name: our_lists
+        description: Our Challenge Top 32 lists that week in the mapped archetype(s).
+      - name: week_lists
+        description: All our Challenge Top 32 lists that week (Unknown included). 0 = no data yet.
+      - name: our_share
+        description: 100 * our_lists / week_lists; null when unmapped or no data that week.
+      - name: gap_pts
+        description: our_share - ext_share, percentage points.
+      - name: is_flagged
+        description: "|gap_pts| > `ext_gap_flag_pts` (default 2)."

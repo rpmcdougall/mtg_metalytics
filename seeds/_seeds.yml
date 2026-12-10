@@ -68,3 +68,29 @@ seeds:
         description: Scryfall mana cost (front face for DFC / MDFC; both halves for split cards).
       - name: type_line
         description: Type line of every face, joined with ' // ' ("Instant // Land").
+
+  - name: deck_alias
+    description: |
+      External report deck names -> our archetypes (D29). A report deck may map to several of our
+      archetypes (their shares add up), and several report names to one of ours. A row with no
+      archetype means "known, no equivalent rule", so the unmapped-deck check stays quiet.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [source, source_deck, archetype]
+    columns:
+      - name: source
+        description: Report source, e.g. `karol`, `qs`.
+        data_tests: [not_null]
+      - name: source_deck
+        description: The deck name exactly as the report writes it (curly apostrophes included).
+        data_tests: [not_null]
+      - name: archetype
+        description: Our archetype name (seeds/archetype_rules.csv), or empty for no equivalent.
+      - name: match
+        description: "`exact` (same deck), `approx` (overlapping definitions) or `none`."
+        data_tests:
+          - accepted_values:
+              arguments: {values: [exact, approx, none]}
+      - name: notes
+        description: Why an approximate or missing mapping is what it is.
