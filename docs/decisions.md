@@ -348,3 +348,25 @@ selecting an archetype; scope "profile + matchup lift", shown in a new Dive.
   across archetypes" needs a Scryfall-derived seed, which would be a new source.
 - New mart tables only; no existing column changes.
 
+
+### D27: Card colours from a Scryfall seed; archetype colours
+**Status:** accepted (owner asked for it, 2026-12-10). Lets the Sideboard Finder filter cards to
+a deck's colours, which D26 left out.
+- **Source:** Scryfall's Oracle Cards bulk file, filtered to Modern legal or banned cards
+  (~23k), committed as `seeds/card_colors.csv`. It's a seed, not an ingested source: card
+  colours change only when a set is released, the file is small, and builds and tests stay
+  offline. `metalytics refresh-card-colors` rewrites it. It needs api.scryfall.com and
+  data.scryfall.io, which the `mtg_metalytics` cloud environment allows. A `check` warning fires
+  when fewer than 99% of decklist cards have a colour (99.94% on 12 months of real data; the
+  misses are cards Scryfall doesn't list and single-slash split names like `wear/tear`).
+- **Python stores Scryfall's fields as they are** (colours, cost, type line); SQL
+  (`int_card_colors`) decides what a cost needs. Phyrexian and two-brid symbols need nothing.
+  Hybrid symbols go to a separate `hybrid_colors`, of which a deck needs one. Counting them as
+  both colours made Blue Belcher WUB (Suppression Ray {W/U}) and Ruby Storm RG (Manamorphose).
+- **Archetype colours** (`archetype_colors`): a colour counts when at least half the archetype's
+  decks (`archetype_color_min_share`) have a mainboard spell that strictly needs it, over the
+  90-day sideboard window. Cards with a land face are ignored, since off-colour decks play MDFCs
+  like Witch Enchanter as lands. Checked by eye on real data: Esper Blink WUB, Boros Energy WR,
+  Blue Belcher U, Ruby Storm R, Eldrazi Tron colourless.
+- New seed and new tables only; no existing column changes. The Dive uses them in a follow-up
+  PR after an ingest has built them (D25 deploy order).
