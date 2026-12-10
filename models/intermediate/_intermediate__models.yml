@@ -138,6 +138,44 @@ models:
       - name: has_banned_card
         description: The mainboard contains a card in `seeds/banlist.csv` (D20).
 
+  - name: int_deck_points
+    description: |
+      One row per public deck: the finish points it earns (D28). MTGO Challenge-style events
+      score Top 8/16/32 = 3/2/1 (+1 for 200+ players, +2 for 400+); Preliminaries score 3/4/5
+      wins = 1/2/3; Leagues score 0 unless `include_leagues = 1`; paper scores the Top 8 by
+      field size (1-4) or 5 at a Pro Tour.
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [tournament_id, player_key]
+    columns:
+      - name: tournament_id
+        description: Tournament key.
+      - name: player_key
+        description: Player key within the tournament.
+      - name: archetype
+        description: "{{ doc('archetype') }}"
+      - name: platform
+        description: paper or mtgo.
+      - name: event_type
+        description: challenge, preliminary, league, qualifier, showcase, other or paper.
+      - name: start_at
+        description: Tournament start.
+      - name: standing
+        description: Final standing (NULL for Leagues and Preliminaries).
+      - name: wins
+        description: Match wins.
+      - name: player_count
+        description: Players in the event as the source reports it (32 for cache Challenges).
+      - name: is_pro_tour
+        description: Name contains "Pro Tour".
+      - name: points
+        description: Finish points (0 = not scoring).
+        data_tests:
+          - not_null
+          - between:
+              arguments: {min_value: 0, max_value: 5}
+
   - name: int_card_colors
     description: |
       One row per card in the Scryfall seed (D27): the colours a deck needs to cast it.
