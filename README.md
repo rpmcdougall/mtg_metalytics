@@ -211,6 +211,13 @@ merges that touch `dives/`. Dives are private to the token owner.
   `sleeper_score` columns, and tests check that its defaults equal the pipeline's. The windows
   and the paper/MTGO field are pipeline settings (`build --var`).
 
+**Modern Sideboard Finder** (`dives/sideboard-finder/`), built on the sideboard marts (D26):
+- **What an archetype boards:** pick an archetype to see its sideboard cards over 90 days, with
+  play rate, average copies and the recent-vs-prior trend.
+- **Matchup lift:** pick an opponent to see the cards whose presence goes with a higher win rate
+  in that matchup, with a 95% CI. This is correlation, not cause, and the Dive says so.
+- **Rising field-wide:** the sideboard cards gaining the most play across all decks.
+
 ## Scheduled ingest
 
 `.github/workflows/ingest.yml` runs every day at 09:17 UTC, and you can also start it by hand
