@@ -274,3 +274,34 @@ models:
         description: lift - confidence_z * lift_se.
       - name: lift_ub
         description: lift + confidence_z * lift_se.
+
+  - name: archetype_colors
+    description: |
+      The colours each archetype plays (D27): one row per archetype (no Unknown) over the
+      sideboard window (`sideboard_window_days`, 90). A deck plays a colour when a mainboard
+      spell strictly needs it (int_card_colors.cast_colors); hybrid symbols, land-backed MDFCs
+      and cards missing from the Scryfall seed are ignored.
+    columns:
+      - name: archetype
+        description: "{{ doc('archetype') }}"
+        data_tests: [unique, not_null]
+      - name: decks
+        description: The archetype's public decks in the window.
+      - name: colors
+        description: >
+          WUBRG string of the colours played by >= `archetype_color_min_share` (0.5) of its decks;
+          '' = colourless.
+        data_tests: [not_null]
+      - name: share_w
+        description: Share of decks whose mainboard needs white.
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 1}
+      - name: share_u
+        description: Share of decks whose mainboard needs blue.
+      - name: share_b
+        description: Share of decks whose mainboard needs black.
+      - name: share_r
+        description: Share of decks whose mainboard needs red.
+      - name: share_g
+        description: Share of decks whose mainboard needs green.

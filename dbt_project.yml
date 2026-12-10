@@ -42,6 +42,14 @@ seeds:
         card_name: varchar
         banned_on: date
         notes: varchar
+    card_colors:
+      # ~23k rows from Scryfall (D27); all text, so agate never guesses a type
+      +column_types:
+        card_key: varchar
+        card_name: varchar
+        colors: varchar
+        mana_cost: varchar
+        type_line: varchar
 
 # Model variables: the single source of their defaults (D24); config.DEFAULT_VARS reads this block.
 # Override with `metalytics build --var k=v` (or `dbt ... --vars '{k: v}'`).
@@ -79,3 +87,5 @@ vars:
   sideboard_recent_days: 28  # play_rate_recent vs the rest of the window
   sideboard_min_decks: 5     # a card needs this many decks (in the archetype) to be listed
   sideboard_min_matches: 20  # lift needs this many matches both with and without the card
+  # card colours (D27)
+  archetype_color_min_share: 0.5  # a colour counts for an archetype if >= this share of its decks play it
