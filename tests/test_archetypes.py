@@ -339,3 +339,45 @@ def test_real_seed_belcher_and_ponza(con):
         "ponza_pillage": "Gruul Ponza",
         "ramp": "Eldrazi Ramp",
     }
+
+
+def test_real_seed_mtgoformatdata_reconciliation(con):
+    """D30: rules ported from MTGOFormatData, and the Goryo / Energy split out of Esper Blink."""
+    blink = {"Ephemerate": 4, "Solitude": 3}
+    got = _classify(
+        con,
+        _seed_rules(),
+        {
+            "blink": {**blink, "Phelia, Exuberant Shepherd": 3},
+            # Goryo lists play the Blink package too: Goryo's Vengeance wins
+            "goryo": {**blink, "Goryo's Vengeance": 4, "Griselbrand": 1},
+            "goryo_atraxa": {**blink, "Goryo's Vengeance": 3, "Atraxa, Grand Unifier": 2},
+            # Jeskai Energy with Ephemerate + Solitude is an Energy deck
+            "energy": {**blink, "Guide of Souls": 4, "Ajani, Nacatl Pariah": 4},
+            "neobrand": {"Allosaurus Rider": 4, "Neoform": 4, "Griselbrand": 1},
+            "samwise": {"Samwise Gamgee": 2, "Thrumming Hivepool": 2},
+            "fling": {"Cosmogoyf": 4, "Serum Powder": 4, "Fling": 4},
+            "hollow": {"Hollow One": 4, "Burning Inquiry": 4, "Goblin Lore": 4},
+            "mill": {"Ruin Crab": 4, "Mesmeric Orb": 4},
+            "merfolk": {"Silvergill Adept": 4, "Master of the Pearl Trident": 4},
+            "phoenix": {"Arclight Phoenix": 4, "Thought Scour": 4},
+            "creativity": {"Indomitable Creativity": 4, "Dwarven Mine": 2},
+            # Hollow One inside a Moonshadow list keeps the older label
+            "moonshadow_hollow": {"Moonshadow": 4, "Hollow One": 2, "Burning Inquiry": 2},
+        },
+    )
+    assert {k: v[0] for k, v in got.items()} == {
+        "blink": "Esper Blink",
+        "goryo": "Goryo's Vengeance",
+        "goryo_atraxa": "Goryo's Vengeance",
+        "energy": "Boros Energy",
+        "neobrand": "Neobrand",
+        "samwise": "Samwise",
+        "fling": "Cosmogoyf Fling",
+        "hollow": "Hollow One",
+        "mill": "Mill",
+        "merfolk": "Merfolk",
+        "phoenix": "Izzet Phoenix",
+        "creativity": "Creativity",
+        "moonshadow_hollow": "Rakdos Moonshadow",
+    }

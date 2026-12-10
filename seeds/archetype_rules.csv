@@ -50,8 +50,8 @@ Azorius Control,b,Wrath of the Skies,1,120,confirmed,
 Necrodominance,a,Necrodominance,3,125,likely,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): mono-black (half splash green) Necrodominance + Soul Spike + Boggart Trawler + Bowmasters + Sheoldred + Force of Despair (~400 decks)"
 Necrodominance,a,Soul Spike,3,125,likely,
 Rakdos Moonshadow,a,Moonshadow,3,130,confirmed,Confirmed 2026-12 (Nethergoyf / Dark Matter Manipulator shell)
-Boros Energy,a,Guide of Souls,3,140,confirmed,Confirmed 2026-12
-Boros Energy,a,"Ajani, Nacatl Pariah",2,140,confirmed,
+Boros Energy,a,Guide of Souls,3,109,confirmed,"Confirmed 2026-12 | Priority 109 (2026-12-10, D30): ahead of Esper Blink, which took ~300 Jeskai Energy lists (MTGOFormatData + Karol call them Energy)"
+Boros Energy,a,"Ajani, Nacatl Pariah",2,109,confirmed,
 Izzet Murktide,a,Murktide Regent,2,145,likely,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): Murktide + Counterspell + Spell Snare + DRC + Bolt (~210 decks, half in the last 60 days: rising)"
 Izzet Prowess,a,Slickshot Show-Off,3,150,confirmed,Confirmed 2026-12
 Izzet Prowess,a,Monastery Swiftspear,3,150,confirmed,
@@ -67,3 +67,37 @@ Gruul Ponza,c,Pillage,2,170,confirmed,Pillage + Moon builds
 Gruul Ponza,c,Blood Moon,2,170,confirmed,
 Boros Burn,a,Goblin Guide,3,175,likely,"UNSURE: likely name (owner 2026-12-03, from card profiles of 12 months of Unknown decks): Goblin Guide + Lava Spike + Boltwave + Skewer + Eidolon + Swiftspear; Sacred Foundry / Boros Charm in ~70% (~330 decks)"
 Boros Burn,a,Lava Spike,3,175,likely,
+Goryo's Vengeance,a,Goryo's Vengeance,2,107,likely,UNSURE: likely name from MTGOFormatData (MIT; D30) archetype GoryoReanimator; Karol calls it Goryo's Vengeance
+Goryo's Vengeance,a,Griselbrand,1,107,likely,
+Goryo's Vengeance,b,Goryo's Vengeance,2,107,likely,
+Goryo's Vengeance,b,"Emrakul, the Aeons Torn",1,107,likely,
+Goryo's Vengeance,c,Goryo's Vengeance,2,107,likely,
+Goryo's Vengeance,c,"Atraxa, Grand Unifier",1,107,likely,
+Goryo's Vengeance,d,Goryo's Vengeance,2,107,likely,
+Goryo's Vengeance,d,"Ulamog, the Defiler",1,107,likely,
+Neobrand,a,Allosaurus Rider,2,180,likely,UNSURE: likely name from MTGOFormatData (MIT; D30) archetype Neobrand
+Neobrand,a,Neoform,2,180,likely,
+Samwise,a,Samwise Gamgee,1,182,likely,UNSURE: likely name from MTGOFormatData (MIT; D30) archetype Samwise (MFD also requires no Thassa's Oracle)
+Cosmogoyf Fling,a,Cosmogoyf,2,184,likely,UNSURE: likely name from MTGOFormatData (MIT; D30) archetype CosmoFling
+Cosmogoyf Fling,a,Serum Powder,2,184,likely,
+Hollow One,a,Hollow One,2,186,likely,UNSURE: likely name from MTGOFormatData (MIT; D30) archetype HollowOne
+Hollow One,a,Burning Inquiry,2,186,likely,
+Mill,a,Hedron Crab,2,188,likely,UNSURE: likely name from MTGOFormatData (MIT; D30) archetype Mill (a crab plus Archive Trap or Mesmeric Orb)
+Mill,a,Archive Trap,2,188,likely,
+Mill,b,Ruin Crab,2,188,likely,
+Mill,b,Archive Trap,2,188,likely,
+Mill,c,Hedron Crab,2,188,likely,
+Mill,c,Mesmeric Orb,2,188,likely,
+Mill,d,Ruin Crab,2,188,likely,
+Mill,d,Mesmeric Orb,2,188,likely,
+Merfolk,a,Silvergill Adept,2,190,likely,UNSURE: likely name from MTGOFormatData (MIT; D30) archetype Merfolk (a lord plus Silvergill Adept)
+Merfolk,a,Lord of Atlantis,2,190,likely,
+Merfolk,b,Silvergill Adept,2,190,likely,
+Merfolk,b,Master of the Pearl Trident,2,190,likely,
+Merfolk,c,Silvergill Adept,2,190,likely,
+Merfolk,c,Merrow Reejerey,2,190,likely,
+Izzet Phoenix,a,Arclight Phoenix,3,192,likely,UNSURE: likely name from MTGOFormatData (MIT; D30) archetype Phoenix
+Creativity,a,Indomitable Creativity,2,194,likely,UNSURE: likely name from MTGOFormatData (MIT; D30) archetype Creativity (with Dwarven Mine)
+Creativity,a,Dwarven Mine,1,194,likely,
+Creativity,b,Transmogrify,2,194,likely,
+Creativity,b,Dwarven Mine,1,194,likely,
