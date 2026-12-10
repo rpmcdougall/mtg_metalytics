@@ -12,6 +12,7 @@ from tests.conftest import rows
 from tests.test_labels import _run, labelled  # noqa: F401  (pytest fixture reuse)
 
 SLEEPER = next(d for d in dives.discover() if d.name == "sleeper-finder")
+SIDEBOARD = next(d for d in dives.discover() if d.name == "sideboard-finder")
 QUERY_RE = re.compile(r"useSQLQuery\(`(.*?)`\)", re.DOTALL)
 INTERP_RE = re.compile(r"\$\{([^}]*)\}")
 DEFAULTS_RE = re.compile(r"const DEFAULTS = \{([^}]*)\}")
@@ -48,8 +49,8 @@ def _render(sql: str, archetype: str = "Boros Energy") -> str:
     return INTERP_RE.sub(sub, sql).replace('"metalytics".', "")
 
 
-def _queries() -> list[str]:
-    found = QUERY_RE.findall(SLEEPER.source)
+def _queries(dive=SLEEPER) -> list[str]:
+    found = QUERY_RE.findall(dive.source)
     assert len(found) >= 5
     return found
 
@@ -111,6 +112,47 @@ def test_dive_labels_match_the_mart_at_default_thresholds(labelled):  # noqa: F8
         a: lbl for a, lbl in mart.items() if a != "Unknown"
     }
     assert set(dive.values()) == {"Faded", "Rising", "Rare & strong", None}
+
+
+# --- Sideboard Finder (D26) ---------------------------------------------------------------
+
+
+def test_sideboard_metadata_resources_and_attribution():
+    assert SIDEBOARD.title == "Modern Sideboard Finder"
+    assert "TopDeck.gg" in SIDEBOARD.description
+    assert {r["alias"] for r in SIDEBOARD.required_resources} == {"metalytics"}
+    assert "Data provided by TopDeck.gg" in SIDEBOARD.source
+    lines = [ln for ln in SIDEBOARD.source.splitlines() if "REQUIRED_DATABASES" in ln]
+    assert len(lines) == 1 and lines[0].rstrip().endswith("];")
+    assert "REQUIRED_DATABASES" not in SIDEBOARD.content
+    for sql in _queries(SIDEBOARD):
+        assert '"metalytics"."' in sql
+
+
+def test_sideboard_interpolations_are_only_q_of_selections():
+    for sql in _queries(SIDEBOARD):
+        for expr in INTERP_RE.findall(sql):
+            assert re.fullmatch(r"\s*q\((current|opponent)\)\s*", expr), expr
+
+
+def test_sideboard_queries_run_against_the_warehouse(built_all):
+    for sql in _queries(SIDEBOARD):
+        built_all.execute(_render(sql)).fetchall()
+
+
+def test_sideboard_dive_carries_the_correlation_caveat():
+    assert "Correlation, not cause" in SIDEBOARD.source
+
+
+def test_sideboard_dive_hides_dead_archetypes(built_all):
+    built_all.execute(
+        "update intermediate.int_archetype_status set is_dead = true"
+        " where archetype = 'Boros Energy'"
+    )
+    picker, _, opponents = _queries(SIDEBOARD)[:3]
+    assert "is_dead" in picker and "is_dead" in opponents
+    names = {r[0] for r in built_all.execute(_render(picker)).fetchall()}
+    assert "Boros Energy" not in names
 
 
 # --- deploy logic -------------------------------------------------------------------------
