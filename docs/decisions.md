@@ -431,4 +431,9 @@ shares with a published weekly report, both to sanity-check the pipeline and as 
   1-2 points; Esper Blink (+5 to +9) and Boros Energy (-3) are flagged.
 - **Dropped from the original plan:** an mtgdecks.net scrape (their numbers are their analysis,
   their paper events overlap ours) and an LLM pass over prose.
+- **Open problem (2026-12-10):** the first live run got **403 Forbidden** for the feed from GitHub's
+  runners (robots.txt allowed it; the same request works from a cloud session), likely Substack
+  blocking datacenter IPs. We don't disguise the client. The workflow step now only warns.
+  Options for the owner: run `metalytics reports` from a home machine or a cloud session against
+  MotherDuck, or ask the author for another feed.
 - New tables only; no existing column or metric changes.
