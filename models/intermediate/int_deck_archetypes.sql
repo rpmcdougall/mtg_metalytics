@@ -10,7 +10,7 @@ with rules as (
     select
         archetype,
         variant,
-        lower(trim(split_part(card_name, ' // ', 1)))  as card_key,
+        {{ card_key('card_name') }}  as card_key,
         min_copies,
         priority
     from {{ ref('archetype_rules') }}
@@ -44,7 +44,7 @@ banned_decks as (
     select distinct m.tournament_id, m.player_key
     from mainboards as m
     join {{ ref('banlist') }} as bl
-      on lower(trim(split_part(bl.card_name, ' // ', 1))) = m.card_key
+      on {{ card_key('bl.card_name') }} = m.card_key
 ),
 
 best_match as (

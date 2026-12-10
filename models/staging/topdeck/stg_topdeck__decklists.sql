@@ -28,8 +28,8 @@ select
     player_key,
     board,
     e.key                                                       as card_name,
-    -- normalised join key: lower-case, front face only for DFC / split cards
-    lower(trim(split_part(e.key, ' // ', 1)))                   as card_key,
+    -- normalised join key (macros/card_key.sql): lower-case front face of DFC / split cards
+    {{ card_key('e.key') }}                                    as card_key,
     coalesce(try_cast(e.value ->> 'count' as integer),
              try_cast(cast(e.value as varchar) as integer))     as copies
 from entries
