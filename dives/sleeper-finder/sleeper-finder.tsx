@@ -100,7 +100,7 @@ export default function SleeperFinder() {
       WHERE archetype <> 'Unknown'
     )
     SELECT archetype, decks, share, peak_share, strftime(peak_month, '%b %Y') AS peak_month,
-      share_growth, ev_top6, ev_top6_lb, ev_top6_ub, ev_proj_top6, banned_card_pct, is_top_n,
+      share_growth, ev_top6, ev_top6_lb, ev_top6_ub, ev_proj_top6, banned_card_pct, is_top_n, name_status,
       CASE
         WHEN NOT positioned THEN NULL
         WHEN coalesce(peak_share, 0) >= ${num(th.fadedPeak)} AND share < ${num(th.fadedNow)} THEN 'Faded'
@@ -231,7 +231,7 @@ export default function SleeperFinder() {
                     style={{ borderColor: theme.grid, fontWeight: r.archetype === current ? 600 : 400 }}
                     onClick={() => setSelected(String(r.archetype))}
                   >
-                    <td className="py-1 pr-2">{r.archetype}</td>
+                    <td className="py-1 pr-2">{r.archetype}{r.name_status === "likely" ? <span title="Likely name, not yet confirmed" style={{ color: theme.muted }}>?</span> : ""}</td>
                     <td className="py-1 text-right tabular-nums">{pct(r.share)}</td>
                     <td className="py-1 text-right tabular-nums">{r.peak_share == null ? "–" : `${pct(r.peak_share, 0)} ${r.peak_month ?? ""}`}</td>
                     <td className="py-1 text-right tabular-nums">{pct(r.ev_top6)} ({pct(r.ev_top6_lb)}–{pct(r.ev_top6_ub)})</td>
@@ -245,7 +245,7 @@ export default function SleeperFinder() {
               </tbody>
             </table>
           </div>
-          <p className="mt-2 text-xs" style={{ color: theme.muted }}>Click an archetype to see its trend and matchups below.</p>
+          <p className="mt-2 text-xs" style={{ color: theme.muted }}>Click an archetype to see its trend and matchups below. A ? marks a likely archetype name, not yet confirmed.</p>
         </SectionState>
       </section>
 

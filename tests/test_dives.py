@@ -89,6 +89,13 @@ def test_every_dive_query_runs_against_the_warehouse(built_all):
         built_all.execute(_render(sql)).fetchall()  # raises on a bad column / table
 
 
+def test_likely_names_are_marked():
+    """D25: the sleepers query reads name_status and the table marks likely names."""
+    assert "name_status" in _queries()[0]
+    assert 'r.name_status === "likely"' in SLEEPER.source
+    assert "likely archetype name" in SLEEPER.source
+
+
 def test_interpolations_are_only_num_or_q():
     for sql in _queries():
         for expr in INTERP_RE.findall(sql):
