@@ -1,0 +1,21 @@
+source,source_deck,archetype,match,notes
+karol,Affinity,Izzet Affinity,exact,
+karol,Amulet Titan,Amulet Titan,exact,
+karol,Blink,Esper Blink,approx,our Esper Blink also takes other Blink shells (QS splits Goryo/Jeskai Blink)
+karol,Broodscale Combo,Eldrazi Bloodchief Combo,exact,banned 2026-11-30
+karol,Dimir Midrange,Dimir Frog,approx,Karol renamed it UB Frog midrange in week 49
+karol,UB Frog midrange,Dimir Frog,approx,
+karol,Energy,Boros Energy,exact,
+karol,Goryo’s Vengeance,,none,no rule of ours; those decks are Unknown or Esper Blink
+karol,Living End,Living End,exact,
+karol,Moonshadow,Rakdos Moonshadow,exact,
+karol,Rakdos Moonshadow,Rakdos Moonshadow,exact,
+karol,Prison,Azorius Control,approx,owner: QS UW Control ~= Karol Prison
+karol,Prowess,Izzet Prowess,exact,
+karol,Reanimator,Esper Reanimator,approx,
+karol,Ruby Storm,Ruby Storm,exact,
+karol,Tron,Colorless Tron,approx,Karol's Tron spans our two Tron archetypes
+karol,Tron,Eldrazi Tron,approx,
+karol,Zoo,Domain Aggro,approx,
+qs,Rakdos Delirium,Rakdos Moonshadow,exact,owner: QS Rakdos Delirium = Karol Moonshadow (QS parser comes later)
+qs,UW Control,Azorius Control,approx,owner: QS UW Control ~= Karol Prison

@@ -1,4 +1,4 @@
-"""`metalytics` CLI: ingest | load-fixture | build | check | report | inspect-raw."""
+"""`metalytics` CLI: ingest | reports | load-fixture | build | check | report | inspect-raw."""
 
 from __future__ import annotations
 
@@ -11,7 +11,18 @@ from typing import Annotated
 
 import typer
 
-from mtg_metalytics import build, checks, db, decklistcache, dives, ingest, report, scryfall, shape
+from mtg_metalytics import (
+    build,
+    checks,
+    db,
+    decklistcache,
+    dives,
+    ingest,
+    report,
+    reports,
+    scryfall,
+    shape,
+)
 from mtg_metalytics.config import DEFAULT_VARS, load_settings
 
 app = typer.Typer(
@@ -108,6 +119,18 @@ def load_fixture_cmd(path: str) -> None:
         typer.echo(f"Landed {ingest.load_fixture(con, path)} tournaments from {path}")
 
 
+@app.command("reports")
+def reports_cmd() -> None:
+    """Fetch external meta reports (Karol's weekly MTGO breakdown, D29) into raw.ext_*.
+
+    Polite: honours robots.txt, conditional GET, >= 3 s between requests. Only numbers are
+    stored; an unchanged post is skipped.
+    """
+    con = db.connect(load_settings())
+    landed, unchanged = reports.run(con)
+    typer.echo(f"reports: landed {landed} new or changed reports, {unchanged} unchanged")
+
+
 @app.command("refresh-card-colors")
 def refresh_card_colors_cmd(
     out: Annotated[str, typer.Option(help="Seed file to write")] = "seeds/card_colors.csv",
@@ -135,8 +158,12 @@ def build_cmd(
 @app.command("check")
 def check_cmd() -> None:
     """Data-quality checks on the built tables. Exits 1 if any ERROR check fails."""
-    results = checks.run_checks(db.connect(load_settings()))
+    con = db.connect(load_settings())
+    results = checks.run_checks(con)
     typer.echo(checks.format_results(results))
+    unmapped = checks.unmapped_report_decks(con)
+    if unmapped:
+        typer.echo("report decks to add to seeds/deck_alias.csv: " + ", ".join(unmapped))
     if checks.has_errors(results):
         raise typer.Exit(code=1)
 

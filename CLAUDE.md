@@ -38,6 +38,8 @@ Link to these; don't restate them in new docs.
 - Run the pipeline without an API key:
   `uv run metalytics load-fixture tests/fixtures/topdeck_tournaments.json && uv run metalytics build --var min_matches=1 --var top_n=2 && uv run metalytics report`.
   Set `METALYTICS_DB_PATH` to a scratch file so the real local DB isn't touched.
+- `uv run metalytics reports` lands Karol's weekly breakdown (numbers only, D29). A new deck name
+  in a report goes in `seeds/deck_alias.csv`; `check` lists the missing ones.
 - `uv run metalytics check` runs data-quality checks (exit 1 on an ERROR). `uv run metalytics inspect-raw`
   prints the redacted payload shape. Both run in `daily-ingest`; read their output in the step log.
 - `uv run metalytics build --select <model> [--var k=v]` rebuilds selected models only. It does not
@@ -69,6 +71,9 @@ Link to these; don't restate them in new docs.
 | `intermediate.int_deck_points` | 1 / public deck | finish points by event type, standing, wins and size (D28) |
 | `marts.meta_power` | 1 / week or month / platform / archetype | population, share, power, avg_points, baseline, outperform, pop/power SD tiers (D28) |
 | `marts.meta_tiers` | 1 / week or month / archetype | MTGO + paper population/power tiers and `composite_tier` (missing = 4) (D28) |
+| `raw.ext_report` / `ext_deck_stat` / `ext_card_change` | 1 / report; 1 / report / deck / metric; 1 / report / deck / card | external reports, numbers only, landed by `metalytics reports` (D29) |
+| `staging.stg_ext__*` | as raw | the only readers of `raw.ext_*` |
+| `marts.ext_share_comparison` | 1 / report / report deck | report share vs our MTGO Challenge Top 32 share that week, via `seeds/deck_alias.csv`; `is_flagged` when the gap > 2 pts (D29) |
 | `marts.meta_share_monthly` | 1 / platform / month / archetype | weighted monthly share over 12 months; `is_reliable` (≥ `min_month_decks`); history keeps banned-out decks |
 | `marts.meta_share_by_platform` | 1 / platform / archetype | platform ∈ paper, mtgo, all; window share; shows the MTGO top-32 skew |
 

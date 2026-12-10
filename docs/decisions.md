@@ -407,3 +407,28 @@ with published reports.
   power tiers, counting a missing tier as 4 (the same as QS's average of the MTGO and paper
   averages).
 - New tables only; no existing column or metric changes.
+
+### D29: External meta reports, starting with Karol's weekly MTGO breakdown
+**Status:** accepted (owner, 2026-12-10, plan step 2 of the multi-source work). Compare our
+shares with a published weekly report, both to sanity-check the pipeline and as archetype QA.
+- **Source:** Karol Małota's *MTGO Modern Breakdown* (tribalflamesinyourface.substack.com), via
+  its RSS feed, which carries the full post. Each deck block has one regular stats line, so a
+  regex parser is enough (no model pass). Older posts in a different layout are skipped.
+- **Numbers only:** report text is the author's work and the repo is public (D13), so we store
+  only parsed numbers (`raw.ext_report`, `raw.ext_deck_stat`, `raw.ext_card_change`) in the
+  warehouse, print nothing from posts, and commit only a synthetic fixture. Personal use, like D15.
+- **Polite fetching:** robots.txt honoured, a descriptive User-Agent with the repo URL (no
+  personal contact), >= 3 s between requests, ETag / If-Modified-Since kept in `raw.ext_fetch`,
+  and a post whose content hash is unchanged is skipped. It runs inside `daily-ingest` rather than
+  on a separate Tuesday schedule: an unchanged feed costs one conditional request.
+- **Week:** the ISO week in "Pilot moves, week A to B" (B), else the week before publication.
+- **Mapping:** `seeds/deck_alias.csv` maps report deck names to ours, many-to-many (Karol's Tron
+  = our Colorless Tron + Eldrazi Tron, summed). `match` is exact / approx / none; a row with no
+  archetype acknowledges a deck we have no rule for, so the unmapped-deck check stays quiet.
+- **Comparison:** `ext_share_comparison` compares against our MTGO Challenge Top 32 lists that
+  week (Unknown in the denominator) and flags |gap| > `ext_gap_flag_pts` (2). Karol rounds to
+  whole percents, so gaps under ~1 point are noise. On real data (Nov 2026) most decks are within
+  1-2 points; Esper Blink (+5 to +9) and Boros Energy (-3) are flagged.
+- **Dropped from the original plan:** an mtgdecks.net scrape (their numbers are their analysis,
+  their paper events overlap ours) and an LLM pass over prose.
+- New tables only; no existing column or metric changes.

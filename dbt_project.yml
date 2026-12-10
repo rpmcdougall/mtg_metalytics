@@ -42,6 +42,13 @@ seeds:
         card_name: varchar
         banned_on: date
         notes: varchar
+    deck_alias:
+      +column_types:
+        source: varchar
+        source_deck: varchar
+        archetype: varchar
+        match: varchar
+        notes: varchar
     card_colors:
       # ~23k rows from Scryfall (D27); all text, so agate never guesses a type
       +column_types:
@@ -88,4 +95,5 @@ vars:
   sideboard_min_decks: 5     # a card needs this many decks (in the archetype) to be listed
   sideboard_min_matches: 20  # lift needs this many matches both with and without the card
   # card colours (D27)
+  ext_gap_flag_pts: 2              # flag external-vs-our share gaps above this many points (D29)
   archetype_color_min_share: 0.5  # a colour counts for an archetype if >= this share of its decks play it

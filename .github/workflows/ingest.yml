@@ -53,6 +53,13 @@ jobs:
             uv run metalytics ingest --source decklistcache
           fi
 
+      # Karol's weekly MTGO breakdown (D29). One conditional feed request a day; an unchanged
+      # post is skipped. Numbers only land in the warehouse; nothing from the post is printed.
+      - name: External meta reports
+        id: reports
+        continue-on-error: true
+        run: uv run metalytics reports
+
       - name: Build models
         id: build
         run: uv run metalytics build
@@ -82,10 +89,10 @@ jobs:
           uv run dbt test --profiles-dir . --project-dir .
           --target ${{ env.MOTHERDUCK_TOKEN != '' && 'motherduck' || 'local' }}
 
-      - name: Fail the run if an ingest step failed
-        if: ${{ !cancelled() && (steps.ingest_topdeck.outcome == 'failure' || steps.ingest_cache.outcome == 'failure') }}
+      - name: Fail the run if an ingest or reports step failed
+        if: ${{ !cancelled() && (steps.ingest_topdeck.outcome == 'failure' || steps.ingest_cache.outcome == 'failure' || steps.reports.outcome == 'failure') }}
         run: |
-          echo "topdeck: ${{ steps.ingest_topdeck.outcome }}, decklistcache: ${{ steps.ingest_cache.outcome }}"
+          echo "topdeck: ${{ steps.ingest_topdeck.outcome }}, decklistcache: ${{ steps.ingest_cache.outcome }}, reports: ${{ steps.reports.outcome }}"
           exit 1
 
       - name: Keep the local DuckDB file when MotherDuck is not configured

@@ -2,10 +2,17 @@ version: 2
 
 sources:
   - name: raw
-    description: Raw API payloads, landed by Python ingest (src/mtg_metalytics/ingest.py, decklistcache.py).
+    description: Raw API payloads, landed by Python ingest (src/mtg_metalytics/ingest.py, decklistcache.py,
+      reports.py).
     schema: raw
     tables:
       - name: tournaments
         description: One row per TopDeck tournament (TID), untouched JSON payload, upserted.
       - name: cache_tournaments
         description: One row per MTGODecklistCache file (Modern only), untouched JSON payload.
+      - name: ext_report
+        description: One row per external meta report (D29), e.g. a Karol weekly breakdown post. Numbers only.
+      - name: ext_deck_stat
+        description: One row per report / deck / metric parsed from an external report (D29).
+      - name: ext_card_change
+        description: One row per card play-rate change an external report lists for a deck (D29).

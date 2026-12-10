@@ -193,3 +193,15 @@ def sd_tiers(values: dict[str, float]) -> dict[str, int | None]:
 def composite_tier(tiers: list[int | None]) -> float:
     """D28: mean of the four platform tiers, a missing tier counting as 4."""
     return statistics.fmean(4 if t is None else t for t in tiers)
+
+
+def ext_share_comparison(
+    ext_share: float, our_lists: int, week_lists: int, flag_pts: float = 2.0
+) -> tuple[float | None, float | None, bool]:
+    """D29: our share of the week's MTGO Challenge Top 32 lists (percentage points), the gap to an
+    external report's share, and whether the gap is big enough to flag."""
+    if week_lists == 0:
+        return None, None, False
+    ours = 100.0 * our_lists / week_lists
+    gap = ours - ext_share
+    return ours, gap, abs(gap) > flag_pts

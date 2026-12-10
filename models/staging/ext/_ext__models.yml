@@ -1,0 +1,96 @@
+version: 2
+
+models:
+  - name: stg_ext__reports
+    description: |
+      One row per external meta report (D29), landed by `metalytics reports`: today Karol
+      Małota's weekly MTGO Modern Breakdown. Numbers only; no report text is stored.
+    columns:
+      - name: report_id
+        description: "`<source>:<post link>`."
+        data_tests: [unique, not_null]
+      - name: source
+        description: Report source (`karol`).
+      - name: url
+        description: Link to the report.
+      - name: title
+        description: Report title.
+      - name: published_at
+        description: Publication time (UTC).
+      - name: window_start
+        description: Monday of the ISO week the report describes.
+      - name: window_end
+        description: Sunday of that week.
+      - name: fetched_at
+        description: When this version was landed.
+
+  - name: stg_ext__deck_stats
+    description: |
+      One row per report / deck / metric (D29). `share` and `share_change` are percentage points
+      of MTGO Challenge Top 32 lists; `top8`, `trophies`, `pilots`, `events_present`,
+      `events_total` are counts; `on_radar` = 1 for decks the report lists "On the Radar".
+    data_tests:
+      - unique_combination:
+          arguments:
+            combination_of_columns: [report_id, source_deck, deck_level, metric]
+    columns:
+      - name: report_id
+        description: Report key.
+      - name: source
+        description: Report source.
+      - name: window_start
+        description: Monday of the report's week.
+      - name: window_end
+        description: Sunday of the report's week.
+      - name: source_deck
+        description: The report's deck (or deck family) name.
+      - name: deck_level
+        description: "`deck`, or `archetype` for the report's family rows (Aggro, Combo, ...)."
+        data_tests:
+          - accepted_values:
+              arguments: {values: [deck, archetype]}
+      - name: deck_family
+        description: The report's family for the deck (Aggro, Midrange, Combo, ...).
+      - name: metric
+        description: Metric name.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values:
+                  [share, share_change, top8, trophies, pilots, events_present, events_total, on_radar]
+      - name: value
+        description: Metric value.
+
+  - name: stg_ext__card_changes
+    description: |
+      One row per card play-rate change a report lists for a deck (D29), usually last month vs
+      this month, as a share of that deck's lists.
+    columns:
+      - name: report_id
+        description: Report key.
+      - name: source
+        description: Report source.
+      - name: window_start
+        description: Monday of the report's week.
+      - name: window_end
+        description: Sunday of the report's week.
+      - name: source_deck
+        description: The report's deck name.
+      - name: card
+        description: Card name as written in the report.
+      - name: card_key
+        description: Same normalisation as decklists (curly apostrophes straightened).
+      - name: board
+        description: "`main`, `side`, or null when the report doesn't say."
+      - name: pct_from
+        description: Share of the deck's lists playing the card before (0-100).
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 100}
+      - name: pct_to
+        description: Share after (0-100).
+        data_tests:
+          - between:
+              arguments: {min_value: 0, max_value: 100}
+      - name: pct_change
+        description: pct_to - pct_from.
