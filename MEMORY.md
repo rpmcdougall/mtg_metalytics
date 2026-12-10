@@ -7,7 +7,7 @@ _Last updated: 2026-12-10_
 
 ## State
 - Pipeline live with two sources (TopDeck API + MTGODecklistCache), daily ingest 09:17 UTC,
-  MotherDuck, `check` gate. PRs #1–#33; decisions D01–D27. See
+  MotherDuck, `check` gate. PRs #1–#34; decisions D01–D27. See
   `memory/checkpoint-2026-12-01-sleeper-redesign.md` for this session's detail.
 - Marts: field = paper-only (D17), event- and week-capped shares (D19); matchups pooled; ev_top6
   with 95% bands and is_sleeper needing LB > 50% (D18).
@@ -46,7 +46,7 @@ _Last updated: 2026-12-10_
    one), `marts.archetype_colors`. Dive colour filter (toggles default to the archetype's
    colours; "In your colours" field-wide cards, unplayed ones flagged as candidates): PR #33,
    merged after the 2026-12-10 manual ingest built #32. Not yet seen rendering by Claude.
-   Known gap: single-slash split names (`wear/tear`) aren't normalised in staging card_key.
+   `Wear/Tear` spellings fixed via `macros/card_key.sql` (PR #34; no archetype or label changes).
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
    The owner tracks A/B tier manually.
 2. **Phases 1–4 done** (D20–D23). Phase 4: Dive "Modern Sleeper Finder" in `dives/sleeper-finder/`,
