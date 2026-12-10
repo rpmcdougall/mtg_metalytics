@@ -8,6 +8,7 @@ import pytest
 
 from mtg_metalytics import dives
 from mtg_metalytics.config import DEFAULT_VARS
+from tests import reference as ref
 from tests.conftest import rows
 from tests.test_labels import _run, labelled  # noqa: F401  (pytest fixture reuse)
 
@@ -132,7 +133,7 @@ def test_sideboard_metadata_resources_and_attribution():
 def test_sideboard_interpolations_are_only_q_of_selections():
     for sql in _queries(SIDEBOARD):
         for expr in INTERP_RE.findall(sql):
-            assert re.fullmatch(r"\s*q\((current|opponent)\)\s*", expr), expr
+            assert re.fullmatch(r"\s*q\((current|opponent|chosen)\)\s*", expr), expr
 
 
 def test_sideboard_queries_run_against_the_warehouse(built_all):
@@ -149,7 +150,9 @@ def test_sideboard_dive_hides_dead_archetypes(built_all):
         "update intermediate.int_archetype_status set is_dead = true"
         " where archetype = 'Boros Energy'"
     )
-    picker, _, opponents = _queries(SIDEBOARD)[:3]
+    found = _queries(SIDEBOARD)
+    picker = next(sql for sql in found if "max(c.decks) AS decks" in sql)
+    opponents = next(sql for sql in found if "l.opponent_archetype," in sql)
     assert "is_dead" in picker and "is_dead" in opponents
     names = {r[0] for r in built_all.execute(_render(picker)).fetchall()}
     assert "Boros Energy" not in names
@@ -219,3 +222,34 @@ def test_preview_title_and_escaping():
         dives.resources_sql([{"url": "md:o'k", "alias": "a"}])
         == "[{'url': 'md:o''k', 'alias': 'a'}]"
     )
+
+
+def test_sideboard_colour_fit_matches_reference(built_all):
+    """The Dive's translate() fit test agrees with tests/reference.card_fits (D27)."""
+    fits = next(sql for sql in _queries(SIDEBOARD) if "translate(" in sql)
+    colours = rows(
+        built_all, "select card_key, cast_colors, hybrid_colors from intermediate.int_card_colors"
+    )
+    by_key = {r["card_key"]: r for r in colours}
+    field = rows(
+        built_all,
+        "select card_key, card_name from marts.sideboard_cards where archetype = 'All decks'",
+    )
+    assert field, "fixture warehouse has no field-wide sideboard cards"
+    for chosen in ["", "R", "WU", "BG", "WUBRG"]:
+        sql = (
+            fits.replace("${q(chosen)}", "'" + chosen + "'")
+            .replace("${q(current)}", "'Boros Energy'")
+            .replace('"metalytics".', "")
+            .replace("LIMIT 30", "")
+        )
+        got = {r[0] for r in built_all.execute(sql).fetchall()}
+        want = {
+            f["card_name"]
+            for f in field
+            if f["card_key"] in by_key
+            and ref.card_fits(
+                by_key[f["card_key"]]["cast_colors"], by_key[f["card_key"]]["hybrid_colors"], chosen
+            )
+        }
+        assert got == want, chosen
