@@ -1,0 +1,8 @@
+{
+  "id": "",
+  "title": "Modern Sideboard Finder",
+  "description": "Pick a Modern archetype to see what its players board, how that is trending, and which sideboard cards go with better results against a chosen opponent (correlation, not cause). Data provided by TopDeck.gg; Melee.gg and MTGO via MTGODecklistCache.",
+  "requiredResources": [
+    { "url": "md:metalytics", "alias": "metalytics" }
+  ]
+}
