@@ -137,3 +137,59 @@ def archetype_colors(deck_needs: list[str], min_share: float = 0.5) -> tuple[str
     """D27: (colors, {colour: share}) for an archetype from each deck's strict colour needs."""
     shares = {c: sum(c in n for n in deck_needs) / len(deck_needs) for c in WUBRG}
     return "".join(c for c in WUBRG if shares[c] >= min_share), shares
+
+
+def finish_points(
+    platform: str,
+    event_type: str,
+    standing: int | None,
+    wins: int | None,
+    player_count: int | None,
+    is_pro_tour: bool = False,
+    include_leagues: bool = False,
+) -> int:
+    """D28: points one public deck earns from its finish."""
+    if platform == "mtgo" and event_type == "league":
+        return 1 if include_leagues else 0
+    if platform == "mtgo" and event_type == "preliminary":
+        return {3: 1, 4: 2}.get(wins or 0, 3 if (wins or 0) >= 5 else 0)
+    if standing is None:
+        return 0
+    n = player_count or 0
+    if platform == "mtgo":
+        base = 3 if standing <= 8 else 2 if standing <= 16 else 1 if standing <= 32 else 0
+        return base + (2 if n >= 400 else 1 if n >= 200 else 0) if base else 0
+    if standing > 8:
+        return 0
+    if is_pro_tour:
+        return 5
+    return 1 if n <= 32 else 2 if n <= 128 else 3 if n <= 512 else 4
+
+
+def qs_round(x: float) -> int:
+    """D28: round up unless the decimal part is below .20 (Quiet Speculation's rule)."""
+    whole = math.floor(x)
+    return whole if x - whole < 0.2 else whole + 1
+
+
+def sd_tiers(values: dict[str, float]) -> dict[str, int | None]:
+    """D28: tiers from the mean and sample SD over all values, as whole-number cut-offs.
+    start = qs_round(mean), step = qs_round(sd): tier 3 is start..start+step, tier 2 the next
+    step (from start+step+1), tier 1 from start+2*step+2; below start is untiered (None)."""
+    vals = list(values.values())
+    start = qs_round(statistics.fmean(vals))
+    step = qs_round(statistics.stdev(vals)) if len(vals) > 1 else 0
+
+    def tier(v):
+        if v >= start + 2 * step + 2:
+            return 1
+        if v >= start + step + 1:
+            return 2
+        return 3 if v >= start else None
+
+    return {k: tier(v) for k, v in values.items()}
+
+
+def composite_tier(tiers: list[int | None]) -> float:
+    """D28: mean of the four platform tiers, a missing tier counting as 4."""
+    return statistics.fmean(4 if t is None else t for t in tiers)

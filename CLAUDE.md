@@ -66,6 +66,9 @@ Link to these; don't restate them in new docs.
 | `marts.sideboard_matchup_lift` | 1 / archetype / opponent / sideboard card | win rate with vs without the card; **correlational** (D26) |
 | `intermediate.int_card_colors` | 1 / card in the Scryfall seed | `cast_colors` (strict), `hybrid_colors` (need one), `is_land`, `has_land_face` (D27) |
 | `marts.archetype_colors` | 1 / archetype | colours >= half its decks need, `share_w`..`share_g`, 90-day window (D27) |
+| `intermediate.int_deck_points` | 1 / public deck | finish points by event type, standing, wins and size (D28) |
+| `marts.meta_power` | 1 / week or month / platform / archetype | population, share, power, avg_points, baseline, outperform, pop/power SD tiers (D28) |
+| `marts.meta_tiers` | 1 / week or month / archetype | MTGO + paper population/power tiers and `composite_tier` (missing = 4) (D28) |
 | `marts.meta_share_monthly` | 1 / platform / month / archetype | weighted monthly share over 12 months; `is_reliable` (≥ `min_month_decks`); history keeps banned-out decks |
 | `marts.meta_share_by_platform` | 1 / platform / archetype | platform ∈ paper, mtgo, all; window share; shows the MTGO top-32 skew |
 

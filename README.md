@@ -66,6 +66,9 @@ flowchart LR
     INT_M --> SBL[sideboard_matchup_lift]
     SCRY[/seeds/card_colors.csv<br/>from Scryfall/] --> CC[int_card_colors]
     CC --> AC[archetype_colors]
+    INT_A --> PTS[int_deck_points]
+    PTS --> MP[meta_power]
+    MP --> MT[meta_tiers]
     INT_A --> AC
 ```
 
@@ -74,8 +77,8 @@ flowchart LR
 | raw | `raw` | `tournaments` (TopDeck, one row per TID) and `cache_tournaments` (one row per cache file path): untouched `payload` JSON, upserted, so re-ingesting is safe |
 | seeds | `seeds` | `archetype_rules`, `banlist` and `card_colors` (Scryfall, D27) from `seeds/*.csv` |
 | staging | `staging` | one set per source, same shapes: `stg_<source>__tournaments`, `__standings`, `__decklists` (one row per card per deck per board), `__matches` (one row per player per match) |
-| intermediate | `intermediate` | `int_tournaments` / `int_standings` / `int_decklists` / `int_matches` (sources unioned; `source`, `site`, `platform` paper/mtgo, `event_type`), `int_deck_archetypes`, `int_archetype_matches`, `int_card_colors` (D27) |
-| marts | `marts` | `meta_share`, `matchup_matrix` (sources pooled), `sleeper_score`, `meta_share_by_platform` (paper vs MTGO vs all), `meta_share_monthly` (12-month history, D21), `sideboard_cards` and `sideboard_matchup_lift` (D26), `archetype_colors` (D27) |
+| intermediate | `intermediate` | `int_tournaments` / `int_standings` / `int_decklists` / `int_matches` (sources unioned; `source`, `site`, `platform` paper/mtgo, `event_type`), `int_deck_archetypes`, `int_archetype_matches`, `int_card_colors` (D27), `int_deck_points` (D28) |
+| marts | `marts` | `meta_share`, `matchup_matrix` (sources pooled), `sleeper_score`, `meta_share_by_platform` (paper vs MTGO vs all), `meta_share_monthly` (12-month history, D21), `sideboard_cards` and `sideboard_matchup_lift` (D26), `archetype_colors` (D27), `meta_power` and `meta_tiers` (D28) |
 
 **Source coverage (measured Nov 2026):** TopDeck shows about 5–11% of decklists publicly, so
 only about 1% of its matches have both decks known. Melee events in the cache have essentially
@@ -145,6 +148,30 @@ the file. `int_card_colors.cast_colors` is what a card's cost strictly needs (Ph
 two-brid symbols need nothing). `hybrid_colors` lists hybrid colours, of which a deck needs one.
 `archetype_colors` gives each archetype the colours that at least half its decks need for a
 mainboard spell (cards with a land face don't count), over the 90-day sideboard window.
+
+## Finish points and tiers (D28)
+
+A second, finish-based view of the meta, in the style of published metagame reports, next to the
+matchup-based sleeper score. Each public deck earns points from its finish (`int_deck_points`):
+
+| Event | Points |
+|---|---|
+| MTGO Challenge, Qualifier, Showcase | Top 8 = 3, Top 16 = 2, Top 32 = 1; +1 for 200+ players, +2 for 400+ |
+| MTGO Preliminary | 3 / 4 / 5 wins = 1 / 2 / 3 |
+| MTGO League 5-0 | 0 (1 with `include_leagues=1`) |
+| Paper, Top 8 only | up to 32 players = 1, 33-128 = 2, 129-512 = 3, 512+ = 4, Pro Tour = 5 |
+
+The cache publishes only a Challenge's top 32 (so the size bonus doesn't fire) and has no
+Preliminaries, so MTGO's average is about 1.75 points per scoring result.
+
+`meta_power` gives, per week and per month and per platform: `population` (scoring results),
+`share`, `power` (sum of points), `avg_points`, `baseline` (the period's overall average) and
+`outperform = avg_points - baseline`, plus SD tiers in Quiet Speculation's style: the mean and
+sample SD of population (or power) over all named archetypes, rounded to whole numbers (up unless
+the decimal is below .20), give `start` and `step`. Tier 3 runs from start to start + step, tier 2
+for the next step, and tier 1 above that. Paper scores the Top 8 only, unlike Quiet Speculation,
+because our paper sources list every deck. `meta_tiers` averages the MTGO and paper population and power
+tiers into `composite_tier`, a missing tier counting as 4.
 
 ## The sleeper math
 

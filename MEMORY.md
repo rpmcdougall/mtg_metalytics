@@ -7,7 +7,7 @@ _Last updated: 2026-12-10_
 
 ## State
 - Pipeline live with two sources (TopDeck API + MTGODecklistCache), daily ingest 09:17 UTC,
-  MotherDuck, `check` gate. PRs #1–#34; decisions D01–D27. See
+  MotherDuck, `check` gate. PRs #1–#35; decisions D01–D28. See
   `memory/checkpoint-2026-12-01-sleeper-redesign.md` for this session's detail.
 - Marts: field = paper-only (D17), event- and week-capped shares (D19); matchups pooled; ev_top6
   with 95% bands and is_sleeper needing LB > 50% (D18).
@@ -47,6 +47,18 @@ _Last updated: 2026-12-10_
    colours; "In your colours" field-wide cards, unplayed ones flagged as candidates): PR #33,
    merged after the 2026-12-10 manual ingest built #32. Not yet seen rendering by Claude.
    `Wear/Tear` spellings fixed via `macros/card_key.sql` (PR #34; no archetype or label changes).
+0d. **Multi-source plan (2026-12-10).** Owner's Go-app prompt mapped onto this repo (ingest stays
+   here; the Go app reads the marts). PR #35 = step 1: D28 finish points (`int_deck_points`),
+   `meta_power` (week/month x platform: population, share, power, avg_points, baseline,
+   outperform, SD tiers), `meta_tiers` (composite). Nov MTGO shares within ~1.1 pts of Quiet
+   Speculation. Tiers follow QS's article (mean/SD over all named archetypes, whole-number
+   cut-offs); paper scores Top 8 only, unlike QS. QS splits decks finer than us (its Esper Blink
+   1.4% vs our 8.3%; Weapons Manufacturing, Goryo Blink): the comparison view should flag these.
+   quietspeculation.com is allowed in the `mtg_metalytics` cloud environment. Next steps, in order: ext_report /
+   ext_deck_stat / deck_alias + Karol Substack RSS parser (Actions, Tuesdays) + comparison view;
+   pilots / event presence / WoW change / card changes; MTGOFormatData reference classifier (MIT,
+   134 Modern archetypes, metas.json eras); rules_version stamp; QS parser. Dropped: mtgdecks.net
+   scrape, Haiku pass. Gaps: cache has Challenge top 32 only (no size bonus) and no Prelims.
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
    The owner tracks A/B tier manually.
 2. **Phases 1–4 done** (D20–D23). Phase 4: Dive "Modern Sleeper Finder" in `dives/sleeper-finder/`,

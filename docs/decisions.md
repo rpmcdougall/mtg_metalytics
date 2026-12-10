@@ -372,3 +372,38 @@ a deck's colours, which D26 left out.
   Blue Belcher U, Ruby Storm R, Eldrazi Tron colourless.
 - New seed and new tables only; no existing column changes. The Dive uses them in a follow-up
   PR after an ingest has built them (D25 deploy order).
+
+### D28: Finish points, power and SD tiers (Quiet Speculation / Karol-style metrics)
+**Status:** accepted (owner, 2026-12-10, plan step 1 of the multi-source work). A second view of
+the meta, built from finishes, to sit beside the matchup-based sleeper score (D18) and to compare
+with published reports.
+- **Finish points per public deck** (`int_deck_points`):
+  - MTGO Challenge-style events (Challenge, Qualifier, Showcase, other top-32 events): Top 8 = 3,
+    Top 16 = 2, Top 32 = 1, plus 1 for 200+ players and 2 for 400+. **The cache publishes only
+    the top 32 of a Challenge and its player_count is that 32**, so the size bonus never fires on
+    cache data today.
+  - MTGO Preliminary: 3/4/5 wins = 1/2/3. **The cache has no Preliminaries** (none in 12 months),
+    so the rule is ready but scores nothing yet.
+  - Paper: only the **Top 8** score, by field size: <=32 = 1, 33-128 = 2, 129-512 = 3, 512+ = 4,
+    Pro Tour = 5 (name contains "Pro Tour"). See below for why this differs from QS.
+  - MTGO League 5-0s score 0 and are left out unless `include_leagues = 1` (then 1 point each):
+    Wizards picks which 5-0 lists get published.
+- **Metrics** (`meta_power`, per week and per month, per platform, over `history_window_days`):
+  population = scoring results, share = population / all scoring results, power = sum of points,
+  avg_points = power / population, baseline = all power / all population, outperform =
+  avg_points - baseline (the finish-based sleeper signal: high avg_points on low population).
+  Unknown decks count in totals and baseline but get no tier.
+- **SD tiers** (Quiet Speculation's method, checked against its November 2026 article): per
+  (period, platform), the mean and sample SD of population (or power) over **all named
+  archetypes**, each rounded to a whole number (up, unless the decimal is below .20). With
+  start = rounded mean and step = rounded SD: tier 3 is start to start + step, tier 2 the next
+  step, tier 1 from start + 2*step + 2; below start is untiered. QS removes unspecified "outliers"
+  before the statistics; we don't. QS tiers ~120 distinct decks, we ~32 archetypes plus Unknown,
+  so our mean is higher and fewer archetypes make the list.
+- **Paper differs from QS on purpose:** QS gives every *reported* paper deck size-based points,
+  because its sources mostly report only top finishes. Ours list every deck of large events, so
+  scoring all of them would swamp MTGO; we score the paper Top 8 only.
+- **Composite:** `meta_tiers` averages the MTGO population, MTGO power, paper population and paper
+  power tiers, counting a missing tier as 4 (the same as QS's average of the MTGO and paper
+  averages).
+- New tables only; no existing column or metric changes.
