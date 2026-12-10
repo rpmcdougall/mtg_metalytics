@@ -34,8 +34,7 @@ _Last updated: 2026-12-03_
    (~30 decks a year: too rare to split into the flavours the owner mentioned). Unknown 9.9%.
    PR #27: Tron-land Eldrazi builds -> Colorless Tron (owner). PR #28: D25 `name_status`
    (confirmed/likely) seed column -> `sleeper_score.name_status`; report marks likely with `?`.
-   **Next: Dive `?` marker** in a small PR, only after the 2026-12-04 ingest has added the column
-   in MotherDuck (check that run's log first).
+   Dive `?` marker for likely names: PR #29 (2026-12-10, after daily ingests built the column).
 1. **Owner's goal:** find lower-tier decks (rare now or faded) well positioned for meta shifts.
    The owner tracks A/B tier manually.
 2. **Phases 1–4 done** (D20–D23). Phase 4: Dive "Modern Sleeper Finder" in `dives/sleeper-finder/`,
