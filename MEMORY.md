@@ -59,6 +59,11 @@ _Last updated: 2026-12-10_
 4. TopDeck `eventData` keys unconfirmed (low priority).
 
 ## Next ideas (not started)
+- **Source search (2026-12-10):** no new open Modern source found worth adding. TopDeck (have),
+  MTGODecklistCache (have; MTGO publishes Challenge top 32 only). MTGTop8 / mtgdecks / Goldfish:
+  scraping only, ToS-sensitive. Hugging Face `Bauxitiego/mtg-deck-matchup` (matchup dataset)
+  is unchecked: huggingface.co isn't in the cloud environment's allowlist. Karol's feed is
+  blocked on GitHub runners (D29): running `metalytics reports` elsewhere is the open option.
 - Top-N membership uncertainty (near-ties swap members); event/pilot clustering in variance.
 - mtglog integration for an online field view (MTGO top-32 shares overweight winners, D17).
 - Bayesian shrinkage instead of the hard 0.5 cutoff (D07 alternative).
