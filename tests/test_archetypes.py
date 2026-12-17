@@ -381,3 +381,45 @@ def test_real_seed_mtgoformatdata_reconciliation(con):
         "creativity": "Creativity",
         "moonshadow_hollow": "Rakdos Moonshadow",
     }
+
+
+def test_real_seed_2026_12_17_unknown_clusters(con):
+    """Three archetypes found as clusters of Unknown decks (metalytics_analyses 06). They come
+    after every older rule, so decks an older rule claims keep their label."""
+    got = _classify(
+        con,
+        _seed_rules(),
+        {
+            "graveyard_phoenix": {"Stitcher's Supplier": 4, "Darklight Phoenix": 3},
+            "graveyard_tower": {"Stitcher's Supplier": 4, "Phyrexian Tower": 3},
+            "valakut_w6": {"Valakut, the Molten Pinnacle": 2, "Wrenn and Six": 4},
+            "valakut_dryad": {"Valakut, the Molten Pinnacle": 4, "Dryad of the Ilysian Grove": 4},
+            "dimir_ruin": {"Counterspell": 4, "Watery Grave": 2, "Field of Ruin": 2},
+            "dimir_snap": {"Counterspell": 4, "Watery Grave": 2, "Snapcaster Mage": 2},
+            # Azorius Control (no Watery Grave) is not Dimir Control
+            "azorius": {"Counterspell": 4, "Field of Ruin": 2, "Snapcaster Mage": 2},
+            # Moonshadow lists with the graveyard package keep the older label
+            "moonshadow": {"Moonshadow": 4, "Stitcher's Supplier": 4, "Darklight Phoenix": 2},
+            # Frog lists with Counterspell + Watery Grave stay Dimir Frog
+            "frog": {
+                "Psychic Frog": 4,
+                "Orcish Bowmasters": 3,
+                "Counterspell": 4,
+                "Watery Grave": 2,
+                "Field of Ruin": 1,
+            },
+        },
+    )
+    got = {k: v[0] for k, v in got.items()}
+    assert got == {
+        "graveyard_phoenix": "Golgari Graveyard",
+        "graveyard_tower": "Golgari Graveyard",
+        "valakut_w6": "Gruul Valakut",
+        "valakut_dryad": "Gruul Valakut",
+        "dimir_ruin": "Dimir Control",
+        "dimir_snap": "Dimir Control",
+        "azorius": got["azorius"],
+        "moonshadow": "Rakdos Moonshadow",
+        "frog": "Dimir Frog",
+    }
+    assert got["azorius"] != "Dimir Control"
