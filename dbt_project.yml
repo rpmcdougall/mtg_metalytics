@@ -69,6 +69,7 @@ vars:
   top_n: 6                   # size of the "top decks" field for ev_top6
   replicator_rounds: 3       # iterations of replicator dynamics for projected share
   # windows, anchored on the latest tournament (D20, D21)
+  as_of: ""                  # "YYYY-MM-DD": rebuild as if that day were the latest (D32); "" = all data
   field_window_days: 60      # the current field: what people play now
   matchup_window_days: 180   # rare decks need games; matchups change slowly
   history_window_days: 365   # monthly shares / peaks for "faded" decks

@@ -9,6 +9,9 @@
 with banned as (
     select distinct {{ card_key('card_name') }} as card_key
     from {{ ref('banlist') }}
+    {% if var('as_of', '') %}
+    where banned_on <= date '{{ var('as_of', '') }}'  -- D32: bans announced by as_of only
+    {% endif %}
 ),
 
 variants as (

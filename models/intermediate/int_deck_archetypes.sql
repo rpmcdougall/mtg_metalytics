@@ -45,6 +45,9 @@ banned_decks as (
     from mainboards as m
     join {{ ref('banlist') }} as bl
       on {{ card_key('bl.card_name') }} = m.card_key
+    {% if var('as_of', '') %}
+    where bl.banned_on <= date '{{ var('as_of', '') }}'  -- D32: bans announced by as_of only
+    {% endif %}
 ),
 
 best_match as (
