@@ -465,3 +465,22 @@ shares with a published weekly report, both to sanity-check the pipeline and as 
 - **Not adopted:** their full rule set as our classifier. Our seed can't express
   DoesNotContain, and their generic Control / Wizards / Midrange rules depend on it. Revisit if
   the owner wants their names wholesale.
+
+### D31: Ad-hoc analyses live in a separate notebook repo
+**Status:** accepted (owner, 2026-12-17).
+- **What:** exploratory and portfolio analyses live in
+  [metalytics_analyses](https://github.com/rpmcdougall/metalytics_analyses) (marimo notebooks),
+  not here. This repo stays the pipeline: ingestion, dbt models, marts, checks, Dives.
+- **Contract:** notebooks read the warehouse read-only, marts first. They may read
+  `intermediate.*`, but those tables aren't a contract, so each analysis lists the tables it reads.
+  Renaming an intermediate column here doesn't need a decision entry, but check that repo.
+- **Promotion path:** a metric an analysis shows to be worth keeping becomes a dbt model here,
+  with a test against `tests/reference.py`. Notebooks don't keep a second copy of pipeline logic.
+  Example: the sleeper backtest needs an `as_of` var on the windows here, not a reimplementation
+  of the windows in a notebook.
+- **Privacy:** that repo is public too (D13, D15). Its `q()` helper refuses results with player
+  columns, marimo stores no outputs in the notebook files, and its CI runs every notebook against
+  this repo's made-up fixtures only.
+- **Why not a `notebooks/` folder here:** this repo's CI, guard rails and review flow are about
+  the data contract. Notebooks move faster and break more often, and as a portfolio they read
+  better on their own.

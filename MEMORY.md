@@ -3,7 +3,7 @@
 Current state and next steps. Keep under 200 lines; move stale items to `memory/history.md`.
 Rules live in `CLAUDE.md`, rationale in `docs/decisions.md`.
 
-_Last updated: 2026-12-10_
+_Last updated: 2026-12-17_
 
 ## State
 - Pipeline live with two sources (TopDeck API + MTGODecklistCache), daily ingest 09:17 UTC,
@@ -57,6 +57,11 @@ _Last updated: 2026-12-10_
    Azorius vs Jeskai Control, Boros vs Gruul Ponza are plausible but unconfirmed. Post-ban, the
    Eldrazi rules may need revisiting (where do former Bloodchief players go?).
 4. TopDeck `eventData` keys unconfirmed (low priority).
+
+0e. **Analyses repo (2026-12-17, D31):** `rpmcdougall/metalytics_analyses`, marimo notebooks,
+   read-only, aggregates only. 01 (sample size) drafted: median matchup pair has 14 matches;
+   detecting a 2-pt edge needs ~4,900. Planned: pilot skill (mixed model), Bradley-Terry,
+   Nash/best response, sleeper backtest (needs an `as_of` var here), clustering, post-ban flows.
 
 ## Next ideas (not started)
 - **Source search (2026-12-10):** no new open Modern source found worth adding. TopDeck (have),
