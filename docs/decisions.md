@@ -498,4 +498,4 @@ shares with a published weekly report, both to sanity-check the pipeline and as 
   later are applied with hindsight. External reports (`raw.ext_*`) aren't cut.
 - **How to use:** on a scratch copy of the database, never on MotherDuck from a dev shell:
   `METALYTICS_DB_PATH=/tmp/x.duckdb uv run metalytics build --var as_of=2026-09-01`.
-- Default behaviour is unchanged: with `as_of = ""` the models compile to the same SQL as before.
+- Default behaviour is unchanged: with `as_of = ""` the models return the same rows as before.
