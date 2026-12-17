@@ -59,9 +59,19 @@ _Last updated: 2026-12-17_
 4. TopDeck `eventData` keys unconfirmed (low priority).
 
 0e. **Analyses repo (2026-12-17, D31):** `rpmcdougall/metalytics_analyses`, marimo notebooks,
-   read-only, aggregates only. 01 (sample size) drafted: median matchup pair has 14 matches;
-   detecting a 2-pt edge needs ~4,900. Planned: pilot skill (mixed model), Bradley-Terry,
-   Nash/best response, sleeper backtest (needs an `as_of` var here), clustering, post-ban flows.
+   read-only, aggregates only. Findings below come from a local cache-only DB (no TopDeck), so
+   treat them as hypotheses until re-run on MotherDuck.
+   - 01: the median matchup pair has 14 matches; detecting a 2-pt edge needs ~4,900.
+   - 02: pilot skill SD ≈ +7.4 pts vs deck SD ≈ +3.5, but adjusting for pilots moves decks < 0.7 pts.
+   - 03: matchups matter beyond deck strength (pair SD ≈ 0.3 logit). The D22 shrink-to-50% is
+     as good as a structured model on held-out events, so no change to D22 is needed.
+   - 04: no clear best response; the robust Nash mix spreads over ~6 decks; Creativity and Living
+     End rate well but on thin data.
+   - 06: the rules agree with decklist clusters (ARI 0.84). Unknown holds 3 candidate archetypes:
+     blue Counterspell control, black sacrifice (Flare of Malice, Stitcher's Supplier, Phyrexian
+     Tower), Gruul Wrenn and Six. Azorius Control and Esper Blink each cover more than one deck.
+   - Open: 05 (sleeper backtest) needs an `as_of` var or a history mart here; 07 (post-ban
+     flows) waits for late-January data.
 
 ## Next ideas (not started)
 - **Source search (2026-12-10):** no new open Modern source found worth adding. TopDeck (have),
