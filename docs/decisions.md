@@ -484,3 +484,18 @@ shares with a published weekly report, both to sanity-check the pipeline and as 
 - **Why not a `notebooks/` folder here:** this repo's CI, guard rails and review flow are about
   the data contract. Notebooks move faster and break more often, and as a portfolio they read
   better on their own.
+
+### D32: Point-in-time rebuilds with an `as_of` var
+**Status:** accepted (owner chose this over a history mart, 2026-12-17).
+- **What:** `as_of` (default `""`, meaning all data). When set, `int_tournaments` keeps events that
+  started on or before that day. `int_standings`, `int_decklists` and `int_matches` keep only those
+  events' rows, and `int_archetype_status` / `int_deck_archetypes` ignore bans announced later.
+  Every window downstream is already anchored on `max(start_at)` (D20, D21), so it moves with it.
+- **Why:** to backtest the sleeper score (metalytics_analyses 05): score as of week T, then
+  compare with what happened after T. A `sleeper_score_history` mart would serve the app better,
+  but it changes the mart contract; revisit once the backtest shows the score is worth tracking.
+- **Not covered:** the archetype rules seed is current (no `rules_version`), so names created
+  later are applied with hindsight. External reports (`raw.ext_*`) aren't cut.
+- **How to use:** on a scratch copy of the database, never on MotherDuck from a dev shell:
+  `METALYTICS_DB_PATH=/tmp/x.duckdb uv run metalytics build --var as_of=2026-09-01`.
+- Default behaviour is unchanged: with `as_of = ""` the models compile to the same SQL as before.
