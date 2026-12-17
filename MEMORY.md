@@ -70,8 +70,13 @@ _Last updated: 2026-12-17_
    - 06: the rules agree with decklist clusters (ARI 0.84). Unknown holds 3 candidate archetypes:
      blue Counterspell control, black sacrifice (Flare of Malice, Stitcher's Supplier, Phyrexian
      Tower), Gruul Wrenn and Six. Azorius Control and Esper Blink each cover more than one deck.
-   - Open: 05 (sleeper backtest) needs an `as_of` var or a history mart here; 07 (post-ban
-     flows) waits for late-January data.
+   - 06 follow-up: the 3 groups became `likely` rules (#42: Dimir Control, Golgari Graveyard,
+     Gruul Valakut); Unknown 4.3% → 3.2%.
+   - 05 (uses `as_of`, D32, #43): no sleeper flag fired in 14 weekly snapshots (Jul–Oct).
+     Archetype ordering is weakly right (Spearman 0.20); `ev_field` calibration slope 1.38, so
+     D22 shrinkage may be ~⅓ too strong for an 8-week horizon (a metric change: owner decides);
+     `ev_top6` doesn't forecast share growth (0.03).
+   - Open: 07 (post-ban flows) waits for late-January data. Owner will re-run 02–05 on MotherDuck.
 
 ## Next ideas (not started)
 - **Source search (2026-12-10):** no new open Modern source found worth adding. TopDeck (have),
