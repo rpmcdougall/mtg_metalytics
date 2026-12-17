@@ -101,3 +101,17 @@ Creativity,a,Indomitable Creativity,2,194,likely,UNSURE: likely name from MTGOFo
 Creativity,a,Dwarven Mine,1,194,likely,
 Creativity,b,Transmogrify,2,194,likely,
 Creativity,b,Dwarven Mine,1,194,likely,
+Golgari Graveyard,a,Stitcher's Supplier,3,200,likely,"UNSURE: likely name (2026-12-17, from metalytics_analyses 06: a k-means cluster of Unknown decks): Stitcher's Supplier + Darklight Phoenix or Phyrexian Tower, with Flare of Malice, Eyetwitch, Bloodghast, Vengevine, Overgrown Tomb (~120 Unknown decks in 200 days; 61% also ran Malevolent Rumble). After every older rule: Moonshadow and Reanimator lists with these cards keep their labels"
+Golgari Graveyard,a,Darklight Phoenix,2,200,likely,
+Golgari Graveyard,b,Stitcher's Supplier,3,200,likely,
+Golgari Graveyard,b,Phyrexian Tower,2,200,likely,
+Gruul Valakut,a,"Valakut, the Molten Pinnacle",1,201,likely,"UNSURE: likely name (2026-12-17, metalytics_analyses 06): Wrenn and Six + Valakut + Dryad of the Ilysian Grove + Green Sun's Zenith + Stomping Ground (~100 Unknown decks). After Amulet Titan, Creativity and 4c Omnath"
+Gruul Valakut,a,Wrenn and Six,3,201,likely,
+Gruul Valakut,b,"Valakut, the Molten Pinnacle",2,201,likely,
+Gruul Valakut,b,Dryad of the Ilysian Grove,2,201,likely,
+Dimir Control,a,Counterspell,3,202,likely,"UNSURE: likely name (2026-12-17, metalytics_analyses 06): Counterspell + Watery Grave with Field of Ruin or Snapcaster Mage; also Wan Shi Tong, Consult the Star Charts, Fatal Push, Sheoldred's Edict (~300 Unknown decks). About half splash red (archetype_colors UBR at 51% red), so the name may want to be Dimir/Grixis Control. Last in priority, so it takes only decks no other rule claims (stands in for the DoesNotContain the seed can't express)"
+Dimir Control,a,Watery Grave,1,202,likely,
+Dimir Control,a,Field of Ruin,1,202,likely,
+Dimir Control,b,Counterspell,3,202,likely,
+Dimir Control,b,Watery Grave,1,202,likely,
+Dimir Control,b,Snapcaster Mage,1,202,likely,
