@@ -201,6 +201,11 @@ the same data gives the same numbers. The field uses `field_window_days` (60). M
 `matchup_window_days` (180): rare decks need games, and matchups change more slowly than what
 people play (D20).
 
+**Point in time** (D32). `--var as_of=YYYY-MM-DD` rebuilds everything as if that day were the
+latest: tournaments after it are dropped from every source union, and bans announced after it
+don't count. Use it on a scratch database (`METALYTICS_DB_PATH`) for backtests. Archetype rules
+are today's, so a deck named later is labelled with hindsight.
+
 **Bans** (D20). `seeds/banlist.csv` lists banned cards; add a row when a ban lands. An archetype
 is **dead** when every variant of its rule requires a banned card. Dead archetypes are dropped
 from the field (`post_ban_field=1`, the default), so the report shows the format as it is now.
